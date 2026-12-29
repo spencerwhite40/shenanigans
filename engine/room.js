@@ -82,7 +82,7 @@ export class Room {
       p = this.players.find(x => x.name.toLowerCase() === name.toLowerCase() && !x.conn && !this.isHere(x.id));
       if (p) p.token = token();
       else {
-        if (this.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return { err: 'Somebody here already took that name.', needName: true };
+        if (this.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return { err: `Somebody here is already called ${name}. Add a letter. If that was you a moment ago, wait half a minute and try again.`, needName: true };
         if (this.players.length >= MAX_PLAYERS) return { err: `This room is full. It holds ${MAX_PLAYERS}.` };
         p = { id: token().slice(0, 8), token: token(), name, color: COLORS.find(c => !this.players.some(x => x.color === c)), critter: TOKENS.find(t => !this.players.some(x => x.critter === t)), crowns: 0, pos: 0, conn: null, leftAt: 0 };
         this.players.push(p); this.dealPhrase(p);
@@ -124,6 +124,18 @@ export class Room {
     this.game?.left(id); this.game?.settle();
     if (this.game && this.game.phase !== 'final' && this.game.here.length < 2) { this.end(); this.shout('Not enough players left', 'Back to the menu.'); }
     this.changed();
+  }
+  // Somebody leaves on purpose. Same as being removed, except they can come back.
+  leave(id) { const p = this.player(id); if (!p) return; this.kick(id); this.banned = this.banned.filter(t => t !== p.token); this.push(); }
+  // Room full: give away the seat of whoever has been gone longest, if they aren't in the game that's on.
+  freeSeat(after = 600000) {
+    const p = this.players.filter(x => !x.conn && this.now() - x.leftAt > after * this.speed && !this.game?.ids.includes(x.id)).sort((a, b) => a.leftAt - b.leftAt)[0];
+    if (!p) return false; this.drop(p); if (this.hostId === p.id) this.hostId = (this.players.find(x => x.conn) ?? this.players[0])?.id ?? null; this.changed(); return true;
+  }
+  rename(conn, me, v) {
+    const name = clean(v, 12), err = !name ? 'Type a name first.' : this.players.some(x => x !== me && x.name.toLowerCase() === name.toLowerCase()) ? `Somebody here is already called ${name}.` : null;
+    if (!err && name !== me.name) { me.name = name; this.changed(); this.push(); }
+    this.send(conn, { t: 'renamed', name: me.name, err });
   }
   drop(p) {
     if (!p) return; if (p.conn) { this.send(p.conn, { t: 'bye', why: 'The host removed you from this room.', gone: true }); this.conns.delete(p.conn); }
@@ -211,26 +223,38 @@ export class Room {
     if (m.t === 'host') { if (me.id === this.hostId) this.host(m.a, m.v); }
     else if (m.t === 'phrase') this.phraseAct(conn, me, m.a, m.v);
     else if (m.t === 'emote') { if (EMOTES.includes(m.v) && this.now() - (me.emoted ?? 0) >= 450 * this.speed) { me.emoted = this.now(); for (const id of this.tvs) this.send(id, { t: 'emote', id: me.id, v: m.v }); } }
+    else if (m.t === 'rename') this.rename(conn, me, m.v);
+    else if (m.t === 'leave') this.leave(me.id);
     else if (m.t === 'critter') { if (TOKENS.includes(m.v) && !this.players.some(x => x.critter === m.v && x !== me)) { me.critter = m.v; this.changed(); this.push(); } }
     else if (m.t === 'act' && this.game && !this.paused && this.game.ids.includes(me.id)) this.game.act(me.id, m.a, m.v);
+  }
+  // A game is on and hasn't reached its winner yet.
+  get live() { return !!this.game && this.game.phase !== 'final'; }
+  // What the host's skip button would do right now, in plain words.
+  skipWord() {
+    const g = this.game, w = g?.waiting() ?? []; if (!this.live) return '';
+    if (g.phase === 'how') return 'Skip the rules'; if (['offer', 'curtain', 'perform', 'rate'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
+    return w.length === 1 ? `Go on without ${w[0]}` : 'Skip ahead';
   }
   host(a, v) {
     const G = GAMES.find(g => g.id === v);
     if (a === 'select' && G && !this.game) this.selected = v;
     else if (a === 'start' && !this.game) return this.start();
     else if (a === 'again' && this.game?.phase === 'final') { this.end(); return this.start(); }
+    else if (a === 'restart' && this.game) { this.end(); return this.start(); }
+    else if (a === 'switch' && G) { this.end(); this.selected = v; return this.start(); }
     else if (a === 'menu') this.end();
     else if (a === 'pause' && this.game && this.game.phase !== 'final') this.pause('host');
     else if (a === 'resume' && this.paused !== 'nap') this.resume();
     else if (a === 'skip' && this.game) this.skip();
     else if (a === 'kick') this.kick(v);
-    else if (a === 'heat' && !this.game && [0, 1, 2, 3].includes(v)) { // hands are already dealt once a game is on
+    else if (a === 'heat' && !this.live && [0, 1, 2, 3].includes(v)) { // hands are already dealt once a game is on
       this.settings.heat = v; this.settings.ready = true;
       // Turning the heat down swaps out any secret phrase that's now too hot, and keeps the count.
       const ok = new Set(upTo(PHRASES, v).map(x => x.text)); for (const p of this.players) if (!ok.has(p.phrase.text)) this.dealPhrase(p); else for (const [i, t] of p.phrase.lineup.entries()) if (!ok.has(t)) { const free = [...ok].filter(x => !this.players.some(q => q.phrase.text === x || q.phrase.lineup.includes(x))); if (free.length) p.phrase.lineup[i] = free[Math.floor(this.rng() * free.length)]; }
     }
     else if (a === 'newboard' && !this.game) { for (const p of this.players) { p.pos = 0; p.crowns = 0; } this.champ = null; this.moves = null; }
-    else if (a === 'length' && !this.game && ['short', 'full'].includes(v)) this.settings.length = v;
+    else if (a === 'length' && !this.live && ['short', 'full'].includes(v)) this.settings.length = v;
     else if (a === 'host' && this.player(v)) this.hostId = v;
     else if (a === 'report' && !this.game) this.report = !!v;
     else return;
@@ -255,20 +279,20 @@ export class Room {
   tvView() {
     const people = this.players.map(p => ({ id: p.id, name: p.name, color: p.color, here: !!p.conn, host: p.id === this.hostId, crowns: p.crowns, critter: p.critter, pos: p.pos, playing: !this.game || this.game.ids.includes(p.id) }));
     const slipped = this.players.reduce((n, p) => n + p.phrase.total, 0);
-    const v = { code: this.code, joinHost: this.joinHost, people, settings: this.settings, paused: this.paused, toast: this.toast, slipped };
+    const v = { code: this.code, joinHost: this.joinHost, people, settings: this.settings, paused: this.paused, toast: this.toast, slipped, waiting: this.game?.waiting() ?? null };
     if (this.game) return { ...v, screen: 'game', body: this.paused === 'nap' ? { game: this.game.constructor.id, phase: 'nap', k: 'nap', done: [], people: [] } : this.game.tv() };
     if (this.report) return { ...v, screen: 'report', rows: this.players.map(p => ({ id: p.id, name: p.name, color: p.color, text: p.phrase.text, total: p.phrase.total, catches: p.phrase.catches, caught: p.phrase.old.length, critter: p.critter, score: this.phraseScore(p) })).sort((a, b) => b.score - a.score) };
     return { ...v, screen: 'menu', games: this.menu(), selected: this.selected, moves: this.moves, champ: this.champ, board: BOARD };
   }
   phoneView(p) {
     const f = p.phrase, host = p.id === this.hostId;
-    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, code: this.code, paused: this.paused,
+    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, code: this.code, paused: this.paused, hostName: this.player(this.hostId)?.name ?? '', rules: this.live ? this.game.howto ?? null : null, waiting: this.game?.waiting() ?? null,
       phrase: { text: f.text, used: f.used, total: f.total, catches: f.catches, wait: Math.max(0, f.last + SAID_COOLDOWN * this.speed - this.now()) > 0, last: f.last },
-      others: this.players.filter(x => x !== p).map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter })) };
-    if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final' };
+      others: this.players.filter(x => x !== p).map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter, here: this.isHere(x.id) })) };
+    if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final', skip: this.skipWord() };
     if (!this.game) v.body = { ui: 'lobby', k: 'lobby' };
     else if (this.paused === 'nap') v.body = { ui: 'wait', k: 'nap', title: 'Picking up where you left off', sub: 'Waiting for the TV.' };
-    else if (!this.game.ids.includes(p.id)) v.body = { ui: 'wait', k: 'late', title: 'You\'re in for the next one', sub: 'This game started without you. Heckle freely.' };
+    else if (!this.game.ids.includes(p.id)) v.body = { ui: 'wait', k: 'late', title: 'You\'re in for the next one', sub: 'This one started without you. Throw things at the TV, or work your secret phrase into the conversation.' };
     else v.body = this.game.phone(p.id);
     return v;
   }
@@ -284,6 +308,13 @@ export class Room {
     }
   }
   // Cooldown over: let that phone's button come back without waiting for the next event.
-  tick() { if (!this.paused && this.players.some(p => p.conn)) this.game?.settle(); this.push(); }
+  tick() { this.unstick(); if (!this.paused && this.players.some(p => p.conn)) this.game?.settle(); this.push(); }
+  // A clock that died, for whatever reason, must not leave a room staring at the TV. Two looks in a row and the game moves on.
+  unstick() {
+    const t = this.timer, late = t && t.ends < this.now() - 4000; if (!this.live || this.paused || (t && !late)) { this.stuck = null; return; }
+    if (this.stuck !== this.game.n) { this.stuck = this.game.n; return; }
+    this.stuck = null; clearTimeout(t?.h); this.timer = null; const fn = t?.fn ?? this.game.next;
+    try { if (!fn) throw new Error('nowhere to go from ' + this.game.phase); fn(); } catch (x) { console.error('a stuck game was closed', x); this.end(); this.shout('That one got stuck', 'Back to the menu. Pick another.'); }
+  }
   close() { this.setTimer(0); for (const conn of this.conns.keys()) this.send(conn, { t: 'bye', why: 'This room closed. Start a new one on the TV.', gone: true }); }
 }

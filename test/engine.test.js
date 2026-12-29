@@ -66,7 +66,7 @@ test('reconnect keeps your seat, and a restarted server gets the party back', ()
 });
 test('doors: full room, taken name, removed player, wrong screen, host handoff', async () => {
   const p = party(10, { speed: .001 }), r = p.room; assert.match(r.join('x', { name: 'Late' }).err, /full/); r.kick(p.me[9].id); assert.ok(r.join('x', { token: p.me[9].token }).gone);
-  assert.match(r.join('x', { name: 'p1' }).err, /took that name/); assert.ok(r.attachTV('tv2', 'nope').err);
+  assert.match(r.join('x', { name: 'p1' }).err, /already called/); assert.ok(r.attachTV('tv2', 'nope').err);
   assert.equal(r.hostId, p.me[0].id); r.message('p1', { t: 'host', a: 'heat', v: 3 }); assert.equal(r.settings.heat, 0, 'only the host can change settings');
   r.disconnect('p0'); await wait(60); assert.equal(r.hostId, p.me[1].id);
 });
@@ -206,4 +206,26 @@ test('junk from a phone never reaches a screen or stops a game', () => {
 });
 test('No Talent: whoever vanishes before the curtain gets one more turn at the end', () => {
   const { r, t, ids } = at(4, 'plug'); r.start(); until(r, 'curtain'); const star = r.game.star; r.disconnect('p' + ids.indexOf(star)); t.now += 60000; r.skip(); assert.notEqual(r.game.star, star); assert.equal(r.game.order.filter(x => x === star).length, 2); assert.equal(r.game.order.at(-1), star); until(r, 'final'); r.close();
+});
+test('rename: cleaned, no twins, and everybody sees it', () => {
+  const { r, me, view, box } = at(3, 'lowball'), last = c => box[c].filter(m => m.t === 'renamed').at(-1); r.message('p0', { t: 'rename', v: '  Queen   Bee ' }); assert.equal(r.player(me[0].id).name, 'Queen Bee'); assert.equal(last('p0').err, null); assert.ok(view('tv').people.some(p => p.name === 'Queen Bee'));
+  r.message('p1', { t: 'rename', v: 'queen bee' }); assert.match(last('p1').err, /already called/); r.message('p1', { t: 'rename', v: {} }); assert.match(last('p1').err, /Type a name/); r.message('p0', { t: 'rename', v: 'QUEEN BEE' }); assert.equal(last('p0').err, null); r.close();
+});
+test('leaving frees the seat, ends a game with one person left, and the door stays open', () => {
+  const { r, me, view } = at(3, 'lowball'); r.start(); r.skip(); r.message('p0', { t: 'leave' }); assert.equal(r.players.length, 2); assert.ok(r.game); assert.equal(r.hostId, me[1].id); assert.ok(view('p1').host); r.message('p1', { t: 'leave' }); assert.equal(r.game, null); assert.ok(r.join('x', { name: 'Back', token: me[0].token }).ok); r.close();
+});
+test('phones and the TV know who everybody is waiting for', () => {
+  const { r, view, ids } = at(4, 'lowball'); r.start(); r.skip(); assert.equal(view('p0').waiting.length, 4); r.message('p0', { t: 'act', a: 'bid', v: 5 }); assert.equal(view('p0').waiting.length, 3); assert.ok(!view('tv').waiting.includes(r.player(ids[0]).name)); assert.equal(view('p0').rules.lines.length, 3);
+  r.message('p1', { t: 'act', a: 'bid', v: 5 }); r.message('p2', { t: 'act', a: 'bid', v: 5 }); assert.equal(view('p0').host.skip, `Go on without ${r.player(ids[3]).name}`); until(r, 'final'); assert.equal(view('p0').waiting, null); assert.equal(view('p0').rules, null); r.close();
+});
+test('host: start over, switch games mid-game, and change the heat on the winner screen', () => {
+  const { r } = at(4, 'lowball'); r.start(); r.skip(); const g = r.game; r.host('restart'); assert.notEqual(r.game, g); assert.equal(r.game.phase, 'how'); r.host('switch', 'plug'); assert.equal(r.game.constructor.id, 'plug'); assert.equal(r.selected, 'plug'); r.host('switch', 'nope'); assert.equal(r.game.constructor.id, 'plug');
+  r.host('heat', 2); assert.equal(r.settings.heat, 0); until(r, 'final'); r.host('heat', 2); assert.equal(r.settings.heat, 2); r.close();
+});
+test('a clock that dies moves on by itself', () => {
+  const { r, t } = at(3, 'lowball'); r.start(); r.skip(); assert.equal(r.game.phase, 'bid'); clearTimeout(r.timer.h); r.timer = null; r.tick(); assert.equal(r.game.phase, 'bid'); r.tick(); assert.equal(r.game.phase, 'tease'); clearTimeout(r.timer.h); r.timer = null; r.pause('host'); r.tick(); r.tick(); assert.equal(r.game.phase, 'tease'); r.resume();
+  clearTimeout(r.timer?.h); r.timer = { id: 1, total: 1, left: 1, ends: t.now - 9000, fn: r.game.next }; r.tick(); r.tick(); assert.equal(r.game.phase, 'bid'); until(r, 'final'); r.tick(); r.tick(); assert.equal(r.game.phase, 'final'); r.close();
+});
+test('a full room gives away the seat of somebody long gone', () => {
+  const { r, t, ids } = at(4, 'lowball'); assert.equal(r.freeSeat(), false); r.disconnect('p0'); t.now += 300000; assert.equal(r.freeSeat(), false); t.now += 400000; assert.equal(r.freeSeat(), true); assert.ok(!r.player(ids[0])); assert.notEqual(r.hostId, ids[0]); r.close();
 });
