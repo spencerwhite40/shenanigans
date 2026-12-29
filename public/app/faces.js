@@ -11,7 +11,7 @@ function paint(c, T, i) {
   if (c.width !== Math.round(w * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); } const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = g.lineCap = 'round';
   if (d.icon) { icon(g, d.icon, w / 2, h / 2, Math.min(w, h) / 96); c._done = d.icon + w; }
   else if (d.em) emote(g, d.em, w / 2, h / 2, Math.min(w, h) / 84);
-  else if (d.logo != null) { const s = Math.min(1, w / 560); g.setTransform(k * s, 0, 0, k * s, 0, 0); logo(g, w / s / 2, h / s * .42, 70, T, { enter: T }); }
+  else if (d.logo != null) { const s = w / 560; g.setTransform(k * s, 0, 0, k * s, 0, 0); logo(g, w / s / 2, h / s * .42, 70, T, { enter: T }); }
   else if (d.head != null) critter(g, d.critter, d.color, w / 2, h * .57, { s: Math.min(w, h) / 205, headOnly: true, t: T, seed: i, mood: d.mood });
   else { const up = d.up != null; critter(g, d.critter, d.color, w / 2, h * .95, { s: Math.min(w / 235, h / 275), t: T, seed: i, mood: d.mood, up: up ? .8 + .2 * Math.sin(T * 9) : 0, hop: up ? Math.abs(Math.sin(T * 4.5)) * 16 : 0, crown: d.crown != null, look: [Math.sin(T * .6 + i) * .6, 0] }); }
 }
