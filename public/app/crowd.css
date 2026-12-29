@@ -1,1 +1,2 @@
 body { background: #150822; color: #fff6e6; font: 16px/1.5 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; font: 15px/1.5 ui-monospace, monospace; }
+body.watch { margin: 0; height: 100dvh; display: flex; gap: 6px; align-items: center; background: #000; } .watch h1, .watch p, .watch pre { display: none; } .watch iframe { border: 0; } .watch .t { flex: 1; aspect-ratio: 16 / 9; } .watch .p { width: 390px; height: min(100dvh, 800px); } .watch.phone .t { flex: none; width: 480px; } .watch.phone .p { width: 414px; height: 100dvh; }

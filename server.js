@@ -39,7 +39,7 @@ function find(code, save, origin) {
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'";
+const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'none'";
 const server = http.createServer(async (req, res) => {
   const p = decodeURIComponentSafe((req.url ?? '/').split('?')[0]);
   const end = (n, body = '', h = {}) => { res.writeHead(n, { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...h }); res.end(body); };

@@ -14,6 +14,7 @@ function tv() {
   root.className = 'tv start';
   root.innerHTML = String(h`<div class="opener"><canvas class="logo" data-logo role="img" aria-label="Shenanigans"></canvas><button class="big" data-new>Start game night</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p></div>`);
   faces(root); root.onclick = e => { const b = e.target.closest('[data-new],[data-old]'); if (b) { sound.start(); go(b.hasAttribute('data-old') ? mine : null); } };
+  if (new URLSearchParams(location.search).has('auto')) go(null);
   function go(saved) {
     let room = saved; const conn = connect(), el = fresh(); keepAwake(); waking(el, 'The TV is waking up');
     conn.onopen = () => conn.send(room ? { t: 'tv', code: room.code, token: room.token, save: room.save } : { t: 'open' });
