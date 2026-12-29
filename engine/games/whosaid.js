@@ -1,0 +1,53 @@
+import { Game, clean } from '../game.js';
+import { ASKS } from '../content/whosaid.js';
+import { upTo } from '../content/util.js';
+
+export class WhoSaidThat extends Game {
+  static id = 'whosaid'; static title = 'Sounds Like You'; static tag = 'Guess right, move ahead'; static color = '#c77dff'; static min = 3; static mins = '10 min';
+  static blurb = ['Everybody answers the same question about themselves.', 'The answers come up one at a time. Guess who wrote each one.', 'Guess right and your cart rolls ahead. Fool the whole room and yours rolls two.'];
+
+  start() { this.goal = this.short ? 6 : 12; this.r = 0; this.how('Sounds Like You', WhoSaidThat.blurb, () => this.ask()); }
+  // Spaces on the track are the score.
+  get pos() { return this.score; }
+  ask() {
+    this.check('ask');
+    if (this.r >= (this.short ? 3 : 6)) return this.finish();
+    this.r++; const pool = upTo(ASKS, this.heat), hot = pool.filter(x => x.heat >= this.heat - 1);
+    this.q = this.draw('asks', this.rng() < .6 && hot.length ? hot : pool).text; this.said = {};
+    this.go('write', 75, () => { this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
+  }
+  nextLine() {
+    if (this.here.some(id => this.pos[id] >= this.goal)) return this.finish();
+    do { this.by = this.queue.shift(); if (!this.by) return this.ask(); this.at++; } while (!this.person(this.by));
+    this.guess = {}; this.go('guess', 25, () => this.reveal(), this.here);
+  }
+  reveal() {
+    this.right = this.here.filter(id => id !== this.by && this.guess[id] === this.by);
+    const voters = this.here.filter(id => id !== this.by && this.guess[id]);
+    this.was = { ...this.pos }; this.fooled = voters.length > 0 && !this.right.length;
+    for (const id of this.right) this.pos[id]++;
+    if (this.fooled && this.person(this.by)) this.pos[this.by] += 2;
+    this.go('reveal', 8, () => this.nextLine());
+  }
+  left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
+  act(id, a, v) {
+    super.act(id, a, v);
+    if (this.phase === 'write' && a === 'text') { const t = clean(v, 90); if (t) { this.said[id] = t; this.mark(id); } }
+    if (this.phase === 'guess' && a === 'guess' && v !== id && this.here.includes(v)) { this.guess[id] = v; this.mark(id); }
+  }
+  lanes(from) { return this.here.map(id => ({ ...this.who(id), pos: Math.min(this.goal, this.pos[id]), was: Math.min(this.goal, (from ?? this.pos)[id]) })); }
+  tv() {
+    const b = super.tv(), c = { r: this.r, ask: this.q, goal: this.goal };
+    if (this.phase === 'write') return { ...b, ...c, lanes: this.lanes() };
+    if (this.phase === 'guess') return { ...b, ...c, line: this.said[this.by], at: this.at, of: this.count, lanes: this.lanes() };
+    if (this.phase === 'reveal') return { ...b, ...c, line: this.said[this.by], by: this.who(this.by), right: this.right.map(id => this.who(id)), fooled: this.fooled, lanes: this.lanes(this.was) };
+    return b;
+  }
+  phone(id) {
+    const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
+    if (this.phase === 'write') return { ui: 'write', k, a: 'text', title: this.q, sub: 'Tell the truth. Try not to sound like yourself.', max: 90, placeholder: 'Your answer', sent: this.done.has(id), text: this.said[id] ?? '' };
+    if (this.phase === 'guess') { const own = id === this.by; return { ui: 'pick', k, a: 'guess', title: this.said[this.by], sub: own ? 'That\'s yours. Tap anybody and look innocent.' : 'Who said that?', options: this.here.filter(x => x !== id).map(x => ({ v: x, label: this.name(x), color: this.person(x).color })), chosen: this.guess[id] ?? null }; }
+    if (this.phase === 'reveal') { const own = id === this.by, ok = this.right.includes(id); return { ...b, title: own ? (this.fooled ? 'You fooled everybody' : `${this.right.length} of them know you`) : ok ? 'Got it' : 'Nope', sub: own && this.fooled ? 'Two spaces ahead.' : ok ? 'One space ahead.' : own ? '' : `That was ${this.name(this.by)}.`, mood: ok || (own && this.fooled) ? 'good' : '' }; }
+    return b;
+  }
+}

@@ -1,0 +1,75 @@
+import { Game } from '../game.js';
+import { SONGS, VOICES, STANDUP, BITS, TWISTS } from '../content/acts.js';
+import { upTo } from '../content/util.js';
+
+const RATE = [['Refund, please', 0], ['It was fine', 1], ['Good stuff', 2], ['Sign them now', 3]];
+export class PullThePlug extends Game {
+  static id = 'plug'; static title = 'No Talent Required'; static tag = 'Sixty seconds, or until they pull the plug'; static color = '#ff8a2a'; static min = 3; static mins = '2 min a person';
+  static blurb = ['One at a time, you get a ridiculous act to perform out loud.', 'Everybody else holds a plug. When more than half are pulled, the lights go out.', 'Last the whole time and the room rates you.'];
+
+  start() {
+    this.order = this.shuffle(this.here); this.i = -1; this.log = {};
+    this.secs = this.short ? 40 : 60;
+    this.how('No Talent Required', PullThePlug.blurb, () => this.nextUp());
+  }
+  makeAct() {
+    const r = this.rng();
+    if (r < .45) { const s = this.draw('songs', upTo(SONGS, this.heat)).text, v = this.draw('voices', upTo(VOICES, this.heat)).text; return { kind: 'Sing', text: `Sing ${s} ${v}` }; }
+    if (r < .68) return { kind: 'Stand-up', text: `Do stand-up about ${this.draw('standup', upTo(STANDUP, this.heat)).text}` };
+    return { kind: 'Perform', text: this.draw('bits', upTo(BITS, this.heat)).text };
+  }
+  nextUp() {
+    this.check('nextUp');
+    do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
+    this.star = this.order[this.i]; this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
+    this.go('offer', 15, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
+  }
+  get crowd() { return this.here.filter(id => id !== this.star && this.room.isHere(id)); }
+  get limit() { return Math.floor(this.crowd.length / 2) + 1; }
+  show() { this.began = this.room.now(); this.twist = null; this.go('perform', this.secs, () => this.rate());
+    // Halfway through, the TV makes it harder.
+    const star = this.star, n = this.n; setTimeout(() => { if (this.n === n && this.star === star && this.phase === 'perform') { this.twist = this.draw('twists', upTo(TWISTS, this.heat)).text; this.room.push(); } }, this.secs * 480 * this.room.speed);
+  }
+  lasted() { return Math.min(this.secs, Math.round((this.room.now() - this.began) / 1000 / this.room.speed)); }
+  blackout() {
+    this.time = this.lasted(); this.cut = true; this.score[this.star] += this.time * 2;
+    this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
+    this.go('blackout', 7, () => this.nextUp());
+  }
+  rate() { this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => id !== this.star)); }
+  tally() {
+    const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
+    this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); if (this.star in this.score) this.score[this.star] += this.gain;
+    this.go('rated', 7, () => this.nextUp());
+  }
+  left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (id === this.star && ['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) this.nextUp(); }
+  act(id, a, v) {
+    super.act(id, a, v);
+    if (this.phase === 'offer' && a === 'act' && id === this.star && this.offers[v]) { this.actOn = this.offers[v]; this.mark(id); }
+    // The first ten seconds are safe, so everybody gets a chance to be bad.
+    if (this.phase === 'perform' && a === 'plug' && id !== this.star && this.lasted() >= 10) {
+      this.pulled.has(id) ? this.pulled.delete(id) : this.pulled.add(id);
+      if ([...this.pulled].filter(x => this.crowd.includes(x)).length >= this.limit) this.blackout(); else this.room.push();
+    }
+    if (this.phase === 'rate' && a === 'rate' && id !== this.star && [0, 1, 2, 3].includes(v)) { this.rates[id] = v; this.mark(id); }
+  }
+  tv() {
+    const b = super.tv(); if (['how', 'final'].includes(this.phase)) return b;
+    const c = { star: this.who(this.star), r: this.i + 1, rounds: this.order.length, act: this.phase === 'offer' ? null : this.actOn };
+    if (this.phase === 'perform') return { ...b, ...c, secs: this.secs, crowd: this.crowd.map(id => ({ ...this.who(id), out: this.pulled.has(id) })), limit: this.limit, twist: this.twist };
+    if (this.phase === 'blackout') return { ...b, ...c, time: this.time };
+    if (this.phase === 'rated') return { ...b, ...c, avg: this.avg, gain: this.gain, word: RATE[Math.round(this.avg)][0] };
+    return { ...b, ...c };
+  }
+  phone(id) {
+    const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
+    const star = id === this.star, n = this.name(this.star);
+    if (this.phase === 'offer') return star ? { ui: 'pick', k, a: 'act', title: 'You\'re up. Pick your act', options: this.offers.map((o, i) => ({ v: i, label: o.text, sub: o.kind })), chosen: this.actOn ? this.offers.indexOf(this.actOn) : null } : { ui: 'wait', k, title: `${n} is up next`, sub: 'Get comfortable. Find your plug.' };
+    if (this.phase === 'curtain') return { ui: 'wait', k, title: star ? 'Stand up' : 'Here we go', sub: star ? this.actOn.text : '' , mood: star ? 'good' : '' };
+    if (this.phase === 'perform') return star ? { ui: 'wait', k, title: this.twist ?? this.actOn.text, sub: this.twist ? this.actOn.text : 'Don\'t stop until the lights go out.', mood: 'good' } : { ui: 'plug', k, pulled: this.pulled.has(id), safe: 10000 * this.room.speed, name: n };
+    if (this.phase === 'rate' && !star) return { ui: 'pick', k, a: 'rate', title: `${n} went the distance. Well?`, options: RATE.map(([label, v]) => ({ v, label })), chosen: this.rates[id] ?? null };
+    if (this.phase === 'rate') return { ...b, title: 'You made it', sub: 'They\'re deciding your future.', mood: 'good' };
+    if (this.phase === 'blackout') return { ...b, title: star ? 'Lights out' : 'You did that', sub: star ? `You lasted ${this.time} seconds.` : `${n} lasted ${this.time} seconds.` };
+    return { ...b, title: star ? `+${this.gain}` : b.title, mood: star ? 'good' : '' };
+  }
+}

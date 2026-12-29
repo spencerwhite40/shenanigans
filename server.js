@@ -1,0 +1,109 @@
+// One small process: serves the pages, holds the rooms in memory, and talks to phones over WebSocket.
+import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import { WebSocketServer } from 'ws'; import QRCode from 'qrcode';
+import { Room } from './engine/room.js';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url)), PUB = path.join(DIR, 'public');
+const PORT = Number(process.env.PORT ?? 3000), SPEED = Number(process.env.SPEED ?? 1), HOURS = 18 * 3600e3;
+const CODE = 'BCDFGHJKLMNPQRSTVWXZ', MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 200), MAX_PHOTO = 1.5e6;
+// Seals the save that each phone keeps. Set SECRET when hosting, so a restart can still open them.
+const KEY = crypto.createHash('sha256').update(process.env.SECRET || localSecret()).digest();
+function localSecret() { const f = path.join(DIR, '.secret'); try { return fs.readFileSync(f, 'utf8'); } catch { const s = crypto.randomBytes(32).toString('hex'); try { fs.writeFileSync(f, s, { mode: 0o600 }); } catch { /* read-only disk */ } return s; } }
+const seal = o => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv); const d = Buffer.concat([c.update(JSON.stringify(o)), c.final()]); return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64'); };
+const unseal = s => { try { const b = Buffer.from(String(s), 'base64'), c = crypto.createDecipheriv('aes-256-gcm', KEY, b.subarray(0, 12)); c.setAuthTag(b.subarray(12, 28)); const o = JSON.parse(Buffer.concat([c.update(b.subarray(28)), c.final()])); return o.v === 1 && Date.now() - o.born < HOURS ? o : null; } catch { return null; } };
+
+const rooms = new Map(), socks = new Map(); let nextConn = 1;
+const lan = () => Object.values(os.networkInterfaces()).flat().find(i => i.family === 'IPv4' && !i.internal)?.address;
+// The address phones should use. On a laptop at home, "localhost" would point each phone at itself.
+function hostFor(req) {
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/$/, '');
+  const proto = String(req.headers['x-forwarded-proto'] ?? 'http').split(',')[0] === 'https' ? 'https' : 'http', host = String(req.headers.host ?? '').replace(/[^\w.:[\]-]/g, '');
+  return `${proto}://${/^(localhost|127\.)/.test(host) && lan() ? host.replace(/^[^:]+/, lan()) : host}`;
+}
+function build(code, origin, snap) {
+  const photos = new Map(); let timer = null;
+  const opts = { code, speed: SPEED, joinHost: origin.replace(/^https?:\/\//, ''), send: (id, m) => { const s = socks.get(id); if (s?.readyState === 1) s.send(JSON.stringify(m)); },
+    dropPhotos: () => photos.clear(),
+    onChange: r => { timer ??= setTimeout(() => { timer = null; const blob = seal(r.snapshot()); for (const id of r.conns.keys()) opts.send(id, { t: 'save', blob }); }, 700); } };
+  const room = snap ? Room.restore(snap, opts) : new Room(opts);
+  const e = { room, origin, photos }; rooms.set(code, e); return e;
+}
+function newCode() { for (;;) { const c = Array.from({ length: 4 }, () => CODE[crypto.randomInt(CODE.length)]).join(''); if (!rooms.has(c)) return c; } }
+// Find the room, or bring it back from the save a phone or TV is carrying.
+function find(code, save, origin) {
+  code = String(code ?? '').toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) return null;
+  const e = rooms.get(code), snap = save ? unseal(save) : null;
+  if (snap?.code === code) { if (!e) return rooms.size < MAX_ROOMS ? build(code, origin, snap) : null; e.room.absorb(snap); }
+  return rooms.get(code) ?? null;
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'";
+const server = http.createServer(async (req, res) => {
+  const p = decodeURIComponentSafe((req.url ?? '/').split('?')[0]);
+  const end = (n, body = '', h = {}) => { res.writeHead(n, { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...h }); res.end(body); };
+  try {
+    if (p === '/healthz') return end(200, 'ok');
+    let m;
+    if ((m = p.match(/^\/photo\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[1], end);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return end(405);
+    if ((m = p.match(/^\/photo\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2]); return b ? end(200, b, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
+    if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
+    const file = p === '/' || p === '/tv' ? 'index.html' : p.slice(1), full = path.join(PUB, file);
+    if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)] || !fs.existsSync(full)) return end(404, 'Not here');
+    end(200, fs.readFileSync(full), { 'content-type': TYPES[path.extname(full)], 'content-security-policy': CSP, 'cache-control': file.startsWith('fonts/') ? 'public, max-age=604800' : 'no-cache' });
+  } catch { end(500); }
+});
+function decodeURIComponentSafe(s) { try { return decodeURIComponent(s); } catch { return '/bad'; } }
+function takePhoto(req, code, end) {
+  const e = rooms.get(code), who = e?.room.players.find(x => x.token === req.headers['x-token']);
+  if (!who) return end(403);
+  const parts = []; let n = 0, over = false;
+  req.on('data', d => { n += d.length; if (n > MAX_PHOTO) { over = true; parts.length = 0; } else if (!over) parts.push(d); });
+  req.on('end', () => {
+    if (over) return end(413); const jpg = plainJpeg(Buffer.concat(parts)); if (!jpg) return end(415);
+    const id = crypto.randomBytes(18).toString('base64url'); e.photos.set(id, jpg);
+    const old = e.room.game?.pics?.[who.id]?.src;
+    if (!e.room.photo(who.id, `/photo/${code}/${id}`)) { e.photos.delete(id); return end(409); }
+    if (old) e.photos.delete(old.split('/').pop()); end(204);
+  });
+}
+// Only real JPEGs, with every metadata block (location, camera, comments) cut out, even if a phone sent them.
+export function plainJpeg(b) {
+  if (b.length < 100 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const out = [b.subarray(0, 2)]; let i = 2;
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null; const t = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (t === 0xda) { out.push(b.subarray(i)); return Buffer.concat(out); }
+    if (len < 2 || i + 2 + len > b.length) return null;
+    if (!((t >= 0xe1 && t <= 0xef) || t === 0xfe)) out.push(b.subarray(i, i + 2 + len)); i += 2 + len;
+  }
+  return null;
+}
+
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024 });
+wss.on('connection', (ws, req) => {
+  const id = nextConn++, origin = hostFor(req); let e = null, budget = 80; ws.alive = true;
+  if (req.headers.origin) { try { if (new URL(req.headers.origin).host !== req.headers.host) return ws.close(1008); } catch { return ws.close(1008); } }
+  socks.set(id, ws); const say = m => ws.send(JSON.stringify(m)), refill = setInterval(() => { budget = Math.min(80, budget + 20); }, 1000);
+  ws.on('pong', () => { ws.alive = true; }); ws.on('error', () => {});
+  ws.on('message', d => {
+    if (--budget < 0) return; let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return;
+    try {
+      if (m.t === 'ping') return say({ t: 'pong' });
+      if (e) return e.room.message(id, m);
+      if (m.t === 'open') { if (rooms.size >= MAX_ROOMS) return say({ t: 'err', err: 'Too many rooms are open right now.' }); e = build(newCode(), origin); say({ t: 'opened', code: e.room.code, token: e.room.tvToken }); e.room.attachTV(id, e.room.tvToken); }
+      else if (m.t === 'tv' || m.t === 'join') {
+        const f = find(m.code, m.save, origin); if (!f) return say({ t: 'err', err: 'No room with that code. Check the TV.', gone: true });
+        if (m.t === 'tv') { if (m.token !== f.room.tvToken) return say({ t: 'err', err: 'That screen isn\'t part of this room.', gone: true }); e = f; say({ t: 'opened', code: f.room.code, token: m.token }); f.room.attachTV(id, m.token); }
+        else { const orig = f.room.send; let early = []; f.room.send = (c, x) => c === id ? early.push(x) : orig(c, x); const r = f.room.join(id, { name: m.name, token: typeof m.token === 'string' ? m.token : null }); f.room.send = orig; if (r.err) return say({ t: 'err', ...r }); e = f; say({ t: 'joined', id: r.id, token: r.token }); early.forEach(say); }
+      }
+    } catch (x) { console.error('message failed', x); }
+  });
+  ws.on('close', () => { clearInterval(refill); socks.delete(id); e?.room.disconnect(id); });
+});
+setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 15000).unref();
+setInterval(() => { const now = Date.now(); for (const [c, { room }] of rooms) { room.tick(); if (now - room.born > HOURS || (!room.conns.size && now - room.touched > 2 * 3600e3)) { room.close(); room.dropPhotos(); rooms.delete(c); } } }, 5000).unref();
+if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => { console.log(`Shenanigans is on.\n  TV:     http://localhost:${PORT}/tv\n  Phones: http://${lan() ?? 'localhost'}:${PORT}`); });
+export { server };
