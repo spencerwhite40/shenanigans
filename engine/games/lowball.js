@@ -11,7 +11,7 @@ export class Lowball extends Game {
 
   start() {
     this.rounds = this.short ? 4 : 7; this.r = -1; this.log = [];
-    this.how('Lowball', Lowball.blurb, () => this.round());
+    this.how('Lowball', Lowball.blurb, 'round');
   }
   round() {
     this.check('round');
@@ -19,7 +19,7 @@ export class Lowball extends Game {
     const pool = upTo(JOBS, this.heat);
     this.job = this.draw('lowball', this.lean('lowball', pool));
     this.bids = {};
-    this.go('bid', 40, () => this.tease(), this.here);
+    this.go('bid', 40, 'tease', this.here);
   }
   tease() {
     const ids = this.here, bids = ids.map(id => ({ id, bid: this.bids[id] ?? null }));
@@ -30,7 +30,7 @@ export class Lowball extends Game {
     const clash = Object.keys(count).filter(k => count[k] > 1).map(Number).sort((a, b) => a - b).filter(k => !low || k < low.bid);
     this.log.push({ job: this.job.text, bids, winner: low?.id ?? null, low: low?.bid ?? null });
     this.result = { low: low?.bid ?? null, clash: clash.map(k => ({ bid: k, n: count[k] })), refused: bids.length - real.length, high: real.length ? Math.max(...real.map(b => b.bid)) : null };
-    this.go('tease', 7 + clash.length * 1.5, () => this.round());
+    this.go('tease', 7 + clash.length * 1.5, 'round');
   }
 
   // The ending plays as a slideshow about the room, then the winner.
@@ -92,8 +92,8 @@ export class Lowball extends Game {
   }
   nextSlide() {
     const s = this.slides[++this.s];
-    if (s.kind === 'winner') { this.cp = null; this.room.award(this.board()); return this.go('final', 0, null); }
-    this.go('recap', s.secs, () => this.nextSlide());
+    if (s.kind === 'winner') { this.room.award(this.board()); return this.go('final', 0, null); }
+    this.go('recap', s.secs, 'nextSlide');
   }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
 

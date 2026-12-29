@@ -192,7 +192,7 @@ test('after a restart, a newer save brings its heat, host, removals and game, no
 });
 test('a used-up deck brings back what was seen longest ago, and never deals one card twice', () => {
   const { r } = at(10, 'blanks'); r.start(); const g = r.game; assert.equal(new Set(Object.values(g.hands).flat()).size, 70); r.host('menu');
-  for (let i = 0; i < 12; i++) { const left = upTo(CARDS, 0).filter(c => !(r.seen.cards ?? []).includes(c.text)).length; r.start(); assert.equal(new Set(Object.values(r.game.hands).flat()).size, 70, `game ${i + 2} with ${left} fresh cards left`); while (r.game.phase !== 'final') r.skip(); r.host('menu'); }
+  for (let i = 0; i < 12; i++) { const left = upTo(CARDS, 0).filter(c => !(r.seen.cards ?? []).includes(c.text)).length; r.start(); assert.equal(new Set(Object.values(r.game.hands).flat()).size, 70, `game ${i + 2} with ${left} fresh cards left`); while (r.game.phase !== 'final') r.skip(); r.host('menu'); assert.equal(r.selected, 'alibi', 'the next game along is up'); r.host('select', 'blanks'); }
   r.host('select', 'alibi'); r.start(); const d = [...'abcdefgh'], out = d.map(() => r.game.draw('letters', d)); assert.equal(new Set(out).size, 8); r.seen.letters.push('other'); assert.ok(out.slice(0, 4).includes(r.game.draw('letters', d))); assert.ok(r.seen.letters.includes('other'), 'other lists on the same deck are remembered'); r.close();
 });
 test('cards nobody played are the first to come round again', () => {
@@ -242,4 +242,15 @@ test('No Talent at 9 or more: pairs share the act, the points and the exit', () 
   assert.ok(b && a !== b); assert.equal(p.view('tv').body.rounds, 5); assert.equal(p.view('p' + idx(b)).body.ui, 'pick'); until('curtain'); r.skip(); assert.equal(g.phase, 'perform'); assert.equal(p.view('p' + idx(b)).body.ui, 'wait'); assert.equal(g.crowd.length, 7);
   r.kick(a); assert.equal(g.star, b); assert.equal(g.mate, null); assert.equal(g.phase, 'perform'); r.kick(b); assert.equal(g.phase, 'offer'); assert.ok(g.star && g.mate); r.close();
   const q = party(12, { speed: 1 }), z = q.room; z.host('select', 'plug'); z.start(); const seen = {}; let i = 0; while (z.game.phase !== 'final' && i++ < 200) { if (z.game.phase === 'offer') for (const id of z.game.acts) seen[z.game.turn + id] = id; z.skip(); } assert.deepEqual(Object.values(seen).sort(), q.me.map(m => m.id).sort(), 'everybody performs once'); z.close();
+});
+test('a restarted server comes back to the very same screen with the answers already in', () => {
+  const box = {}, again = r => { const x = Room.restore(JSON.parse(JSON.stringify(r.snapshot())), { speed: 1, send: (c, m) => (box[c] ??= []).push(m) }); r.close(); x.join('p0', { token: x.players[0].token }); x.join('p1', { token: x.players[1].token }); x.join('p2', { token: x.players[2].token }); assert.equal(x.paused, 'nap'); x.attachTV('tv', x.tvToken); assert.equal(x.paused, null); return x; };
+  let { r, ids } = at(3, 'lowball'); r.start(); until(r, 'bid'); const job = r.game.job.text; r.message('p0', { t: 'act', a: 'bid', v: 7 }); r = again(r); assert.equal(r.game.phase, 'bid'); assert.equal(r.game.job.text, job); assert.equal(r.game.bids[ids[0]], 7); assert.ok(r.game.done.has(ids[0]));
+  while (r.game.phase !== 'recap') r.skip(); r.skip(); r.skip(); const s = r.game.s; r = again(r); assert.equal(r.game.s, s); while (r.game.phase !== 'final') r.skip(); const crowns = r.players.map(p => p.crowns); r = again(r); assert.equal(r.game.phase, 'final'); assert.deepEqual(r.players.map(p => p.crowns), crowns); r.close();
+  ({ r, ids } = at(3, 'alibi')); r.start(); until(r, 'question'); r.skip(); const { guilty, up, q } = r.game; r = again(r); assert.deepEqual([r.game.guilty, r.game.up, r.game.q, r.game.phase], [guilty, up, q, 'question']); r.close();
+});
+test('pictures lost in a restart: phones that had one are asked to send it again, captions stay', () => {
+  let { r, ids } = at(3, 'photos'); r.start(); until(r, 'snap'); r.photo(ids[0], '/a'); r.message('p0', { t: 'act', a: 'cap', v: 'hello' }); r.photo(ids[1], '/b'); r.message('p2', { t: 'act', a: 'nope' }); const sight = r.game.sight; until(r, 'vote');
+  const x = Room.restore(JSON.parse(JSON.stringify(r.snapshot())), { speed: 1, send() {} }); r.close(); for (const i of [0, 1, 2]) x.join('p' + i, { token: x.players[i].token }); x.attachTV('tv', x.tvToken);
+  assert.equal(x.game.phase, 'snap'); assert.equal(x.game.sight, sight); assert.ok(x.game.phone(ids[0]).redo > 0); assert.equal(x.game.phone(ids[2]).redo, 0); assert.ok(x.game.phone(ids[2]).passed); x.photo(ids[0], '/c'); assert.equal(x.game.pics[ids[0]].cap, 'hello'); x.photo(ids[1], '/d'); assert.equal(x.game.need.every(id => x.game.done.has(id)), true); until(x, 'final'); x.close();
 });

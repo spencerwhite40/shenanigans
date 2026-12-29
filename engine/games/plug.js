@@ -11,7 +11,7 @@ export class PullThePlug extends Game {
     this.order = this.shuffle(this.here); this.i = -1; this.log = {}; this.turn = 0;
     this.duo = this.here.length > 8; // a big room performs in pairs, or it takes all night
     this.secs = this.short ? 40 : 60;
-    this.how('No Talent Required', this.duo ? ['Two at a time, you get a ridiculous act to perform out loud, together.', PullThePlug.blurb[1], 'Last the whole time and the room rates you both.'] : PullThePlug.blurb, () => this.nextUp());
+    this.how('No Talent Required', this.duo ? ['Two at a time, you get a ridiculous act to perform out loud, together.', PullThePlug.blurb[1], 'Last the whole time and the room rates you both.'] : PullThePlug.blurb, 'nextUp');
   }
   makeAct() {
     const r = this.rng();
@@ -27,8 +27,9 @@ export class PullThePlug extends Game {
     this.star = this.order[this.i]; this.mate = null; this.turn++;
     if (this.duo) { const m = this.order.findIndex((id, n) => n > this.i && this.person(id) && this.room.isHere(id)); if (m > 0) { this.order.splice(this.i + 1, 0, ...this.order.splice(m, 1)); this.mate = this.order[++this.i]; } }
     this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
-    this.go('offer', 20, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
+    this.go('offer', 20, 'curtain', [this.star]);
   }
+  curtain() { this.actOn ??= this.offers[0]; this.go('curtain', 6, 'show'); }
   on(id) { return id === this.star || id === this.mate; }
   get acts() { return [this.star, this.mate].filter(id => id && this.person(id)); }
   get names() { return this.acts.map(id => this.name(id)).join(' and ') || 'Somebody'; }
@@ -40,7 +41,7 @@ export class PullThePlug extends Game {
     const up = this.acts.filter(id => this.room.isHere(id));
     for (const id of this.acts) if (!up.includes(id) && !(this.missed ??= []).includes(id)) { this.missed.push(id); this.order.push(id); }
     if (!up.length) return this.nextUp(); [this.star, this.mate = null] = up;
-    this.twist = null; this.go('perform', this.secs, () => this.rate());
+    this.twist = null; this.pulled = new Set(); this.go('perform', this.secs, () => this.rate());
     // Halfway through, the TV makes it harder.
     const star = this.star, n = this.n; setTimeout(() => { if (this.n === n && this.star === star && this.phase === 'perform') { this.twist = this.draw('twists', upTo(TWISTS, this.heat)).text; this.room.push(); } }, this.secs * 480 * this.room.speed);
   }
@@ -49,15 +50,15 @@ export class PullThePlug extends Game {
     this.time = this.lasted(); this.cut = true; for (const id of this.acts) this.score[id] += this.time * 2;
     this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
     if (!this.room.skipped && this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time, mate: this.mate };
-    this.go('blackout', 7, () => this.nextUp());
+    this.go('blackout', 7, 'nextUp');
   }
   // Skipped by the host partway: that's lights out, with points for the time they did.
-  rate() { if (this.room.skipped && this.lasted() < this.secs - 2) return this.blackout(); this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => !this.on(id))); }
+  rate() { if (this.room.skipped && this.lasted() < this.secs - 2) return this.blackout(); this.time = this.secs; this.cut = false; this.go('rate', 18, 'tally', this.here.filter(id => !this.on(id))); }
   tally() {
     const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
     this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); for (const id of this.acts) this.score[id] += this.gain;
     if (this.gain > (this.hit?.gain ?? 0)) this.hit = { id: this.star, gain: this.gain, act: this.actOn.text, mate: this.mate };
-    this.go('rated', 7, () => this.nextUp());
+    this.go('rated', 7, 'nextUp');
   }
   awards() { return [this.hit && { id: this.hit.id, title: 'Act of the night', text: (this.hit.mate ? `With ${this.name(this.hit.mate)}: ` : '') + this.hit.act }, this.quick && { id: this.quick.id, title: 'Shortest career', text: `${this.quick.time} seconds in show business${this.quick.mate ? `, with ${this.name(this.quick.mate)}` : ''}` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (!this.on(id) || !['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) return; if (this.star === id && !this.mate) return void this.nextUp(); if (this.star === id) this.star = this.mate; this.mate = null; if (this.phase === 'offer') this.need = [this.star]; this.room.push(); }
@@ -83,7 +84,7 @@ export class PullThePlug extends Game {
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
     const star = this.on(id), n = this.names, pal = star && this.acts.find(x => x !== id), two = this.acts.length > 1;
-    if (this.phase === 'offer') return star ? { ui: 'pick', k, a: 'act', title: pal ? `You're up with ${this.name(pal)}. Pick an act` : 'You\'re up. Pick your act', options: this.offers.map((o, i) => ({ v: i, label: o.text, sub: o.kind })), chosen: this.actOn ? this.offers.indexOf(this.actOn) : null } : { ui: 'wait', k, title: `${n} ${two ? 'are' : 'is'} up next`, sub: 'Get comfortable. Find your plug.' };
+    if (this.phase === 'offer') return star ? { ui: 'pick', k, a: 'act', title: pal ? `You're up with ${this.name(pal)}. Pick an act` : 'You\'re up. Pick your act', options: this.offers.map((o, i) => ({ v: i, label: o.text, sub: o.kind })), chosen: this.actOn ? this.offers.findIndex(o => o.text === this.actOn.text) : null } : { ui: 'wait', k, title: `${n} ${two ? 'are' : 'is'} up next`, sub: 'Get comfortable. Find your plug.' };
     if (this.phase === 'curtain') return { ui: 'wait', k, title: star ? (two ? 'Stand up, both of you' : 'Stand up') : 'Here we go', sub: star ? this.actOn.text : '' , mood: star ? 'good' : '' };
     if (this.phase === 'perform') return star ? { ui: 'wait', k, title: this.twist ?? this.actOn.text, sub: this.twist ? this.actOn.text : 'Don\'t stop until the lights go out.', mood: 'good' } : { ui: 'plug', k, pulled: this.pulled.has(id), safe: 10000 * this.room.speed, name: n };
     if (this.phase === 'rate' && !star) return { ui: 'pick', k, a: 'rate', title: `${n} went the distance. Well?`, options: RATE.map(([label, v]) => ({ v, label })), chosen: this.rates[id] ?? null };

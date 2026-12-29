@@ -140,8 +140,9 @@ export function mountPhone(root, conn, { onRead = () => {}, wasRead = () => fals
     X[d.x]?.(); draw();
   });
   // Pictures: shrink it here, send it, and always say what happened.
-  const upload = async (blob, k) => { S.busy = true; S.err = null; S.part = 0; draw();
-    try { await conn.photo(blob, x => { if (k === K) { S.part = x; draw(); } }); if (k === K) S.blob = null; } catch (x) { if (k !== K) return; S.blob = [403, 409, 413, 415].includes(x?.status) ? null : blob; S.err = x?.status === 409 ? 'Too late for that one. The round moved on.' : S.blob ? 'It didn\'t go through. Check your signal and send it again.' : 'The game couldn\'t use that one. Try another picture.'; }
+  let kept = null, redone = 0; // the last picture that got through, in case the server restarts and asks for it again
+  const upload = async (blob, k) => { const sight = v.body.sight; S.busy = true; S.err = null; S.part = 0; draw();
+    try { await conn.photo(blob, x => { if (k === K) { S.part = x; draw(); } }); kept = { blob, sight }; if (k === K) S.blob = null; } catch (x) { if (k !== K) return; S.blob = [403, 409, 413, 415].includes(x?.status) ? null : blob; S.err = x?.status === 409 ? 'Too late for that one. The round moved on.' : S.blob ? 'It didn\'t go through. Check your signal and send it again.' : 'The game couldn\'t use that one. Try another picture.'; }
     if (k !== K) return; S.busy = false; draw(); };
   root.addEventListener('change', async e => {
     if (!e.target.matches?.('[data-file]')) return; const f = e.target.files?.[0]; if (!f) return; const k = K;
@@ -165,8 +166,10 @@ export function mountPhone(root, conn, { onRead = () => {}, wasRead = () => fals
       const k = nv.body.k, k0 = K; if (k !== K) { K = k; S0 = S; S = { call: S.call }; el.querySelector('.body')?.scrollTo?.(0, 0); if (v && ['bid', 'pick', 'role', 'hand', 'photo', 'write'].includes(nv.body.ui) && !nv.body.idle) navigator.vibrate?.(40); }
       const missed = v && k0 !== k && v.body.ui !== 'ask' && wants(v.body) && !v.paused && performance.now() - skipped > 1500 && nv.inGame && nv.game === v.game && !['how', 'late', 'nap'].some(x => k.startsWith(x)), crowned = v && !v.host && nv.host;
       if (nv.phrase.text !== v?.phrase.text && !wasRead(nv.phrase.text)) fresh = nv.phrase.text;
+      if (k !== k0 && flash?.brief) flash = null;
       v = nv; time.set(timer); if (sheet === 'rules' && !v.rules) sheet = null; if (sheet === 'host' && !v.host) shut(); draw();
-      if (crowned) say('You\'re the host now. Tap Host to run things', 6000); else if (missed) say(S0.busy ? 'Time ran out before your picture made it' : 'That one closed before you answered');
+      if (crowned) say('You\'re the host now. Tap Host to run things', 6000); else if (missed) { say(S0.busy ? 'Time ran out before your picture made it' : 'That one closed before you answered'); flash.brief = true; }
+      const b = v.body; if (b.redo && b.redo !== redone && !b.src && !S.busy && kept?.sight === b.sight) { redone = b.redo; upload(kept.blob, K); }
     },
     msg(m) {
       if (m.t === 'lineup') { S.call = { ask: true, id: m.id, who: m.who, options: m.options }; sheet = 'phrase'; }

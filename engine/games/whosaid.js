@@ -8,7 +8,7 @@ export class WhoSaidThat extends Game {
   static id = 'whosaid'; static title = 'Sounds Like You'; static tag = 'Guess right, move ahead'; static color = '#c77dff'; static min = 3; static mins = '10 min';
   static blurb = ['Everybody answers the same question about themselves.', 'The answers come up one at a time. Guess who wrote each one.', 'Guess right and your cart rolls ahead. Fool the whole room and yours rolls two.'];
 
-  start() { this.goal = this.short ? 6 : 12; this.r = 0; this.read = {}; this.how('Sounds Like You', this.here.length > LINES ? [WhoSaidThat.blurb[0], 'Eight answers come up, one at a time. Guess who wrote each one. Left out? You\'re first in line next question.', WhoSaidThat.blurb[2]] : WhoSaidThat.blurb, () => this.ask()); }
+  start() { this.goal = this.short ? 6 : 12; this.r = 0; this.read = {}; this.how('Sounds Like You', this.here.length > LINES ? [WhoSaidThat.blurb[0], 'Eight answers come up, one at a time. Guess who wrote each one. Left out? You\'re first in line next question.', WhoSaidThat.blurb[2]] : WhoSaidThat.blurb, 'ask'); }
   // Spaces on the track are the score.
   get pos() { return this.score; }
   ask() {
@@ -16,12 +16,15 @@ export class WhoSaidThat extends Game {
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.r++;
     this.q = this.draw('asks', this.lean('asks', upTo(ASKS, this.heat))).text; this.said = {}; this.draft = {};
-    this.go('write', 90, () => { for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])).sort((a, b) => (this.read[a] ?? 0) - (this.read[b] ?? 0)).slice(0, LINES); for (const id of this.queue) this.read[id] = (this.read[id] ?? 0) + 1; this.queue = this.shuffle(this.queue); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
+    this.go('write', 90, 'gather', this.here);
+  }
+  gather() {
+    for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])).sort((a, b) => (this.read[a] ?? 0) - (this.read[b] ?? 0)).slice(0, LINES); for (const id of this.queue) this.read[id] = (this.read[id] ?? 0) + 1; this.queue = this.shuffle(this.queue); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine();
   }
   nextLine() {
     if (this.here.some(id => this.pos[id] >= this.goal)) return this.finish();
     do { this.by = this.queue.shift(); if (!this.by) return this.ask(); this.at++; } while (!this.person(this.by));
-    this.guess = {}; this.go('guess', 30, () => this.reveal(), this.here);
+    this.guess = {}; this.go('guess', 30, 'reveal', this.here);
   }
   reveal() {
     // Two people with the same answer: naming either one is right.
@@ -32,7 +35,7 @@ export class WhoSaidThat extends Game {
     if (this.fooled && this.person(this.by)) this.pos[this.by] += 2;
     for (const id of this.right) this.bump('knows', id);
     if (this.fooled && voters.length > (this.ghost?.n ?? 0)) this.ghost = { id: this.by, n: voters.length, line: this.said[this.by] };
-    this.go('reveal', 8, () => this.nextLine());
+    this.go('reveal', 8, 'nextLine');
   }
   awards() { const k = this.most('knows', 2); return [this.ghost && { id: this.ghost.id, title: 'Nobody saw it coming', text: this.ghost.line }, k && { id: k.id, title: 'Knows everybody', text: `Called ${k.n} of them right` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }

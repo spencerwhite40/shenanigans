@@ -22,10 +22,10 @@ function hostFor(req) {
   return `${proto}://${/^(localhost|127\.)/.test(host) && lan() ? host.replace(/^[^:]+/, lan()) : host}`;
 }
 function build(code, origin, snap) {
-  const photos = new Map(); let timer = null;
+  const photos = new Map(); let timer = null, all = false;
   const opts = { code, speed: SPEED, joinHost: origin.replace(/^https?:\/\//, ''), send: (id, m) => { const s = socks.get(id); if (s?.readyState === 1) s.send(JSON.stringify(m)); },
     dropPhotos: () => photos.clear(),
-    onChange: r => { timer ??= setTimeout(() => { timer = null; const blob = seal(r.snapshot()); for (const id of r.conns.keys()) opts.send(id, { t: 'save', blob }); }, 700); } };
+    onChange: (r, light) => { all ||= !light; timer ??= setTimeout(() => { timer = null; const blob = seal(r.snapshot()), every = all; all = false; for (const [id, c] of r.conns) if (every || c.role === 'tv' || c.id === r.hostId) opts.send(id, { t: 'save', blob }); }, 700); } };
   const room = snap ? Room.restore(snap, opts) : new Room(opts);
   const e = { room, origin, photos }; rooms.set(code, e); return e;
 }

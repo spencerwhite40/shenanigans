@@ -40,25 +40,38 @@ export class Game {
   }
 
   // Move to a phase. secs = 0 waits for the host. need = who has to act before the clock is cut short.
-  go(phase, secs, next, need = null) {
-    this.phase = phase; this.n++; this.done = new Set(); this.need = need; this.next = next;
-    this.room.setTimer(secs, next); this.room.push();
+  // next is the name of the method that follows. Named steps are saved as they happen, so a restarted server comes back to this very screen.
+  // A plain function there means this screen can't be rebuilt, and the last saved step stands.
+  go(phase, secs, next, need = null, done = []) {
+    const fn = typeof next === 'string' ? () => this[next]() : next;
+    if (typeof next === 'string' || phase === 'final') this.cp = { go: { phase, secs, next, need } }; else if (this.cp?.go && !this.cp.state) this.cp = this.save();
+    this.phase = phase; this.n++; this.done = new Set(done); this.need = need; this.next = fn;
+    this.room.setTimer(secs, fn); this.room.changed(true); this.room.push();
+  }
+  dump() {
+    const s = {}; for (const [k, v] of Object.entries(this)) if (!SKIP.has(k) && typeof v !== 'function' && !(v instanceof Set)) s[k] = v;
+    return JSON.parse(JSON.stringify(s));
+  }
+  save() { return !this.cp ? null : this.cp.state ? this.cp : { ...this.cp, n: this.n, done: [...this.done], state: this.dump() }; }
+  // Back from a restart: same screen, same answers in, a fresh clock.
+  load(cp) { Object.assign(this, cp.state); this.cp = cp.go ? { go: cp.go } : cp; this.n = cp.n ?? 0; this.done = new Set(cp.done ?? []); }
+  carryOn() {
+    const { go, method } = this.cp; if (method) return this[method]();
+    this.n--; this.go(go.phase, go.secs, go.next, go.need, [...this.done]);
   }
   // Remember the state at the start of a round, so a restarted server can pick the game up from here.
   check(method) {
-    const s = {};
-    for (const [k, v] of Object.entries(this)) if (!SKIP.has(k) && typeof v !== 'function' && !(v instanceof Set)) s[k] = v;
-    this.cp = { method, state: JSON.parse(JSON.stringify(s)) }; this.room.changed();
+    this.cp = { method, state: this.dump() }; this.room.changed();
   }
   mark(id) {
-    this.done.add(id); this.settle(); this.room.push();
+    this.done.add(id); this.room.changed(true); this.settle(); this.room.push();
   }
   // Nobody left to wait for? Cut the clock short. Also runs when somebody leaves or drops off.
   settle() { if (this.need && !this.need.some(x => this.person(x) && this.room.isHere(x) && !this.done.has(x))) this.room.hurry(this.grace()); }
   grace() { return 1200; }
   // Who everybody is waiting for right now, by name. Null when nobody has to do anything.
   waiting() { return this.need && this.phase !== 'final' ? this.need.filter(x => this.person(x) && this.room.isHere(x) && !this.done.has(x)).map(x => this.name(x)) : null; }
-  unmark(id) { this.done.delete(id); this.room.push(); }
+  unmark(id) { this.done.delete(id); this.room.changed(true); this.room.push(); }
 
   how(title, lines, next) {
     this.howto = { title, lines };

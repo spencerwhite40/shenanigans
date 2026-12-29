@@ -7,7 +7,7 @@ export class BadAlibi extends Game {
   static id = 'alibi'; static title = 'Bad Alibi'; static tag = 'One of you did it. Fake it'; static color = '#ff5252'; static min = 3; static mins = '5 min a case';
   static blurb = ['Your phone gives you a character. Everyone but the guilty one also sees what really happened that night.', 'The TV asks each of you a question. Answer out loud, in character.', 'Prove you were there, but don\'t give so much away that the guilty one can blend in. Then vote.'];
 
-  start() { this.rounds = this.short ? 1 : 2; this.r = 0; this.sat = {}; const big = this.here.length > CIRCLE; this.how('Bad Alibi', big ? ['Eight of you are suspects, and one did it. The rest are the jury. Everyone but the guilty one sees what really happened.', 'The TV asks each suspect a question. Answer out loud, in character.', 'Suspects, prove you were there without giving it all away. Jury, listen for the fake. Then everybody votes.'] : BadAlibi.blurb, () => this.newCase()); }
+  start() { this.rounds = this.short ? 1 : 2; this.r = 0; this.sat = {}; const big = this.here.length > CIRCLE; this.how('Bad Alibi', big ? ['Eight of you are suspects, and one did it. The rest are the jury. Everyone but the guilty one sees what really happened.', 'The TV asks each suspect a question. Answer out loud, in character.', 'Suspects, prove you were there without giving it all away. Jury, listen for the fake. Then everybody votes.'] : BadAlibi.blurb, 'newCase'); }
   newCase() {
     this.check('newCase');
     if (this.r >= this.rounds || this.here.length < 3) return this.finish();
@@ -29,12 +29,14 @@ export class BadAlibi extends Game {
     if (o[0] === this.guilty) { const j = 1 + Math.floor(this.rng() * (o.length - 1)); [o[0], o[j]] = [o[j], o[0]]; }
     // A small room gets two questions each, or there's nothing to go on.
     this.order = o.length < 5 ? [...o, ...o] : o; this.q = -1; this.gut = {}; this.votes = {};
-    this.go('story', 17, () => this.go('role', 60, () => this.nextQuestion(), this.here));
+    this.go('story', 17, 'castList');
   }
+  castList() { this.go('role', 60, 'nextQuestion', this.here); }
+  voting() { this.go('vote', 35, 'verdict', this.here); }
   nextQuestion() {
-    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 60 : 90, () => this.go('vote', 35, () => this.verdict(), this.here), this.here); } while (!this.room.isHere(this.order[this.q]));
+    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 60 : 90, 'voting', this.here); } while (!this.room.isHere(this.order[this.q]));
     this.up = this.order[this.q]; this.gut[this.up] ??= {};
-    this.go('question', 45, () => this.nextQuestion(), [this.up]);
+    this.go('question', 45, 'nextQuestion', [this.up]);
   }
   verdict() {
     if (!this.person(this.guilty)) this.voided = true;
@@ -46,8 +48,9 @@ export class BadAlibi extends Game {
       else this.score[id] += (this.caught ? 200 : 0) + (this.votes[id] === this.guilty ? 100 : 0);
     }
     if (!this.voided) { if (this.caught) this.bump('nabbed', this.guilty); else this.bump('slick', this.guilty); for (const [by, on] of Object.entries(this.votes)) if (on === this.guilty && by !== on) this.bump('nose', by); }
-    this.go('verdict', 10, () => this.go('truth', 15, () => this.newCase()));
+    this.go('verdict', 10, 'truth');
   }
+  truth() { this.go('truth', 15, 'newCase'); }
   awards() { const s = this.most('slick'), n = this.most('nose'), b = this.most('nabbed'); return [s && { id: s.id, title: 'Best liar', text: 'Did it, and walked right out the door' }, n && { id: n.id, title: 'Sharpest nose', text: n.n > 1 ? 'Sniffed out the guilty one every time' : 'Knew exactly who was faking it' }, b && { id: b.id, title: 'Worst poker face', text: 'Did it, and everybody could tell' }]; }
   left(id) {
     if (this.need) this.need = this.need.filter(x => x !== id);
@@ -59,7 +62,7 @@ export class BadAlibi extends Game {
     if (['role', 'talk'].includes(this.phase) && a === 'ready') this.mark(id);
     if (this.phase === 'question') {
       if (a === 'ready' && id === this.up) this.mark(id);
-      if (a === 'gut' && id !== this.up && (v === 'ok' || v === 'fishy')) { this.gut[this.up][id] = v; this.room.push(); }
+      if (a === 'gut' && id !== this.up && (v === 'ok' || v === 'fishy')) { this.gut[this.up][id] = v; this.room.changed(true); this.room.push(); }
     }
     if (this.phase === 'vote' && a === 'vote' && v !== id && this.suspects.includes(v)) { this.votes[id] = v; this.mark(id); }
   }

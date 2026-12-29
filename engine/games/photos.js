@@ -6,25 +6,33 @@ export class EverSeen extends Game {
   static id = 'photos'; static title = 'Cursed Camera Roll'; static tag = 'Your camera roll is evidence'; static color = '#3cffc5'; static min = 3; static mins = '10 min';
   static blurb = ['The TV asks if you\'ve ever seen something.', 'Answer with a picture from your camera roll. A caption helps.', 'The room votes, then finds out whose phone that came from. Photos are deleted when the game ends.'];
 
-  start() { this.rounds = this.short ? 3 : this.here.length > 10 ? 4 : 5; this.r = 0; this.pics = {}; this.how('Cursed Camera Roll', EverSeen.blurb, () => this.ask()); }
+  start() { this.rounds = this.short ? 3 : this.here.length > 10 ? 4 : 5; this.r = 0; this.pics = {}; this.how('Cursed Camera Roll', EverSeen.blurb, 'ask'); }
   ask() {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
     this.r++; this.sight = this.draw('sights', this.lean('sights', upTo(SIGHTS, this.heat))).text; this.pics = {}; this.room.dropPhotos?.();
-    this.go('snap', 120, () => this.reel(), this.here);
+    this.old = null; this.go('snap', 120, 'reel', this.here);
+  }
+  // Pictures only live in the server's memory, so after a restart the phones that still have theirs send them again.
+  carryOn() {
+    const go = this.cp.go; if (go?.phase === 'result') return this.nextAsk(); if (go?.phase !== 'snap') return super.carryOn();
+    const had = { ...this.old, ...this.pics }; if (!this.show && !Object.keys(had).length) return super.carryOn();
+    const out = this.here.filter(id => !had[id] && (this.show || this.done.has(id))); this.old = had; this.pics = {}; this.show = null; this.redo = (this.redo ?? 0) + 1; this.room.shout('Back again', 'Phones are sending their pictures one more time.');
+    this.go('snap', 90, 'reel', this.here, out);
   }
   // The host app calls this once a picture has been checked and stored. Phones can't pass a link of their own.
-  photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; this.pics[id] = { src, cap: this.pics[id]?.cap ?? '', set: this.pics[id]?.set }; this.mark(id); return true; }
+  photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; const was = this.pics[id] ?? this.old?.[id]; this.pics[id] = { src, cap: was?.cap ?? '', set: was?.set }; this.mark(id); return true; }
   // The last picture in still gets time for its caption.
   grace() { return this.phase === 'snap' && Object.values(this.pics).some(p => !p.set) ? 15000 : 1200; }
-  reel() { this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
+  reel() { this.old = null; this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
   nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 24 + this.show.length * 2, () => this.result(), this.here); } this.go('reel', this.show.length > 8 ? 3.6 : 5, () => this.nextPic()); }
   result() {
     this.votes ??= {}; this.tally = this.show.filter(id => this.person(id)).map(id => ({ id, n: Object.values(this.votes).filter(v => v === id).length })).sort((a, b) => b.n - a.n);
     for (const t of this.tally) this.score[t.id] += t.n * 100;
     const top = this.tally[0]; if (top?.n) { for (const [by, on] of Object.entries(this.votes)) if (on === top.id) this.bump('taste', by); if (top.n > (this.gem?.n ?? 0)) this.gem = { id: top.id, n: top.n, sight: this.sight }; }
-    this.go('result', this.tally.length ? 11 : 5, () => { this.votes = {}; this.ask(); });
+    this.go('result', this.tally.length ? 11 : 5, 'nextAsk');
   }
+  nextAsk() { this.votes = {}; this.show = null; this.ask(); }
   awards() { const t = this.most('taste', 2); return [this.gem && { id: this.gem.id, title: 'Most cursed phone', text: `Ever seen ${this.gem.sight}? They have` }, t && { id: t.id, title: 'Trained eye', text: `Picked the winning photo ${t.n} times` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
   act(id, a, v) {
@@ -44,7 +52,7 @@ export class EverSeen extends Game {
   }
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
-    if (this.phase === 'snap') return { ui: 'photo', k, sight: this.sight, src: this.pics[id]?.src ?? null, saved: !!this.pics[id]?.set, passed: this.done.has(id) && !this.pics[id] };
+    if (this.phase === 'snap') return { ui: 'photo', k, redo: this.old?.[id] ? this.redo : 0, sight: this.sight, src: this.pics[id]?.src ?? null, saved: !!this.pics[id]?.set, passed: this.done.has(id) && !this.pics[id] };
     if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: `Have you ever seen ${this.sight}?`, options: this.show.map((x, i) => ({ v: i, id: x, label: this.pics[x].cap || `Picture ${i + 1}`, img: this.pics[x].src })).filter(o => o.id !== id).map(({ id: _, ...o }) => o), chosen: this.votes[id] ? this.show.indexOf(this.votes[id]) : null };
     if (this.phase === 'result') { const t = this.tally.find(x => x.id === id); return { ...b, title: !t ? 'No picture, no points' : t.n ? `${t.n} ${t.n === 1 ? 'vote' : 'votes'}` : 'Nobody was impressed', mood: t?.n ? 'good' : '' }; }
     return b;

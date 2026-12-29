@@ -19,7 +19,7 @@ export class NeonBlanks extends Game {
     this.hands = {}; for (const id of this.here) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); }
     this.wild = Object.fromEntries(this.here.map(id => [id, 1]));
     this.boss = this.pick(this.here);
-    this.how('Fill Me In', NeonBlanks.blurb, () => this.topicPhase());
+    this.how('Fill Me In', NeonBlanks.blurb, 'topicPhase');
   }
   // Shuffle the hot cards through the mild ones at a steady rate, or a big Family pile drowns them. Dealt from the end.
   stack(ok) {
@@ -38,14 +38,14 @@ export class NeonBlanks extends Game {
     }
     this.r++; if (!this.person(this.boss)) this.boss = this.pick(this.here);
     this.topic = null;
-    this.go('topic', 15, () => this.playPhase(), [this.boss]);
+    this.go('topic', 15, 'playPhase', [this.boss]);
   }
   playPhase() {
     const t = TOPICS[this.topic ?? Math.floor(this.rng() * TOPICS.length)];
     const lvl = Math.max(0, this.heat - (this.rng() < .6 ? 0 : this.rng() < .7 ? 1 : 2));
     this.prompt = { topic: label(t.name, this.heat), color: t.color, heat: lvl, text: this.draw('blanks' + t.name + lvl, t.levels[lvl]) };
     this.plays = {};
-    this.go('play', 60, () => this.votePhase(), this.here);
+    this.go('play', 60, 'votePhase', this.here);
   }
   votePhase() {
     this.entries = this.shuffle(this.here.filter(id => this.plays[id])).map(id => ({ id, cards: this.plays[id].cards }));
@@ -53,7 +53,7 @@ export class NeonBlanks extends Game {
     for (const e of this.entries) { const p = this.plays[e.id]; if (p.wild) this.wild[e.id]--; else { this.hands[e.id] = this.hands[e.id].filter(c => !e.cards.includes(c)); while (this.hands[e.id].length < HAND) this.hands[e.id].push(this.deal()); } }
     this.votes = {};
     if (this.entries.length < 2) return this.resultPhase();
-    this.go('vote', 20 + this.entries.length * 3, () => this.resultPhase(), this.here.filter(id => this.entries.some(e => e.id !== id)));
+    this.go('vote', 20 + this.entries.length * 3, 'resultPhase', this.here.filter(id => this.entries.some(e => e.id !== id)));
   }
   resultPhase() {
     for (const e of this.entries) { e.votes = Object.values(this.votes).filter(v => v === e.id).length; if (e.id in this.score) this.score[e.id] += e.votes * 100; }
@@ -62,7 +62,7 @@ export class NeonBlanks extends Game {
     if (top.length) this.boss = this.pick(top).id;
     for (const [by, on] of Object.entries(this.votes)) if (top.some(e => e.id === on)) this.bump('taste', by);
     if (top.length && top[0].votes > (this.star?.votes ?? 0)) { let i = 0; const c = top[0].cards, p = this.prompt.text; this.star = { id: top[0].id, votes: top[0].votes, text: /_{3,}/.test(p) ? p.replace(/_{3,}/g, () => c[i++] ?? '') : `${p} ${c.join(', ').replace(/^./, x => x.toUpperCase())}` }; this.star.text = this.star.text.replace(/\.\.(?!\.)/g, '.'); }
-    this.go('result', this.entries.length ? 10 : 5, () => this.topicPhase());
+    this.go('result', this.entries.length ? 10 : 5, 'topicPhase');
   }
   awards() { const t = this.most('taste', 2); return [this.star && { id: this.star.id, title: 'Card of the game', text: this.star.text }, t && { id: t.id, title: 'Best taste', text: `Voted for the winner ${t.n} times` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }

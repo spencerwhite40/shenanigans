@@ -27,23 +27,23 @@ export class Room {
 
   // ---- save and restore, so a restarted server doesn't end the party ----
   snapshot() {
-    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.cp } : null,
+    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, moves: this.moves, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.save() } : null,
       players: this.players.map(({ id, token, name, color, critter, crowns, pos, phrase }) => ({ id, token, name, color, critter, crowns, pos, phrase })) };
   }
   static restore(snap, opts) {
     const r = new Room({ ...opts, code: snap.code });
-    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ']) r[k] = snap[k];
+    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ', 'moves']) r[k] = snap[k] ?? r[k];
     r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: r.now() }));
     r.nap(snap); r.restoredAt = snap.seq; r.restored = snap.players.map(p => p.id); return r;
   }
   // Mid-game when the server went down: rebuild the round and wait for the TV before starting it again.
   nap(snap) {
     const G = snap.game && GAMES.find(g => g.id === snap.game.id); this.game = null; this.paused = null;
-    if (G) { this.game = new G(this, snap.game.ids); Object.assign(this.game, snap.game.cp.state); this.game.cp = snap.game.cp; this.paused = 'nap'; }
+    if (G) { this.game = new G(this, snap.game.ids); this.game.load(snap.game.cp); this.paused = 'nap'; }
   }
   wake() {
     for (const p of this.players) if (!p.conn) p.leftAt = this.now() + 12000 * this.speed; // phones take a moment longer than the TV to find their way back
-    this.paused = null; this.game[this.game.cp.method]();
+    this.paused = null; this.game.carryOn();
   }
   // A phone turned up with a newer save than the one this room was rebuilt from: take the newer night, heat and removals included.
   absorb(snap) {
@@ -56,7 +56,8 @@ export class Room {
     if (!this.player(this.hostId)) this.hostId = this.players[0]?.id ?? null;
     this.nap(snap); if (this.game && this.tvs.length) this.wake(); this.push();
   }
-  changed() { this.seq++; this.onChange(this); }
+  // light = one more answer is in. The TV and the host keep that; everybody else keeps a save from the start of the round.
+  changed(light = false) { this.seq++; this.onChange(this, light); }
 
   // ---- people ----
   player(id) { return this.players.find(p => p.id === id); }
@@ -245,7 +246,7 @@ export class Room {
     else if (a === 'again' && this.game?.phase === 'final') { this.end(); return this.start(); }
     else if (a === 'restart' && this.game) { this.end(); return this.start(); }
     else if (a === 'switch' && G) { this.end(); this.selected = v; return this.start(); }
-    else if (a === 'menu') this.end();
+    else if (a === 'menu') { if (this.game?.phase === 'final') this.selected = GAMES[(GAMES.findIndex(g => g.id === this.game.constructor.id) + 1) % GAMES.length].id; this.end(); } // after a winner, the next game along is ready to go
     else if (a === 'pause' && this.game && this.game.phase !== 'final') this.pause('host');
     else if (a === 'resume' && this.paused !== 'nap') this.resume();
     else if (a === 'skip' && this.game) this.skip();
