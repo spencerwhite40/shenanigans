@@ -22,12 +22,12 @@ export class BadAlibi extends Game {
     if (o[0] === this.guilty) { const j = 1 + Math.floor(this.rng() * (o.length - 1)); [o[0], o[j]] = [o[j], o[0]]; }
     // A small room gets two questions each, or there's nothing to go on.
     this.order = o.length < 5 ? [...o, ...o] : o; this.q = -1; this.gut = {}; this.votes = {};
-    this.go('story', 17, () => this.go('role', 45, () => this.nextQuestion(), this.here));
+    this.go('story', 17, () => this.go('role', 60, () => this.nextQuestion(), this.here));
   }
   nextQuestion() {
-    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 40 : 60, () => this.go('vote', 30, () => this.verdict(), this.here), this.here); } while (!this.person(this.order[this.q]));
+    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 60 : 90, () => this.go('vote', 35, () => this.verdict(), this.here), this.here); } while (!this.person(this.order[this.q]));
     this.up = this.order[this.q]; this.gut[this.up] ??= {};
-    this.go('question', 35, () => this.nextQuestion(), [this.up]);
+    this.go('question', 45, () => this.nextQuestion(), [this.up]);
   }
   verdict() {
     if (!this.person(this.guilty)) this.voided = true;

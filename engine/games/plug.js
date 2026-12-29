@@ -22,7 +22,7 @@ export class PullThePlug extends Game {
     this.check('nextUp');
     do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
     this.star = this.order[this.i]; this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
-    this.go('offer', 15, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
+    this.go('offer', 20, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
   }
   get crowd() { return this.here.filter(id => id !== this.star && this.room.isHere(id)); }
   get limit() { return Math.floor(this.crowd.length / 2) + 1; }

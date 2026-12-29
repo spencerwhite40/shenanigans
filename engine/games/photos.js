@@ -11,12 +11,12 @@ export class EverSeen extends Game {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
     this.r++; this.sight = this.draw('sights', upTo(SIGHTS, this.heat)).text; this.pics = {}; this.room.dropPhotos?.();
-    this.go('snap', 90, () => this.reel(), this.here);
+    this.go('snap', 120, () => this.reel(), this.here);
   }
   // The host app calls this once a picture has been checked and stored. Phones can't pass a link of their own.
   photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; this.pics[id] = { src, cap: this.pics[id]?.cap ?? '' }; this.mark(id); return true; }
   reel() { this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
-  nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 25, () => this.result(), this.here); } this.go('reel', 5, () => this.nextPic()); }
+  nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 30, () => this.result(), this.here); } this.go('reel', 5, () => this.nextPic()); }
   result() {
     this.votes ??= {}; this.tally = this.show.filter(id => this.person(id)).map(id => ({ id, n: Object.values(this.votes).filter(v => v === id).length })).sort((a, b) => b.n - a.n);
     for (const t of this.tally) this.score[t.id] += t.n * 100;

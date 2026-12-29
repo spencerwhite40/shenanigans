@@ -14,12 +14,12 @@ export class WhoSaidThat extends Game {
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.r++; const pool = upTo(ASKS, this.heat), hot = pool.filter(x => x.heat >= this.heat - 1);
     this.q = this.draw('asks', this.rng() < .6 && hot.length ? hot : pool).text; this.said = {};
-    this.go('write', 75, () => { this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
+    this.go('write', 90, () => { this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
   }
   nextLine() {
     if (this.here.some(id => this.pos[id] >= this.goal)) return this.finish();
     do { this.by = this.queue.shift(); if (!this.by) return this.ask(); this.at++; } while (!this.person(this.by));
-    this.guess = {}; this.go('guess', 25, () => this.reveal(), this.here);
+    this.guess = {}; this.go('guess', 30, () => this.reveal(), this.here);
   }
   reveal() {
     this.right = this.here.filter(id => id !== this.by && this.guess[id] === this.by);
