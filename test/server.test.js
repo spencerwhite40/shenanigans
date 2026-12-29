@@ -14,7 +14,7 @@ test('eight phones play every game over real sockets', { timeout: 60000 }, async
   const phones = Array.from({ length: 8 }, (_, i) => client({ t: 'join', code, name: 'Guest ' + i })); await until(() => phones.every(p => p.v)); await until(() => tv.v.people.length === 8);
   assert.ok((await (await fetch(`${base}/qr/${code}.svg`)).text()).includes('<svg'));
   for (const p of phones) p.auto = () => { const m = p.v && botMove(p.v); if (!m || p.busy === p.v.body.k) return; if (m.t === 'botphoto') { p.busy = p.v.body.k; if (m.v) fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': p.me.token }, body: JPG }); else p.send({ t: 'act', a: 'nope' }); } else if (p.v.body.ui !== 'plug') { p.busy = p.v.body.k; p.send(m); } };
-  const host = phones[0]; host.send({ t: 'host', a: 'length', v: 'short' });
+  const host = phones.find(p => p.v.me.host); host.send({ t: 'host', a: 'length', v: 'short' });
   for (const id of ['lowball', 'blanks', 'alibi', 'plug', 'photos', 'whosaid']) {
     host.send({ t: 'host', a: 'select', v: id }); host.send({ t: 'host', a: 'start' }); await until(() => tv.v.screen === 'game' && tv.v.body.game === id).catch(() => { throw new Error(`${id} did not start: ${JSON.stringify([tv.v.screen, tv.v.toast, tv.v.paused, host.v.me, host.v.host?.count])}`); });
     let img = null; const seen = new Set(); await until(() => { seen.add(tv.v.body.phase); img ??= tv.v.body.pic?.src; return tv.v.body.phase === 'final'; }, 20000);
@@ -24,7 +24,7 @@ test('eight phones play every game over real sockets', { timeout: 60000 }, async
   assert.equal(phones.reduce((n, p) => n + p.log.filter(m => m.t === 'err').length, 0), 0); for (const c of [tv, ...phones]) c.ws.close(); await halt();
 });
 test('a phone locks mid-game, the server restarts, and the party carries on', { timeout: 30000 }, async () => {
-  await boot('1'); const tv = client({ t: 'open' }); await until(() => tv.me); const code = tv.me.code, a = client({ t: 'join', code, name: 'Ana' }), b = client({ t: 'join', code, name: 'Bo' }), c = client({ t: 'join', code, name: 'Cy' }); await until(() => a.v && b.v && c.v);
+  await boot('1'); const tv = client({ t: 'open' }); await until(() => tv.me); const code = tv.me.code, a = client({ t: 'join', code, name: 'Ana' }); await until(() => a.v); const b = client({ t: 'join', code, name: 'Bo' }), c = client({ t: 'join', code, name: 'Cy' }); await until(() => b.v && c.v);
   a.send({ t: 'host', a: 'start' }); await until(() => tv.v.screen === 'game'); b.ws.terminate(); await until(() => tv.v.people.find(p => p.name === 'Bo')?.here === false);
   const b2 = client({ t: 'join', code, token: b.me.token }); await until(() => b2.v); assert.equal(b2.me.id, b.me.id); assert.equal(b2.v.body.ui, 'ready');
   b2.send({ t: 'phrase', a: 'said' }); await until(() => b2.v.phrase.used === 1); await wait(900); const phrase = b2.v.phrase.text, save = b2.save; assert.ok(save); assert.ok(!Buffer.from(save, 'base64').toString('latin1').includes(phrase.slice(0, 8)), 'the save must not be readable');

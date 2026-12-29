@@ -2,7 +2,7 @@ import { Game } from '../game.js';
 import { CASES } from '../content/cases.js';
 
 export class BadAlibi extends Game {
-  static id = 'alibi'; static title = 'Bad Alibi'; static tag = 'One of you did it. Fake it'; static color = '#ff5252'; static min = 4; static mins = '5 min a case';
+  static id = 'alibi'; static title = 'Bad Alibi'; static tag = 'One of you did it. Fake it'; static color = '#ff5252'; static min = 3; static mins = '5 min a case';
   static blurb = ['Your phone gives you a character. Everyone but the guilty one also sees what really happened that night.', 'The TV asks each of you a question. Answer out loud, in character.', 'Prove you were there, but don\'t give so much away that the guilty one can blend in. Then vote.'];
 
   start() { this.rounds = this.short ? 1 : 2; this.r = 0; this.how('Bad Alibi', BadAlibi.blurb, () => this.newCase()); }
@@ -20,12 +20,13 @@ export class BadAlibi extends Game {
     const o = this.shuffle(this.here);
     // Going first with nothing to copy is a death sentence, so the guilty one never does.
     if (o[0] === this.guilty) { const j = 1 + Math.floor(this.rng() * (o.length - 1)); [o[0], o[j]] = [o[j], o[0]]; }
-    this.order = o; this.q = -1; this.gut = {}; this.votes = {};
+    // A small room gets two questions each, or there's nothing to go on.
+    this.order = o.length < 5 ? [...o, ...o] : o; this.q = -1; this.gut = {}; this.votes = {};
     this.go('story', 17, () => this.go('role', 45, () => this.nextQuestion(), this.here));
   }
   nextQuestion() {
     do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 40 : 60, () => this.go('vote', 30, () => this.verdict(), this.here), this.here); } while (!this.person(this.order[this.q]));
-    this.up = this.order[this.q]; this.gut[this.up] = {};
+    this.up = this.order[this.q]; this.gut[this.up] ??= {};
     this.go('question', 35, () => this.nextQuestion(), [this.up]);
   }
   verdict() {

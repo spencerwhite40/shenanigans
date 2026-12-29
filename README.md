@@ -12,7 +12,7 @@ A party game for one shared screen and everybody's phones. Open `/tv` on the TV 
 | Cursed Camera Roll | Answer the prompt with a picture from your phone, then vote. |
 | Sounds Like You | Everybody answers, the room guesses who wrote it, and right guesses move ahead. |
 
-Three to ten players (Bad Alibi needs four). The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
+Three to ten players. The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
 
 ## Run it
 
