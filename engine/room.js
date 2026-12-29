@@ -235,7 +235,7 @@ export class Room {
   }
   phoneView(p) {
     const f = p.phrase, host = p.id === this.hostId;
-    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, code: this.code, paused: this.paused,
+    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, code: this.code, paused: this.paused,
       phrase: { text: f.text, used: f.used, total: f.total, catches: f.catches, wait: Math.max(0, f.last + SAID_COOLDOWN * this.speed - this.now()) > 0, last: f.last },
       others: this.players.filter(x => x !== p).map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter })) };
     if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final' };

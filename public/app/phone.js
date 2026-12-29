@@ -15,7 +15,7 @@ export function mountPhone(root, conn, { onRead = () => {}, wasRead = () => fals
   const draw = () => {
     if (gone) return morph(el, h`<main class="body mid"><h1>${gone}</h1><button class="go" data-x="leave">Join a room</button></main>`);
     if (!v) return;
-    root.style.setProperty('--me', v.me.color); root.dataset.game = v.body.game ?? (v.inGame ? root.dataset.game ?? '' : 'menu');
+    root.style.setProperty('--me', v.me.color); root.dataset.game = v.game ?? 'menu';
     if (fresh) return morph(el, h`<main class="body mid reveal">${ico('phrase')}<p class="lead">Code Weird. Your secret phrase is</p><p class="phrase">${fresh}</p><p>It's yours for the rest of the day, games or no games. Slip it into conversation as often as you can, and log it here each time nobody notices.</p><button class="go" data-x="read">My lips are sealed</button></main>`);
     const b = v.body;
     morph(el, h`<header class="top">${face(v.me.critter, v.me.color, { head: true, cls: 'mini' })}<b>${v.me.name}</b><span class="secs" data-secs data-own></span>${v.host ? h`<button data-x="host">Host</button>` : ''}<button class="ph" data-x="phrase">Phrase${v.phrase.total ? h` <i>${v.phrase.total}</i>` : ''}</button><i class="barline"><i data-bar data-own></i></i></header>
