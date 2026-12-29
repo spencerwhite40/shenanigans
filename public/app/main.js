@@ -4,6 +4,7 @@ import { mountTV } from './tv.js';
 import { mountPhone } from './phone.js';
 import { sound } from './sfx.js';
 import { faces } from './faces.js';
+import { loadArt } from './gfx/critters.js';
 
 window.playing = true; // tells old.js this browser is up to it
 const app = document.getElementById('app'), DAY = 18 * 3600e3;
@@ -11,7 +12,7 @@ const fresh = () => { const el = document.createElement('div'); app.replaceChild
 location.pathname === '/tv' ? tv() : phone();
 
 function tv(err = '') {
-  const root = fresh(); let ui = null; const mine = store.get('na-tv');
+  loadArt(); const root = fresh(); let ui = null; const mine = store.get('na-tv');
   root.className = 'tv start';
   root.innerHTML = String(h`<div class="opener"><canvas class="logo" data-logo role="img" aria-label="Shenanigans"></canvas><button class="big" data-new>Start game night</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p><form class="move"><label>Game already going on another screen? <input maxlength="4" placeholder="CODE" aria-label="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button>Move it here</button></form>${err ? h`<p class="err" role="alert">${err}</p>` : ''}</div>`);
   faces(root); root.onclick = e => { const b = e.target.closest('[data-new],[data-old]'); if (b) { sound.start(); go(b.hasAttribute('data-old') ? mine : null); } };

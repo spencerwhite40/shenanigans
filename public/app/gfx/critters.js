@@ -1,7 +1,13 @@
-// The cast: ten alley animals in hoodies. Drawn from code, about 220 units tall, feet at 0,0.
-import { INK, circ, oval, poly, rr, fill, put, clamp, lerp, mix, dark, light, wob, hash, text, E } from './kit.js';
-export const CAST = { raccoon: 'Bandit', pigeon: 'Coo', cat: 'Scraps', possum: 'Gravy', goose: 'Honk', rat: 'Cheddar', toad: 'Gerald', bat: 'Dusk', gator: 'Chompers', roach: 'Rico' };
-const FUR = { raccoon: '#8d8a9c', pigeon: '#7f93b8', cat: '#f2913d', possum: '#e9e4ea', goose: '#f8f6ee', rat: '#a58a7d', toad: '#77b84a', bat: '#6f58a8', gator: '#4ea368', roach: '#a4562c' };
+// The cast: alley heroes and stranger things, about 170 to 240 units tall, feet at 0,0. Sculpted sheets (public/app/art, made by
+// tools/art) are used as soon as they arrive; until then, or if one can't load, the same cast is drawn from code.
+import { env, INK, circ, oval, poly, rr, fill, put, clamp, lerp, mix, dark, light, wob, hash, text, E } from './kit.js';
+import { PPU, SHEETS } from '../art/cast.js';
+const FIRST = { raccoon: 'Bandit', pigeon: 'Coo', cat: 'Scraps', possum: 'Gravy', goose: 'Honk', rat: 'Cheddar', toad: 'Gerald', bat: 'Dusk', gator: 'Chompers', roach: 'Rico' };
+// These exist only as sculpted sheets, so one is in the cast only when its sheet is.
+const MORE = { dragon: 'Nugget', shroom: 'Morel', fox: 'Rusty', troll: 'Boggs', yeti: 'Slush', axolotl: 'Wiggles', owl: 'Doris', robot: 'Kettle', ghost: 'Linda', cactus: 'Hugs', slime: 'Blorp', octopus: 'Grabby', unicorn: 'Debbie', golem: 'Gravel' };
+export const CAST = { ...FIRST, ...Object.fromEntries(Object.entries(MORE).filter(([k]) => SHEETS[k])) };
+const FUR = { raccoon: '#8d8a9c', pigeon: '#7f93b8', cat: '#f2913d', possum: '#e9e4ea', goose: '#f8f6ee', rat: '#a58a7d', toad: '#77b84a', bat: '#6f58a8', gator: '#4ea368', roach: '#a4562c',
+  dragon: '#e03c4e', shroom: '#f3e2c4', fox: '#c7431d', troll: '#7d90ad', yeti: '#eaf4ff', axolotl: '#ffb3cf', owl: '#9a6236', robot: '#e0963c', ghost: '#d8fff0', cactus: '#6cc04a', slime: '#35e6d0', octopus: '#a63ac0', unicorn: '#dcc8ff', golem: '#75809c' };
 const LW = 7;
 const S = (c, f, w = LW) => fill(c, f, INK, w);
 
@@ -83,6 +89,8 @@ const HEAD = {
     c.beginPath(); c.moveTo(-66, -6); c.quadraticCurveTo(-64, -64, 0, -66); c.quadraticCurveTo(64, -64, 66, -6); c.quadraticCurveTo(56, 58, 0, 60); c.quadraticCurveTo(-56, 58, -66, -6); c.closePath(); S(c, FUR.roach); oval(c, -26, -44, 22, 9, -.35); fill(c, light(FUR.roach, .5)); eyes(c, 0, -10, 32, 28, { ...o, lid: dark(FUR.roach, .2) }); mouth(c, 0, 32, 42, o); both(c, () => { c.beginPath(); c.moveTo(16, 50); c.quadraticCurveTo(26, 66, 12, 74); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); });
   },
 };
+// A plain stand-in for the seconds before a sheet arrives.
+for (const k in MORE) HEAD[k] = (c, o) => { c.beginPath(); c.moveTo(-76, 4); c.quadraticCurveTo(-76, -66, 0, -66); c.quadraticCurveTo(76, -66, 76, 4); c.quadraticCurveTo(66, 58, 0, 60); c.quadraticCurveTo(-66, 58, -76, 4); c.closePath(); S(c, FUR[k]); eyes(c, 0, -8, 34, 22, { ...o, lid: dark(FUR[k], .15) }); mouth(c, 0, 30, 42, o); };
 const HY = { goose: -158, toad: -118, pigeon: -132, gator: -126 }; // where the head sits
 const TAIL = {
   raccoon(c, t) { c.beginPath(); c.moveTo(30, -22); c.quadraticCurveTo(108, -10, 98, -78 + t); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 42; c.stroke(); c.strokeStyle = FUR.raccoon; c.lineWidth = 29; c.stroke(); c.setLineDash([12, 16]); c.lineCap = 'butt'; c.strokeStyle = '#33293f'; c.stroke(); c.setLineDash([]); c.lineCap = 'round'; },
@@ -92,8 +100,67 @@ const TAIL = {
 };
 const line2 = (c, col, w) => { c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = w + 13; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
 
+// ---- sculpted sheets
+const art = new Map(), dyed = new Map(), U = 100 / PPU, SIZE = { goose: .95, bat: .97, toad: 1.05 };
+// Where the crown sits on each head, and how wide it is.
+const TOP = { raccoon: [0, -50, 1], pigeon: [4, -62, .92], cat: [0, -50, 1], possum: [0, -66, .95], goose: [0, -54, .95], rat: [0, -52, 1], toad: [0, -84, .95], bat: [0, -52, .9], gator: [0, -40, .8], roach: [-6, -52, .95] };
+const file = kind => `/app/art/${kind}.webp?v=${SHEETS[kind].v}`;
+async function fetchArt(kind) {
+  for (let go = 0; go < 3; go++) try {
+    let img; if (env.load) img = await env.load(file(kind)); else { img = new Image(); img.src = file(kind); await img.decode(); }
+    art.set(kind, img); return;
+  } catch { await new Promise(r => setTimeout(r, 1500 * (go + 1))); }
+}
+// Ask for sheets ahead of time. With no list: the crown now, and the rest of the cast quietly into the browser's
+// cache one at a time, so whatever the players are wearing always loads first and nobody unpacks art they don't show.
+export function loadArt(kinds) {
+  if (!env.load && typeof Image === 'undefined') return Promise.resolve();
+  if (!kinds && !env.load) { warm(); kinds = []; }
+  return Promise.all([...(kinds ?? Object.keys(CAST)), 'crown'].filter(k => SHEETS[k]).map(k => { if (!art.has(k)) { const p = fetchArt(k); art.set(k, p); } return art.get(k); }));
+}
+let warming = false;
+async function warm() { if (warming) return; warming = true; for (const k of Object.keys(CAST)) { await new Promise(r => setTimeout(r, 1200)); if (!art.has(k)) await fetch(file(k)).then(r => r.blob()).catch(() => {}); } }
+const sheet = kind => { if (!SHEETS[kind]) return null; if (!art.has(kind)) loadArt([kind]); const i = art.get(kind); return i && typeof i.then !== 'function' ? i : null; };
+const lay = (c, img, p) => c.drawImage(img, p[0], p[1], p[2], p[3], p[4], p[5], p[2] * U, p[3] * U);
+// The cloth is rendered pale; dye it the player's colour once and keep it.
+function body(kind, pose, color, img) {
+  const key = kind + pose + color; let k = dyed.get(key); if (k) return k; const at = SHEETS[kind].at, p = at[pose], m = at[pose + 'M'];
+  const mk = () => { const q = env.make(p[2], p[3]); return [q, q.getContext('2d')]; }, [k1, g] = mk(), [k2, d] = mk(), dx = (m[4] - p[4]) / U, dy = (m[5] - p[5]) / U;
+  const ink = f => { d.fillStyle = f; d.fillRect(0, 0, p[2], p[3]); }; d.drawImage(img, m[0], m[1], m[2], m[3], dx, dy, m[2], m[3]); d.globalCompositeOperation = 'source-in'; ink('#232323');
+  g.drawImage(img, p[0], p[1], p[2], p[3], 0, 0, p[2], p[3]); g.globalCompositeOperation = 'color-dodge'; g.drawImage(k2, 0, 0); ink(color); g.globalCompositeOperation = 'multiply'; g.drawImage(k2, 0, 0);
+  if (dyed.size > 90) dyed.delete(dyed.keys().next().value); dyed.set(key, k1); return k1;
+}
+function face({ mood, look, talk, t, seed }) {
+  const open = talk && Math.sin(t * 13 + seed) + .35 * Math.sin(t * 7.3) > 0, blink = (t * .9 + seed * 3.7) % 3.1 < .12;
+  if (mood === 'sleep') return 'blink'; if (mood === 'wow') return 'wow'; if (mood === 'happy') return talk && !open ? 'idle' : 'happy'; if (blink) return 'blink'; if (open) return 'talk';
+  return mood !== 'idle' ? mood : look[0] > .45 ? 'right' : look[0] < -.45 ? 'left' : 'idle';
+}
+const crownOn = (c, kind) => { const img = sheet('crown'), [x, y, k] = SHEETS[kind].top ?? TOP[kind]; if (!img) return; put(c, x, y, g => lay(g, img, SHEETS.crown.at.crown), { s: k * 1.2 }); };
+let ghostly = null;
+function sculpted(c, img, kind, color, o) {
+  const { s, t, mood, look, talk, up, wave, hop, seed, squash, hold, hat, headOnly, walk, rot, crown } = o, S = SHEETS[kind], at = S.at, sw = wob(t, seed), smooth = c.imageSmoothingQuality; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  const head = g => { lay(g, img, at[face(o)] ?? at.idle); if (crown) crownOn(g, kind); hat?.(g); };
+  if (headOnly) { const b = at.idle, w = b[2] * U, h = b[3] * U, top = b[5], k = Math.min(1.06, 204 / w, 200 / h); c.rotate(rot + sw * .02); c.scale(k, k); c.translate(-(b[4] + w / 2) * .8, -(top + h / 2) - 13 / k); head(c); c.imageSmoothingQuality = smooth; return; }
+  const z = S.size ?? SIZE[kind] ?? 1.01, br = Math.sin(t * 2.6 + seed * 4) * .014 - squash, step = walk ? Math.sin(t * walk) : 0;
+  c.translate(0, -hop - Math.abs(step) * 7 - (kind === 'ghost' ? 5 + 5 * Math.sin(t * 1.9 + seed) : 0)); c.rotate(rot + step * .05); c.scale(z * (1 - br * .8), z * (1 + br));
+  const lift = Math.max(up, wave ? 1 : 0), pose = hold ? 'hold' : lift > .4 ? 'up' : 'rest', wag = wave ? Math.sin(t * 11) : 0;
+  if (at.tail) { c.save(); if (kind === 'bat') c.scale(1 + .07 * Math.sin(t * (lift > .4 ? 14 : 4) + seed), 1); else if (kind !== 'roach' && kind !== 'robot') { c.translate(22, -22); c.rotate(sw * .07 + (mood === 'happy' ? Math.sin(t * 9 + seed) * .05 : 0)); c.translate(-22, 22); } lay(c, img, at.tail); c.restore(); }
+  const p = at[pose]; const torso = () => c.drawImage(body(kind, pose, color, img), p[4], p[5], p[2] * U, p[3] * U); c.save(); if (pose === 'up') c.transform(1, wag * .03, wag * .05, 1 + (lift - .8) * .1, 0, 0); torso(); c.restore();
+  c.save(); c.translate(look[0] * 3.5, -S.hz + (talk ? Math.abs(Math.sin(t * 13)) * -3 : 0) + (mood === 'sad' ? 6 : 0) - br * 60 + (look[1] || 0) * 2); c.rotate(sw * .035 + (mood === 'happy' && lift > .4 ? Math.sin(t * 9 + seed) * .05 : 0)); head(c); c.restore();
+  if (hold) { const [x, y] = S.grip ?? [72, -74]; put(c, x + 1, y + 2, hold, { s: 1 / z }); c.save(); c.beginPath(); c.arc(x, y, S.fist ?? 12, 0, 7); c.clip(); torso(); c.restore(); } // the fist closes over whatever it holds
+   c.imageSmoothingQuality = smooth;
+}
+
 export function critter(c, kind, color, x, y, { s = 1, t = 0, mood = 'idle', look = [0, 0], talk = false, up = 0, wave = false, hop = 0, flip = false, seed = 0, squash = 0, hold = null, hat = null, headOnly = false, ghost = false, walk = 0, shadow = true, rot = 0, crown = false } = {}) {
-  const fur = FUR[kind] ?? FUR.raccoon, o = { mood, t, seed, look, talk, up: up > .5 }; if (!HEAD[kind]) kind = 'raccoon';
+  if (!HEAD[kind]) kind = 'raccoon'; const img = sheet(kind);
+  if (img) {
+    const o = { s, t, mood, look, talk, up, wave, hop, seed, squash, hold, hat, headOnly, walk, rot, crown }; c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.lineJoin = c.lineCap = 'round';
+    if (!headOnly && shadow) { const k = 1 - clamp(hop / 300) * .5; c.save(); if (ghost) c.globalAlpha *= .45; for (const [q, a] of [[1.1, .16], [.92, .2], [.7, .22]]) { oval(c, 0, 1, 82 * k * q, 14 * k * q); c.fillStyle = `rgba(10,3,20,${a})`; c.fill(); } c.restore(); }
+    if (ghost) { ghostly ??= env.make(640, 640); const g = ghostly.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 640, 640); g.save(); g.setTransform(1.8, 0, 0, 1.8, 320, headOnly ? 320 : 600); sculpted(g, img, kind, color, { ...o, hop: 0 }); g.restore(); c.globalAlpha *= .5; c.drawImage(ghostly, -320 / 1.8, (headOnly ? -320 : -600) / 1.8 - hop, 640 / 1.8, 640 / 1.8); }
+    else sculpted(c, img, kind, color, o);
+    c.restore(); return;
+  }
+  const fur = FUR[kind], o = { mood, t, seed, look, talk, up: up > .5 };
   const br = Math.sin(t * 2.6 + seed * 4) * .018 - squash, sy = 1 + br, sx = 1 - br * .8;
   c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.lineJoin = c.lineCap = 'round'; if (ghost) c.globalAlpha *= .45;
   if (headOnly) { c.translate(0, kind === 'goose' ? 40 : 0); c.rotate(rot); HEAD[kind](c, o); if (crown) tiara(c, kind); c.restore(); return; }

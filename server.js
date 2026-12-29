@@ -38,7 +38,7 @@ function find(code, save, origin) {
   return rooms.get(code) ?? null;
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'none'";
 const server = http.createServer(async (req, res) => {
   const p = decodeURIComponentSafe((req.url ?? '/').split('?')[0]);
@@ -53,7 +53,7 @@ const server = http.createServer(async (req, res) => {
     if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 1, width: 520, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
     const file = p === '/' || p === '/tv' ? 'index.html' : p.slice(1), full = path.join(PUB, file);
     if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)] || !fs.existsSync(full)) return end(404, 'Not here');
-    end(200, fs.readFileSync(full), { 'content-type': TYPES[path.extname(full)], 'content-security-policy': CSP, 'cache-control': file.startsWith('fonts/') ? 'public, max-age=604800' : 'no-cache' });
+    end(200, fs.readFileSync(full), { 'content-type': TYPES[path.extname(full)], 'content-security-policy': CSP, 'cache-control': file.startsWith('fonts/') || file.endsWith('.webp') ? 'public, max-age=604800' : 'no-cache' });
   } catch { end(500); }
 });
 function decodeURIComponentSafe(s) { try { return decodeURIComponent(s); } catch { return '/bad'; } }
