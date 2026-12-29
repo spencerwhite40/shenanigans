@@ -1,6 +1,7 @@
 // Turns room views into moving pictures. Feed it views, call frame() as often as you like.
+import { alias } from '../names.js';
 import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix, rr, text, font } from './kit.js';
-import { menu, report, how, final, nap, toast, veil, thrown, wanted, SCENE, COLOR } from './scenes.js';
+import { menu, report, how, final, nap, toast, veil, thrown, wanted, dossier, SCENE, COLOR } from './scenes.js';
 // While there's something to read or a big reveal, thrown things keep to the edges.
 const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap']);
 export class Show {
@@ -10,7 +11,7 @@ export class Show {
     if (v.screen === 'menu' && v.moves && JSON.stringify(v.moves) !== this.movesKey) { this.movesKey = JSON.stringify(v.moves); this.pan = { moves: v.moves, at: T + (this.v && this.v.screen !== 'menu' ? 1.4 : .6) }; }
     if (k !== this.k) { this.k = k; this.kAt = T; this.cues = new Set(); this.first = {}; if (this.v && world !== this.world) this.wipe = { at: T, col: COLOR[world] ?? '#ff3ea5' }; this.world = world; }
     if (v.toast && v.toast.n !== this.toastN) { if (this.v || T - this.born > 3) { this.toast = { ...v.toast, at: T }; this.sfx('caught'); } this.toastN = v.toast.n; }
-    this.arrivals(v, T);
+    const stir = v.screen + v.selected + v.settings?.heat + v.settings?.length + v.report; if (stir !== this.stir) { this.stir = stir; this.calm = T; this.story = null; } this.arrivals(v, T);
     this.v = v; this.clock = timer ? { ...timer, at: T } : null;
   }
   // Somebody walked in, or changed character, on the menu: their poster goes up, one at a time.
@@ -18,6 +19,13 @@ export class Show {
     const was = this.faces; this.faces = new Map(v.people.map(p => [p.id, p.critter])); this.posters ??= []; if (v.screen !== 'menu') { this.posters = []; return; }
     this.posters = this.posters.filter(q => this.faces.has(q.id)); if (!was) return;
     for (const p of v.people) { if (was.get(p.id) === p.critter) continue; const q = this.posters.find(z => z.id === p.id); if (q) { if (q.at) q.at = Math.max(q.at, T - .6); } else this.posters.push({ id: p.id, fresh: !was.has(p.id) }); }
+  }
+  // Nobody has touched anything for a bit: read out one person's file, let the games show, then the next person's.
+  files(c, v, T) {
+    if (v.screen !== 'menu' || this.posters?.length || (this.pan && T < this.pan.at + this.pan.moves.length * .55 + 6)) { this.story = null; this.calm = T; return; }
+    const heat = v.settings?.heat ?? 0; let s = this.story;
+    if (!s) { const L = v.people.filter(p => p.here !== false && alias(p.critter, heat)); if (!L.length || T - this.calm < 8) return; const i = L.findIndex(p => p.id === this.told), p = L[(i + 1) % L.length]; s = this.story = { id: p.id, at: T, stay: clamp(alias(p.critter, heat).file.split(' ').length / 2.8 + 4, 15, 30) }; this.told = p.id; }
+    const n = T - s.at, p = v.people.find(z => z.id === s.id); if (!p || n > s.stay) { this.story = null; this.calm = T; return; } dossier(c, p, n, s.stay - n, T, heat);
   }
   poster(c, v, T, B) {
     const q = this.posters?.[0]; if (!q || v.screen !== 'menu') return; q.at ??= T; const w = this.posters.length, stay = w > 3 ? 1.6 : w > 1 ? 2.4 : 4, n = T - q.at, p = v.people.find(z => z.id === q.id);
@@ -43,7 +51,7 @@ export class Show {
     this.air = this.air.filter(e => T - e.at < 3.4); for (const e of this.air) thrown(c, e, T - e.at);
     this.bits.step(dt); this.bits.draw(c);
     if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
-    this.late(c, v, b, t); this.poster(c, v, T, B);
+    this.late(c, v, b, t); this.files(c, v, T); this.poster(c, v, T, B);
     if (this.down) { this.downAt ??= T; const gap = T - this.downAt; if (gap > 2) veil(c, 'Hang on', gap > 20 ? 'Still trying. Check the internet on this screen. Nothing is lost.' : 'Getting back to the game. Nothing is lost.', T, B); } else { this.downAt = null; if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : `${v.people.find(p => p.host)?.name ?? 'The host'} can start it again, or press Resume here.`, T, B); }
     if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.moveTo(800 + 1150 * E.io(n) + 1, 450); c.arc(800, 450, 1150 * E.io(n) + 1, 0, Math.PI * 2, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
   }

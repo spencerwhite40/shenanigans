@@ -267,6 +267,7 @@ test('pictures lost in a restart: phones that had one are asked to send it again
 test('every character has a name and a rap sheet, and Family only ever sees the clean one', async () => {
   const { SHEET, alias } = await import('../public/app/names.js'), { TOKENS } = await import('../engine/room.js'); const dirty = /\b(shit|damn|ass|hell|fuck|coachella|sex|drug|weed)\b/i;
   for (const k of TOKENS) { const c = alias(k, 0), h = alias(k, 3); assert.ok(c?.name && c.line && h.line, k); assert.doesNotMatch(c.line + c.name, dirty, k); assert.ok(c.name.length <= 14 && Math.max(c.line.length, h.line.length) <= 44, k); assert.equal(alias(k, undefined).line, c.line); }
+  for (const k of TOKENS) for (const f of [SHEET[k].file, SHEET[k].hot]) { if (f == null) { assert.notEqual(f, SHEET[k].file, k); continue; } const n = f.split(' ').length; assert.ok(n >= 35 && n <= 75, `${k} ${n}`); assert.doesNotMatch(f, /\b(Spencer|Dave|Maison|Marlo|Benjah|Oliver)\b|undefined/, k); } for (const k of TOKENS) assert.doesNotMatch(alias(k, 0).file, /dumbass|\bass\b|stripper|widow|dating|licked/i, k);
   assert.equal(new Set(Object.values(SHEET).map(s => s.name)).size, Object.keys(SHEET).length); assert.equal(alias('nobody', 2), null);
   const { room, view } = party(3); assert.equal(view('p1').heat, 0); room.host('heat', 2); assert.equal(view('p1').heat, 2); assert.equal(view('tv').settings.heat, 2); room.close();
 });
