@@ -270,3 +270,9 @@ test('every character has a name and a rap sheet, and Family only ever sees the 
   assert.equal(new Set(Object.values(SHEET).map(s => s.name)).size, Object.keys(SHEET).length); assert.equal(alias('nobody', 2), null);
   const { room, view } = party(3); assert.equal(view('p1').heat, 0); room.host('heat', 2); assert.equal(view('p1').heat, 2); assert.equal(view('tv').settings.heat, 2); room.close();
 });
+test('the TV draws every character as itself, never as a stand-in', async () => {
+  const { critter, loadArt, CAST } = await import('../public/app/gfx/critters.js'), { env } = await import('../public/app/gfx/kit.js'), { TOKENS } = await import('../engine/room.js');
+  const drawn = [], c = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'drawImage' ? i => drawn.push(i.src) : () => ({ addColorStop() {}, width: 1 }), set: (o, k, v) => (o[k] = v, true) }), was = [env.load, env.make];
+  env.load = async src => ({ src }); env.make = () => ({ getContext: () => c }); await loadArt(TOKENS); assert.deepEqual(Object.keys(CAST).sort(), [...TOKENS].sort());
+  for (const k of TOKENS) { drawn.length = 0; critter(c, k, '#ff3ea5', 0, 0, { headOnly: true }); assert.ok(drawn.some(s => s?.includes(`/${k}.webp`)), `${k} was drawn as ${drawn}`); } [env.load, env.make] = was;
+});

@@ -90,7 +90,7 @@ const HEAD = {
   },
 };
 // A plain stand-in for the seconds before a sheet arrives.
-for (const k in MORE) HEAD[k] = (c, o) => { c.beginPath(); c.moveTo(-76, 4); c.quadraticCurveTo(-76, -66, 0, -66); c.quadraticCurveTo(76, -66, 76, 4); c.quadraticCurveTo(66, 58, 0, 60); c.quadraticCurveTo(-66, 58, -76, 4); c.closePath(); S(c, FUR[k]); eyes(c, 0, -8, 34, 22, { ...o, lid: dark(FUR[k], .15) }); mouth(c, 0, 30, 42, o); };
+for (const k of MORE) HEAD[k] = (c, o) => { c.beginPath(); c.moveTo(-76, 4); c.quadraticCurveTo(-76, -66, 0, -66); c.quadraticCurveTo(76, -66, 76, 4); c.quadraticCurveTo(66, 58, 0, 60); c.quadraticCurveTo(-66, 58, -76, 4); c.closePath(); S(c, FUR[k]); eyes(c, 0, -8, 34, 22, { ...o, lid: dark(FUR[k], .15) }); mouth(c, 0, 30, 42, o); };
 const HY = { goose: -158, toad: -118, pigeon: -132, gator: -126 }; // where the head sits
 const TAIL = {
   raccoon(c, t) { c.beginPath(); c.moveTo(30, -22); c.quadraticCurveTo(108, -10, 98, -78 + t); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 42; c.stroke(); c.strokeStyle = FUR.raccoon; c.lineWidth = 29; c.stroke(); c.setLineDash([12, 16]); c.lineCap = 'butt'; c.strokeStyle = '#33293f'; c.stroke(); c.setLineDash([]); c.lineCap = 'round'; },
