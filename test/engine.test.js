@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict';
 import { Room } from '../engine/room.js'; import { GAMES } from '../engine/games/index.js'; import { botMove } from '../engine/bots.js';
 import { PHRASES } from '../engine/content/phrases.js'; import { upTo } from '../engine/content/util.js';
-import { NeonBlanks, blanksIn } from '../engine/games/blanks.js';
+import { CARDS } from '../engine/content/cards.js'; import { NeonBlanks, blanksIn } from '../engine/games/blanks.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function party(n, opts = {}) {
   const box = {}, room = new Room({ code: 'TEST', speed: .002, send: (c, m) => (box[c] ??= []).push(m), ...opts });
@@ -171,4 +171,22 @@ test('turning the heat back down cleans every phrase anybody could see', () => {
 test('Fill Me In votes never say whose card is whose', () => {
   const { r, view, ids } = at(4, 'blanks'); r.start(); r.skip(); r.skip(); const g = r.game; ids.forEach((id, i) => r.message('p' + i, { t: 'act', a: 'play', v: { cards: g.hands[id].slice(0, view('p' + i).body.need) } })); r.skip(); assert.equal(g.phase, 'vote');
   const o = view('p0').body.options; assert.equal(o.length, 3); assert.ok(!ids.some(id => JSON.stringify(o).includes(id))); r.message('p0', { t: 'act', a: 'vote', v: o[0].v }); assert.equal(view('p0').body.chosen, o[0].v); assert.equal(g.votes[ids[0]], g.entries[o[0].v].id); r.close();
+});
+test('a router blip: the clock waits until the TV and a phone are both back', () => {
+  const { r, me } = at(3, 'lowball'); r.start(); r.skip(); const off = () => { for (const c of ['p0', 'p1', 'p2']) r.disconnect(c); }, on = () => me.forEach((m, i) => r.join('p' + i, { token: m.token }));
+  r.disconnect('tv'); off(); r.attachTV('tv', r.tvToken); assert.equal(r.paused, 'phones'); on(); assert.equal(r.paused, null);
+  off(); r.disconnect('tv'); on(); assert.equal(r.paused, 'tv'); r.attachTV('tv', r.tvToken); assert.equal(r.paused, null); assert.ok(r.clock().left > 39000);
+  r.host('menu'); r.disconnect('tv'); r.message('p0', { t: 'host', a: 'start' }); assert.equal(r.paused, 'tv', 'a game started with the TV asleep waits for it'); r.close();
+});
+test('removing people down to one ends the game instead of leaving somebody alone with it', () => {
+  for (const G of GAMES) { const { r, ids, view } = at(4, G.id); r.start(); r.skip(); r.host('kick', ids[3]); r.host('kick', ids[2]); assert.ok(r.game, G.title); r.host('kick', ids[1]); if (r.game) assert.equal(r.game.phase, 'final'); else assert.equal(view('p0').body.ui, 'lobby'); r.close(); }
+});
+test('heat can only change between games, so nobody plays Family with a Raunchy hand', () => {
+  const { r } = at(4, 'blanks'); r.host('heat', 3); r.start(); r.host('heat', 0); assert.equal(r.settings.heat, 3); r.host('menu'); r.host('heat', 0); assert.equal(r.settings.heat, 0); r.close();
+});
+test('after a restart, a newer save brings its heat, host, removals and game, not just the phrases', () => {
+  const p = party(4, { speed: 1 }), r = p.room, copy = x => JSON.parse(JSON.stringify(x.snapshot())), opts = { speed: 1, send() {} }; r.host('heat', 3); r.host('select', 'lowball'); r.start(); r.skip(); const old = copy(r);
+  r.host('menu'); r.host('heat', 0); r.host('host', p.me[2].id); r.host('kick', p.me[3].id); const neu = copy(r); r.host('start'); r.skip(); const later = copy(r); r.close();
+  const x = Room.restore(old, opts); assert.ok(x.join('a', { token: p.me[3].token }).ok); x.absorb(neu); assert.equal(x.settings.heat, 0); assert.equal(x.game, null); assert.equal(x.paused, null); assert.equal(x.hostId, p.me[2].id); assert.equal(x.players.length, 3); assert.ok(x.join('a', { token: p.me[3].token }).gone);
+  assert.ok(x.attachTV('tv', r.tvToken).ok); x.absorb(later); assert.equal(x.game.phase, 'bid'); assert.equal(x.paused, null); x.absorb(neu); assert.equal(x.game.phase, 'bid', 'an older save changes nothing'); x.close();
 });
