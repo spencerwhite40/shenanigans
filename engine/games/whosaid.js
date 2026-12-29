@@ -13,8 +13,8 @@ export class WhoSaidThat extends Game {
   ask() {
     this.check('ask');
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
-    this.r++; const pool = upTo(ASKS, this.heat), hot = pool.filter(x => x.heat >= this.heat - 1);
-    this.q = this.draw('asks', this.rng() < .6 && hot.length ? hot : pool).text; this.said = {}; this.draft = {};
+    this.r++;
+    this.q = this.draw('asks', this.lean('asks', upTo(ASKS, this.heat))).text; this.said = {}; this.draft = {};
     this.go('write', 90, () => { for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
   }
   nextLine() {

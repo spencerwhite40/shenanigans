@@ -26,6 +26,13 @@ export class Game {
     return got;
   }
 
+  // Lean toward the heat the host picked, so a big Family pile doesn't water down a hot night.
+  lean(deckName, list) {
+    if (!this.heat) return list;
+    const r = this.rng(), seen = new Set(this.room.seen[deckName] ?? []), fit = f => { const a = list.filter(f); return a.filter(x => !seen.has(x.text)).length > 2 ? a : null; };
+    return (r < .55 && fit(x => x.heat === this.heat)) || (r < .85 && fit(x => x.heat >= Math.max(1, this.heat - 1))) || list;
+  }
+
   // Deck used up: bring back the half this room saw longest ago, and leave every other deck's memory alone.
   reuse(deckName, keys) {
     const own = new Set(keys), seen = this.room.seen[deckName] ?? [], mine = [...new Set(seen.filter(k => own.has(k)))], keep = new Set(mine.slice(Math.ceil(mine.length / 2)));

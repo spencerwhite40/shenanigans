@@ -44,7 +44,7 @@ const server = http.createServer(async (req, res) => {
   const p = decodeURIComponentSafe((req.url ?? '/').split('?')[0]);
   const end = (n, body = '', h = {}) => { res.writeHead(n, { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...h }); res.end(body); };
   try {
-    if (p === '/healthz') return end(200, 'ok');
+    if (p === '/healthz') { const L = [...rooms.values()].filter(e => e.room.conns.size); return end(200, `ok rooms=${rooms.size} open=${L.length} playing=${L.filter(e => e.room.game).length} phones=${L.reduce((n, e) => n + e.room.players.filter(p => p.conn).length, 0)} mb=${Math.round(process.memoryUsage().rss / 1048576)}`); }
     let m;
     if ((m = p.match(/^\/photo\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[1], end);
     if (p === '/line' || p.startsWith('/line/')) return void poll(req, res, p, end);

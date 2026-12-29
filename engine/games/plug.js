@@ -15,8 +15,8 @@ export class PullThePlug extends Game {
   makeAct() {
     const r = this.rng();
     if (r < .45) { const s = this.draw('songs', upTo(SONGS, this.heat)).text, v = this.draw('voices', upTo(VOICES, this.heat)).text; return { kind: 'Sing', text: `Sing ${s} ${v}` }; }
-    if (r < .68) return { kind: 'Stand-up', text: `Do stand-up about ${this.draw('standup', upTo(STANDUP, this.heat)).text}` };
-    return { kind: 'Perform', text: this.draw('bits', upTo(BITS, this.heat)).text };
+    if (r < .68) return { kind: 'Stand-up', text: `Do stand-up about ${this.draw('standup', this.lean('standup', upTo(STANDUP, this.heat))).text}` };
+    return { kind: 'Perform', text: this.draw('bits', this.lean('bits', upTo(BITS, this.heat))).text };
   }
   nextUp() {
     this.check('nextUp');

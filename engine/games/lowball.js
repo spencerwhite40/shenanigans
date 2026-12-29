@@ -17,9 +17,7 @@ export class Lowball extends Game {
     this.check('round');
     if (++this.r >= this.rounds) return this.recap();
     const pool = upTo(JOBS, this.heat);
-    // Lean toward the top of whatever heat the host picked.
-    const hot = pool.filter(j => j.heat >= this.heat - 1);
-    this.job = this.draw('lowball', this.rng() < .75 && hot.length ? hot : pool);
+    this.job = this.draw('lowball', this.lean('lowball', pool));
     this.bids = {};
     this.go('bid', 40, () => this.tease(), this.here);
   }

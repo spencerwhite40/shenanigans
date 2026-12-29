@@ -15,14 +15,20 @@ export class NeonBlanks extends Game {
 
   start() {
     this.rounds = this.short ? 4 : 8; this.r = 0;
-    this.deck = this.shuffle(upTo(CARDS, this.heat).map(c => c.text).filter(t => !(this.room.seen.cards ?? []).includes(t)));
+    const old = new Set(this.room.seen.cards ?? []); this.deck = this.stack(t => !old.has(t));
     this.hands = {}; for (const id of this.here) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); }
     this.wild = Object.fromEntries(this.here.map(id => [id, 1]));
     this.boss = this.pick(this.here);
     this.how('Fill Me In', NeonBlanks.blurb, () => this.topicPhase());
   }
+  // Shuffle the hot cards through the mild ones at a steady rate, or a big Family pile drowns them. Dealt from the end.
+  stack(ok) {
+    const all = upTo(CARDS, this.heat).filter(c => ok(c.text)), mild = this.shuffle(all.filter(c => !c.heat)), hot = this.shuffle(all.filter(c => c.heat)), share = [0, .4, .5, .6][this.heat], out = [];
+    while (mild.length || hot.length) out.push((hot.length && (!mild.length || this.rng() < share) ? hot : mild).pop().text);
+    return out.reverse();
+  }
   deal() {
-    if (!this.deck.length) { const out = new Set(Object.values(this.hands).flat()); this.deck = this.shuffle(this.reuse('cards', upTo(CARDS, this.heat).map(c => c.text)).filter(t => !out.has(t))); }
+    if (!this.deck.length) { const out = new Set(Object.values(this.hands).flat()); const back = new Set(this.reuse('cards', upTo(CARDS, this.heat).map(c => c.text))); this.deck = this.stack(t => back.has(t) && !out.has(t)); }
     const c = this.deck.pop(); (this.room.seen.cards ??= []).push(c); return c;
   }
   topicPhase() {

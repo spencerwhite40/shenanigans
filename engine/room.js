@@ -145,7 +145,7 @@ export class Room {
 
   // ---- the all-day secret phrase ----
   dealPhrase(p) {
-    const used = this.players.flatMap(x => x.phrase ? [x.phrase.text, ...x.phrase.old.map(o => o.text)] : []);
+    const used = this.players.flatMap(x => x.phrase ? [...x.phrase.lineup, ...x.phrase.old.map(o => o.text)] : []);
     const all = upTo(PHRASES, this.settings.heat).map(x => x.text); let pool = all.filter(t => !used.includes(t));
     if (pool.length < 5) pool = all.filter(t => !this.players.some(x => x.phrase?.text === t)); // every phrase has had its turn
     const five = []; while (five.length < 5 && pool.length) five.push(...pool.splice(Math.floor(this.rng() * pool.length), 1));

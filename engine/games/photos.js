@@ -10,7 +10,7 @@ export class EverSeen extends Game {
   ask() {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
-    this.r++; this.sight = this.draw('sights', upTo(SIGHTS, this.heat)).text; this.pics = {}; this.room.dropPhotos?.();
+    this.r++; this.sight = this.draw('sights', this.lean('sights', upTo(SIGHTS, this.heat))).text; this.pics = {}; this.room.dropPhotos?.();
     this.go('snap', 120, () => this.reel(), this.here);
   }
   // The host app calls this once a picture has been checked and stored. Phones can't pass a link of their own.
