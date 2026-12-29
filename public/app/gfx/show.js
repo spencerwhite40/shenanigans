@@ -1,0 +1,28 @@
+// Turns room views into moving pictures. Feed it views, call frame() as often as you like.
+import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix } from './kit.js';
+import { menu, report, how, final, nap, toast, veil, SCENE, COLOR } from './scenes.js';
+export class Show {
+  constructor({ ctx, now, image = () => null, sfx = () => {}, qr = '' }) { Object.assign(this, { ctx, now, image, sfx, qr }); this.bits = new Bits(); this.v = null; this.k = null; this.t0 = now(); this.kAt = 0; this.kick = 0; this.first = {}; this.cues = new Set(); this.wipe = null; this.down = false; this.clock = null; this.pan = null; this.pic = new Map(); this.born = now(); this.last = now(); }
+  view(v, timer) {
+    const T = this.now(), k = v.screen === 'game' ? v.body.k : v.screen, world = v.screen === 'game' ? v.body.game : v.screen;
+    if (v.screen === 'menu' && v.moves && JSON.stringify(v.moves) !== this.movesKey) { this.movesKey = JSON.stringify(v.moves); this.pan = { moves: v.moves, at: T + (this.v && this.v.screen !== 'menu' ? 1.4 : .6) }; }
+    if (k !== this.k) { this.k = k; this.kAt = T; this.cues = new Set(); this.first = {}; if (this.v && world !== this.world) this.wipe = { at: T, col: COLOR[world] ?? '#ff3ea5' }; this.world = world; }
+    if (v.toast && v.toast.n !== this.toastN) { if (this.v || T - this.born > 3) { this.toast = { ...v.toast, at: T }; this.sfx('caught'); } this.toastN = v.toast.n; }
+    this.v = v; this.clock = timer ? { ...timer, at: T } : null;
+  }
+  // Where each piece is right now, while places from the last game get walked off.
+  moves(T) { const o = {}; if (!this.pan) return o; this.pan.moves.forEach((m, i) => { const t = T - this.pan.at - i * .55, d1 = Math.abs(m.mid - m.from) * .3, d2 = m.to !== m.mid ? .9 : 0; if (t < 0) o[m.id] = { pos: m.from, moving: false }; else if (t < d1) o[m.id] = { pos: lerp(m.from, m.mid, t / d1), moving: true }; else if (t < d1 + .35 + d2) o[m.id] = { pos: d2 ? lerp(m.mid, m.to, E.io(clamp((t - d1 - .35) / d2))) : m.to, moving: true, sliding: true }; }); return o; }
+  frame(pw, ph) {
+    const T = this.now(), dt = Math.min(.05, Math.max(0, T - this.last)), c = this.ctx; this.last = T; const s = Math.min(pw / W, ph / H), ox = (pw - W * s) / 2, oy = (ph - H * s) / 2, sc = Math.round(s * 100) / 100; if (Math.abs(sc - env.scale) > .02) { forget(); env.scale = sc; }
+    const B = { x0: -ox / s, y0: -oy / s, x1: W + ox / s, y1: H + oy / s }; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = INK; c.fillRect(0, 0, pw, ph); this.kick *= .86; const kx = Math.sin(T * 71) * this.kick, ky = Math.cos(T * 83) * this.kick; c.setTransform(s, 0, 0, s, ox + kx * s, oy + ky * s); c.lineJoin = c.lineCap = 'round';
+    const v = this.v; if (!v) return; const b = v.body, t = T - this.kAt, q = this.clock, left = q ? Math.max(0, (q.paused ? q.left : q.left - (T - q.at) * 1000) / 1000) : 0;
+    const x = { v, b: b ?? {}, t, T, B, left, total: q ? q.total / 1000 : 0, key: COLOR[b?.game] ?? '#ff3ea5', bits: this.bits, qr: this.qr, sfx: n => this.sfx(n), img: src => this.image(src), shake: n => { this.kick = Math.max(this.kick, n); }, moves: () => (this._m ??= this.moves(T)), champ: () => !this.pan || T > this.pan.at + this.pan.moves.length * .55 + 3.5,
+      since: (id, on) => { if (!on) { delete this.first[id]; return 0; } return T - (this.first[id] ??= T); }, cue: (at0, id, fn) => { if (t >= at0 && !this.cues.has(id)) { this.cues.add(id); if (t < at0 + 1.5) fn(); } } };
+    this._m = null; const fn = v.screen === 'menu' ? menu : v.screen === 'report' ? report : b.phase === 'nap' ? nap : SCENE[b.game]?.[b.phase] ?? (b.phase === 'how' ? how : b.phase === 'final' ? final : null);
+    if (fn) { c.save(); fn(c, x); c.restore(); }
+    this.bits.step(dt); this.bits.draw(c);
+    if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
+    if (this.down) veil(c, 'Hang on', 'Waking the game back up. Your spot is saved.', T, B); else if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : 'The host can start it again from their phone.', T, B);
+    if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.arc(800, 450, 1150 * E.io(n) + 1, 0, 7, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
+  }
+}
