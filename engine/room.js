@@ -236,7 +236,7 @@ export class Room {
   skipWord() {
     const g = this.game, w = g?.waiting() ?? []; if (!this.live) return '';
     if (g.phase === 'how') return 'Skip the rules'; if (['offer', 'curtain', 'perform', 'rate'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
-    return w.length === 1 ? `Go on without ${w[0]}` : 'Skip ahead';
+    return w.length === 1 && w[0] !== this.player(this.hostId)?.name ? `Go on without ${w[0]}` : 'Skip ahead';
   }
   host(a, v) {
     const G = GAMES.find(g => g.id === v);
