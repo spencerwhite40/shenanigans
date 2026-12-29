@@ -34,17 +34,27 @@ export class Room {
     const r = new Room({ ...opts, code: snap.code });
     for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ']) r[k] = snap[k];
     r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: r.now() }));
-    // Mid-game when the server went down: rebuild the round and wait for the TV before starting it again.
-    const G = snap.game && GAMES.find(g => g.id === snap.game.id);
-    if (G) { r.game = new G(r, snap.game.ids); Object.assign(r.game, snap.game.cp.state); r.game.cp = snap.game.cp; r.paused = 'nap'; }
-    r.restoredAt = snap.seq; return r;
+    r.nap(snap); r.restoredAt = snap.seq; r.restored = snap.players.map(p => p.id); return r;
   }
-  // A phone turned up with a newer save than the one this room was rebuilt from: take the newer phrases.
+  // Mid-game when the server went down: rebuild the round and wait for the TV before starting it again.
+  nap(snap) {
+    const G = snap.game && GAMES.find(g => g.id === snap.game.id); this.game = null; this.paused = null;
+    if (G) { this.game = new G(this, snap.game.ids); Object.assign(this.game, snap.game.cp.state); this.game.cp = snap.game.cp; this.paused = 'nap'; }
+  }
+  wake() {
+    for (const p of this.players) if (!p.conn) p.leftAt = this.now() + 12000 * this.speed; // phones take a moment longer than the TV to find their way back
+    this.paused = null; this.game[this.game.cp.method]();
+  }
+  // A phone turned up with a newer save than the one this room was rebuilt from: take the newer night, heat and removals included.
   absorb(snap) {
-    if (snap.born !== this.born || this.game || this.restoredAt == null || snap.seq <= this.restoredAt) return;
+    if (snap.born !== this.born || (this.game && this.paused !== 'nap') || this.restoredAt == null || snap.seq <= this.restoredAt) return;
     this.restoredAt = snap.seq; this.seq = Math.max(this.seq, snap.seq);
+    for (const k of ['hostId', 'settings', 'selected', 'seen', 'banned', 'champ']) this[k] = snap[k];
+    for (const id of this.restored) if (!snap.players.some(s => s.id === id)) this.drop(this.player(id));
+    this.restored = snap.players.map(p => p.id);
     for (const s of snap.players) { const p = this.players.find(x => x.id === s.id); if (p) Object.assign(p, { phrase: s.phrase, crowns: s.crowns, pos: s.pos, critter: s.critter, token: s.token }); else if (this.players.length < MAX_PLAYERS) this.players.push({ ...s, conn: null, leftAt: 0 }); }
-    this.push();
+    if (!this.player(this.hostId)) this.hostId = this.players[0]?.id ?? null;
+    this.nap(snap); if (this.game && this.tvs.length) this.wake(); this.push();
   }
   changed() { this.seq++; this.onChange(this); }
 
@@ -57,8 +67,8 @@ export class Room {
   attachTV(conn, tok) {
     if (tok !== this.tvToken) return { err: 'That screen isn\'t part of this room.' };
     this.conns.set(conn, { role: 'tv' }); this.touched = this.now();
-    if (this.paused === 'nap') { for (const p of this.players) if (!p.conn) p.leftAt = this.now() + 12000 * this.speed; this.paused = null; this.game[this.game.cp.method](); } // phones take a moment longer than the TV to find their way back
-    if (this.paused === 'tv') this.resume();
+    if (this.paused === 'nap') this.wake();
+    this.back();
     this.push(); return { ok: true };
   }
   join(conn, { name, token: tok }) {
@@ -81,7 +91,7 @@ export class Room {
     if (p.conn && p.conn !== conn) { this.send(p.conn, { t: 'bye', why: 'You opened the game in another tab.' }); this.conns.delete(p.conn); }
     p.conn = conn; this.conns.set(conn, { role: 'phone', id: p.id });
     if (!this.player(this.hostId)) this.hostId = p.id;
-    if (this.paused === 'phones') this.resume();
+    this.back();
     if (this.hostId !== p.id) setTimeout(() => this.afterDrop(), 20000 * this.speed); // in case the host never comes back
     // Showed up while the rules are still on screen: deal them in and run the rules again.
     if (this.game?.phase === 'how' && !this.game.ids.includes(p.id)) { const { done, ids, constructor: G } = this.game; this.game = new G(this, [...ids, p.id]); this.game.start(); this.game.done = done; }
@@ -109,11 +119,15 @@ export class Room {
   }
   kick(id) {
     const p = this.player(id); if (!p) return;
-    this.banned.push(p.token);
-    if (p.conn) { this.send(p.conn, { t: 'bye', why: 'The host removed you from this room.', gone: true }); this.conns.delete(p.conn); }
-    this.players = this.players.filter(x => x !== p);
+    this.banned.push(p.token); this.drop(p);
     if (this.hostId === id) this.hostId = (this.players.find(x => x.conn) ?? this.players[0])?.id ?? null;
-    this.game?.left(id); this.game?.settle(); this.changed();
+    this.game?.left(id); this.game?.settle();
+    if (this.game && this.game.phase !== 'final' && this.game.here.length < 2) { this.end(); this.shout('Not enough players left', 'Back to the menu.'); }
+    this.changed();
+  }
+  drop(p) {
+    if (!p) return; if (p.conn) { this.send(p.conn, { t: 'bye', why: 'The host removed you from this room.', gone: true }); this.conns.delete(p.conn); }
+    this.players = this.players.filter(x => x !== p);
   }
 
   // ---- the city board ----
@@ -132,7 +146,8 @@ export class Room {
   // ---- the all-day secret phrase ----
   dealPhrase(p) {
     const used = this.players.flatMap(x => x.phrase ? [x.phrase.text, ...x.phrase.old.map(o => o.text)] : []);
-    const pool = upTo(PHRASES, this.settings.heat).map(x => x.text).filter(t => !used.includes(t));
+    const all = upTo(PHRASES, this.settings.heat).map(x => x.text); let pool = all.filter(t => !used.includes(t));
+    if (pool.length < 5) pool = all.filter(t => !this.players.some(x => x.phrase?.text === t)); // every phrase has had its turn
     const five = []; while (five.length < 5 && pool.length) five.push(...pool.splice(Math.floor(this.rng() * pool.length), 1));
     const text = five[0]; five.sort(() => this.rng() - .5);
     const f = p.phrase ?? { total: 0, catches: 0, misses: 0, old: [] };
@@ -181,6 +196,8 @@ export class Room {
   hurry(ms) { const t = this.timer; if (!t || this.paused) return; const left = t.ends - this.now(); if (left > ms * this.speed) { clearTimeout(t.h); t.left = ms * this.speed; t.id = ++this.toastN; t.total = t.left; this.arm(); } }
   pause(why) { if (this.paused) return; this.paused = why; const t = this.timer; if (t) { clearTimeout(t.h); t.left = Math.max(300, t.ends - this.now()); } }
   resume() { if (!this.paused) return; this.paused = null; this.arm(); }
+  // Somebody is back. When the whole house lost its Wi-Fi, wait for the TV and at least one phone.
+  back() { if (this.paused !== 'tv' && this.paused !== 'phones') return; if (!this.tvs.length) this.paused = 'tv'; else if (!this.players.some(p => p.conn)) this.paused = 'phones'; else this.resume(); }
   // How far the clock on screen has run, pauses not counted.
   spent() { const t = this.timer; return t ? t.total - (this.paused ? t.left : t.ends - this.now()) : 0; }
   skip() { const t = this.timer; if (!t) return; const at = this.spent(); clearTimeout(t.h); this.paused = null; this.timer = null; this.skipped = { at }; t.fn?.(); this.skipped = null; }
@@ -207,13 +224,13 @@ export class Room {
     else if (a === 'resume' && this.paused !== 'nap') this.resume();
     else if (a === 'skip' && this.game) this.skip();
     else if (a === 'kick') this.kick(v);
-    else if (a === 'heat' && [0, 1, 2, 3].includes(v)) {
+    else if (a === 'heat' && !this.game && [0, 1, 2, 3].includes(v)) { // hands are already dealt once a game is on
       this.settings.heat = v; this.settings.ready = true;
       // Turning the heat down swaps out any secret phrase that's now too hot, and keeps the count.
       const ok = new Set(upTo(PHRASES, v).map(x => x.text)); for (const p of this.players) if (!ok.has(p.phrase.text)) this.dealPhrase(p); else for (const [i, t] of p.phrase.lineup.entries()) if (!ok.has(t)) { const free = [...ok].filter(x => !this.players.some(q => q.phrase.text === x || q.phrase.lineup.includes(x))); if (free.length) p.phrase.lineup[i] = free[Math.floor(this.rng() * free.length)]; }
     }
     else if (a === 'newboard' && !this.game) { for (const p of this.players) { p.pos = 0; p.crowns = 0; } this.champ = null; this.moves = null; }
-    else if (a === 'length' && ['short', 'full'].includes(v)) this.settings.length = v;
+    else if (a === 'length' && !this.game && ['short', 'full'].includes(v)) this.settings.length = v;
     else if (a === 'host' && this.player(v)) this.hostId = v;
     else if (a === 'report' && !this.game) this.report = !!v;
     else return;
@@ -224,7 +241,7 @@ export class Room {
     const awake = this.players.filter(p => this.isHere(p.id)).length, ids = this.players.filter(p => this.dozing(p)).map(p => p.id);
     if (awake < G.min) { this.shout(`${G.title} needs ${G.min} players`, `You've got ${awake}.`); this.push(); return; }
     this.report = false; this.paused = null; this.moves = null;
-    this.game = new G(this, ids); this.game.start(); this.changed();
+    this.game = new G(this, ids); this.game.start(); if (!this.tvs.length) this.pause('tv'); this.changed(); this.push();
   }
   photo(id, src) { return !!this.player(id) && !this.paused && !!this.game?.photo?.(id, src); }
   end() { this.setTimer(0); this.dropPhotos(); this.game = null; this.paused = null; }

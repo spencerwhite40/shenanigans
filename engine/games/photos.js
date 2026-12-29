@@ -32,7 +32,7 @@ export class EverSeen extends Game {
     if (this.phase === 'snap' && a === 'cap' && this.pics[id]) { this.pics[id].cap = clean(v, 50); this.pics[id].set = true; this.settle(); this.room.push(); }
     if (this.phase === 'snap' && a === 'draft' && this.pics[id] && !this.pics[id].set) this.pics[id].cap = clean(v, 50);
     if (this.phase === 'snap' && a === 'nope') this.mark(id);
-    if (this.phase === 'vote' && a === 'vote') { const pid = this.show[v]; if (pid && pid !== id) { this.votes[id] = pid; this.mark(id); } }
+    if (this.phase === 'vote' && a === 'vote') { const pid = Number.isInteger(v) && this.show[v]; if (pid && pid !== id) { this.votes[id] = pid; this.mark(id); } }
   }
   tv() {
     const b = super.tv(), c = { sight: this.sight, r: this.r, rounds: this.rounds }, P = id => ({ src: this.pics[id]?.src ?? '', cap: this.pics[id]?.cap ?? '' });
