@@ -39,3 +39,11 @@ test('a phone locks mid-game, the server restarts, and the party carries on', { 
   assert.equal((await fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': b.me.token }, body: '<svg onload=alert(1)>' + 'x'.repeat(200) })).status, 415); proc.kill();
 });
 test('location data is cut out of a photo', () => { const gps = Buffer.from('Exif\0\0GPS 39.68,-84.16'), seg = Buffer.concat([Buffer.from([0xff, 0xe1, 0, gps.length + 2]), gps]); const out = plainJpeg(Buffer.concat([JPG.subarray(0, 2), seg, JPG.subarray(2)])); assert.ok(!out.includes('GPS')); assert.deepEqual(out, plainJpeg(JPG)); });
+test('the spare connection plays a whole game without a WebSocket', { timeout: 40000 }, async () => {
+  await boot('.012');
+  const plain = async hello => { const c = { log: [], v: null, me: null, dead: false }, id = (await (await fetch(base + '/line', { method: 'POST' })).json()).id; c.send = m => fetch(`${base}/line/${id}`, { method: 'POST', body: JSON.stringify([m]) }); (async () => { while (!c.dead) { const r = await fetch(`${base}/line/${id}`).catch(() => null); if (!r?.ok) return; for (const m of await r.json()) { c.log.push(m); if (m.t === 'view') c.v = m.v; if (m.t === 'joined' || m.t === 'opened') c.me = m; c.auto?.(); } } })(); await c.send(hello); return c; };
+  const tv = await plain({ t: 'open' }); await until(() => tv.me && tv.v); const ps = []; for (let i = 0; i < 4; i++) ps.push(await plain({ t: 'join', code: tv.me.code, name: 'Plain ' + i })); await until(() => ps.every(p => p.v) && tv.v.people.length === 4);
+  for (const p of ps) p.auto = () => { const m = p.v && botMove(p.v); if (m && p.busy !== p.v.body.k) { p.busy = p.v.body.k; p.send(m); } };
+  await ps[0].send({ t: 'host', a: 'length', v: 'short' }); await ps[0].send({ t: 'host', a: 'start' }); await until(() => tv.v.body?.phase === 'final', 20000);
+  assert.equal((await fetch(`${base}/line/nope-not-a-line-here`)).status, 410); for (const c of [tv, ...ps]) c.dead = true; await halt();
+});

@@ -47,9 +47,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/healthz') return end(200, 'ok');
     let m;
     if ((m = p.match(/^\/photo\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[1], end);
+    if (p === '/line' || p.startsWith('/line/')) return void poll(req, res, p, end);
     if (req.method !== 'GET' && req.method !== 'HEAD') return end(405);
     if ((m = p.match(/^\/photo\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2]); return b ? end(200, b, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
-    if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
+    if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 1, width: 520, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
     const file = p === '/' || p === '/tv' ? 'index.html' : p.slice(1), full = path.join(PUB, file);
     if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)] || !fs.existsSync(full)) return end(404, 'Not here');
     end(200, fs.readFileSync(full), { 'content-type': TYPES[path.extname(full)], 'content-security-policy': CSP, 'cache-control': file.startsWith('fonts/') ? 'public, max-age=604800' : 'no-cache' });
@@ -82,28 +83,53 @@ export function plainJpeg(b) {
   return null;
 }
 
+// One player's or TV's line to a room, whichever way it got here.
+function line(req, io) {
+  const id = nextConn++, origin = hostFor(req); let e = null, budget = 80;
+  socks.set(id, io); const say = m => io.send(JSON.stringify(m)), refill = setInterval(() => { budget = Math.min(80, budget + 20); }, 1000);
+  return {
+    message(d) {
+      if (--budget < 0) return; let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return;
+      try {
+        if (m.t === 'ping') return say({ t: 'pong' });
+        if (e) return e.room.message(id, m);
+        if (m.t === 'open') { if (rooms.size >= MAX_ROOMS) return say({ t: 'err', err: 'Too many rooms are open right now.' }); e = build(newCode(), origin); say({ t: 'opened', code: e.room.code, token: e.room.tvToken }); e.room.attachTV(id, e.room.tvToken); }
+        else if (m.t === 'tv' || m.t === 'join') {
+          const f = find(m.code, m.save, origin); if (!f) return say({ t: 'err', err: 'No room with that code. Check the TV.', gone: true });
+          if (m.t === 'tv') { if (m.token !== f.room.tvToken) return say({ t: 'err', err: 'That screen isn\'t part of this room.', gone: true }); e = f; say({ t: 'opened', code: f.room.code, token: m.token }); f.room.attachTV(id, m.token); }
+          else { const orig = f.room.send; let early = []; f.room.send = (c, x) => c === id ? early.push(x) : orig(c, x); const r = f.room.join(id, { name: m.name, token: typeof m.token === 'string' ? m.token : null }); f.room.send = orig; if (r.err) return say({ t: 'err', ...r }); e = f; say({ t: 'joined', id: r.id, token: r.token }); early.forEach(say); }
+        }
+      } catch (x) { console.error('message failed', x); }
+    },
+    close() { clearInterval(refill); socks.delete(id); e?.room.disconnect(id); },
+  };
+}
+const foreign = req => { if (!req.headers.origin) return false; try { return new URL(req.headers.origin).host !== req.headers.host; } catch { return true; } };
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024 });
 wss.on('connection', (ws, req) => {
-  const id = nextConn++, origin = hostFor(req); let e = null, budget = 80; ws.alive = true;
-  if (req.headers.origin) { try { if (new URL(req.headers.origin).host !== req.headers.host) return ws.close(1008); } catch { return ws.close(1008); } }
-  socks.set(id, ws); const say = m => ws.send(JSON.stringify(m)), refill = setInterval(() => { budget = Math.min(80, budget + 20); }, 1000);
-  ws.on('pong', () => { ws.alive = true; }); ws.on('error', () => {});
-  ws.on('message', d => {
-    if (--budget < 0) return; let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return;
-    try {
-      if (m.t === 'ping') return say({ t: 'pong' });
-      if (e) return e.room.message(id, m);
-      if (m.t === 'open') { if (rooms.size >= MAX_ROOMS) return say({ t: 'err', err: 'Too many rooms are open right now.' }); e = build(newCode(), origin); say({ t: 'opened', code: e.room.code, token: e.room.tvToken }); e.room.attachTV(id, e.room.tvToken); }
-      else if (m.t === 'tv' || m.t === 'join') {
-        const f = find(m.code, m.save, origin); if (!f) return say({ t: 'err', err: 'No room with that code. Check the TV.', gone: true });
-        if (m.t === 'tv') { if (m.token !== f.room.tvToken) return say({ t: 'err', err: 'That screen isn\'t part of this room.', gone: true }); e = f; say({ t: 'opened', code: f.room.code, token: m.token }); f.room.attachTV(id, m.token); }
-        else { const orig = f.room.send; let early = []; f.room.send = (c, x) => c === id ? early.push(x) : orig(c, x); const r = f.room.join(id, { name: m.name, token: typeof m.token === 'string' ? m.token : null }); f.room.send = orig; if (r.err) return say({ t: 'err', ...r }); e = f; say({ t: 'joined', id: r.id, token: r.token }); early.forEach(say); }
-      }
-    } catch (x) { console.error('message failed', x); }
-  });
-  ws.on('close', () => { clearInterval(refill); socks.delete(id); e?.room.disconnect(id); });
+  if (foreign(req)) return ws.close(1008);
+  ws.alive = true; const l = line(req, ws);
+  ws.on('pong', () => { ws.alive = true; }); ws.on('error', () => {}); ws.on('message', d => l.message(d)); ws.on('close', () => l.close());
 });
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 15000).unref();
+
+// The spare way in, for networks and TV browsers that won't hold a WebSocket open: the page asks, and the answer waits for news.
+const polls = new Map(), MAX_POLLS = 600;
+function poll(req, res, p, end) {
+  const json = (n, o) => end(n, JSON.stringify(o), { 'content-type': 'application/json', 'cache-control': 'no-store' }), key = p.slice(6);
+  if (foreign(req)) return end(403);
+  if (req.method === 'POST' && !key) {
+    if (polls.size >= MAX_POLLS) return end(503); const id = crypto.randomBytes(18).toString('base64url'), s = { q: [], wait: null, seen: Date.now() };
+    s.flush = () => { if (!s.wait || !s.q.length) return; const w = s.wait; s.wait = null; clearTimeout(w.t); w.go(s.q.splice(0)); };
+    s.line = line(req, { get readyState() { return 1; }, send: d => { s.q.push(d); if (s.q.length > 400) s.q.splice(0, 200); setImmediate(s.flush); } }); polls.set(id, s); return json(200, { id });
+  }
+  const s = polls.get(key); if (!s) return end(410); s.seen = Date.now();
+  if (req.method === 'POST') { let b = ''; req.on('data', d => { b += d; if (b.length > 256 * 1024) req.destroy(); }); req.on('end', () => { try { for (const m of JSON.parse(b).slice(0, 40)) s.line.message(JSON.stringify(m)); } catch { return end(400); } end(204); }); return; }
+  if (s.wait) { clearTimeout(s.wait.t); s.wait.go([]); }
+  const w = s.wait = { go: q => json(200, q.map(x => JSON.parse(x))), t: setTimeout(() => { if (s.wait === w) { s.wait = null; w.go([]); } }, 20000) };
+  res.on('close', () => { if (s.wait === w) { clearTimeout(w.t); s.wait = null; } }); s.flush();
+}
+setInterval(() => { const now = Date.now(); for (const [id, s] of polls) if (s.wait) s.seen = now; else if (now - s.seen > 9000) { polls.delete(id); s.line.close(); } }, 2000).unref();
 setInterval(() => { const now = Date.now(); for (const [c, { room }] of rooms) { room.tick(); if (now - room.born > HOURS || (!room.conns.size && now - room.touched > 2 * 3600e3)) { room.close(); room.dropPhotos(); rooms.delete(c); } } }, 5000).unref();
 if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => { console.log(`Shenanigans is on.\n  TV:     http://localhost:${PORT}/tv\n  Phones: http://${lan() ?? 'localhost'}:${PORT}`); });
 export { server };

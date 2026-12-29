@@ -2,7 +2,7 @@
 // code draws on the TV, on the phones and in the picture tests.
 export const W = 1600, H = 900, INK = '#150822', PAPER = '#fff6e6';
 export const env = { make: null, scale: 1 };
-export const F = { sign: '"Bungee"', inline: '"Bungee Inline"', ui: '"Rubik"', hand: '"Permanent Marker"', neon: '"Tilt Neon"', drip: '"Rubik Wet Paint"', tag: '"Sedgwick Ave Display"' };
+export const F = { sign: '"Bungee"', inline: '"Bungee Inline"', ui: '"Rubik"', hand: '"Permanent Marker"', neon: '"Tilt Neon"' };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const E = {
