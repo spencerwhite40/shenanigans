@@ -11,7 +11,7 @@ location.pathname === '/tv' ? tv() : phone();
 function tv() {
   const root = fresh(); let ui = null; const mine = store.get('na-tv');
   root.className = 'tv start';
-  root.innerHTML = String(h`<div class="opener"><h1><span class="neon">NEON</span><span class="drip">ALLEY</span></h1><button class="big" data-new>Open a room</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p></div>`);
+  root.innerHTML = String(h`<div class="opener"><h1><span class="neon">Shenanigans</span></h1><button class="big" data-new>Open a room</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p></div>`);
   root.onclick = e => { const b = e.target.closest('[data-new],[data-old]'); if (b) { sound.start(); go(b.hasAttribute('data-old') ? mine : null); } };
   function go(saved) {
     let room = saved; const conn = connect(), el = fresh(); keepAwake();
@@ -32,7 +32,7 @@ function phone() {
   let conn = null, ui = null, err = '', busy = false;
   const form = () => {
     ui = null; const root = fresh(); root.className = 'phone';
-    root.innerHTML = String(h`<form class="join"><h1><span class="neon">NEON</span><span class="drip">ALLEY</span></h1><label>Room code<input id="code" value="${want}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" required></label><label>Your name<input id="name" maxlength="12" autocomplete="nickname" value="${store.get('na-name') ?? ''}" placeholder="12 letters or less" required></label>${err ? h`<p class="err" role="alert">${err}</p>` : ''}<button class="go" ${busy ? 'disabled' : ''}>${busy ? 'Joining' : 'Join'}</button><a href="/tv">Put the game on this screen instead</a></form>`);
+    root.innerHTML = String(h`<form class="join"><h1><span class="neon">Shenanigans</span></h1><label>Room code<input id="code" value="${want}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" required></label><label>Your name<input id="name" maxlength="12" autocomplete="nickname" value="${store.get('na-name') ?? ''}" placeholder="12 letters or less" required></label>${err ? h`<p class="err" role="alert">${err}</p>` : ''}<button class="go" ${busy ? 'disabled' : ''}>${busy ? 'Joining' : 'Join'}</button><a href="/tv">Put the game on this screen instead</a></form>`);
     root.querySelector(want ? '#name' : '#code').focus?.();
     root.querySelector('form').onsubmit = e => { e.preventDefault(); const code = root.querySelector('#code').value.toUpperCase().trim(), name = root.querySelector('#name').value.trim(); store.set('na-name', name); err = ''; me = { code, name, at: Date.now() }; start(); };
   };

@@ -105,5 +105,5 @@ wss.on('connection', (ws, req) => {
 });
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 15000).unref();
 setInterval(() => { const now = Date.now(); for (const [c, { room }] of rooms) { room.tick(); if (now - room.born > HOURS || (!room.conns.size && now - room.touched > 2 * 3600e3)) { room.close(); room.dropPhotos(); rooms.delete(c); } } }, 5000).unref();
-if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => { console.log(`Neon Alley is on.\n  TV:     http://localhost:${PORT}/tv\n  Phones: http://${lan() ?? 'localhost'}:${PORT}`); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => { console.log(`Shenanigans is on.\n  TV:     http://localhost:${PORT}/tv\n  Phones: http://${lan() ?? 'localhost'}:${PORT}`); });
 export { server };

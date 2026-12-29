@@ -24,7 +24,7 @@ export function mountTV(root, conn, { qr = '', code: _c } = {}) {
 
   function menu() {
     return h`<section class="menu">
-      <div class="join"><h1><span class="neon">NEON</span><span class="drip">ALLEY</span></h1>
+      <div class="join"><h1><span class="neon">Shenanigans</span></h1>
         <div class="ticket"><div class="qr">${qr ? h`<img src="${qr}" alt="QR code to join this room">` : h`<p>Your phone is already in</p>`}</div>
         <div><p>Scan it, or go to</p><p class="host">${v.joinHost || 'your join page'}</p><p>and type</p><p class="code">${v.code}</p></div></div>
       </div>
