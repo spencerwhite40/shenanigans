@@ -1,7 +1,7 @@
 import { h, morph, clock, blankify } from './dom.js';
 import { faces } from './faces.js';
 import { clip } from './photo.js';
-import { CAST } from './gfx/critters.js';
+import { CAST } from './gfx/critters.js'; import { alias } from './names.js';
 import { sound } from './sfx.js';
 
 const face = (kind, color, o = {}) => h`<canvas class="face ${o.cls ?? ''}" data-critter="${kind}" data-color="${color}" data-mood="${o.mood ?? 'idle'}" ${o.head ? 'data-head' : ''} ${o.up ? 'data-up' : ''} ${o.crown ? 'data-crown' : ''} data-own aria-hidden="true"></canvas>`;
@@ -72,8 +72,8 @@ export function mountPhone(root, conn, { onRead = () => {}, wasRead = () => fals
     ${conn.share && (conn.seats?.() ?? 1) < 3 ? h`<button class="wide" data-x="share">Add a player on this phone</button><p class="dim">For somebody without a phone of their own. You pass it back and forth.</p>` : ''}
     <button class="wide" data-x="outs">Leave the room</button><p class="dim">Room ${v.code}. Closing this page keeps your seat, so you can come right back.</p>`}</div></div>`;
   const rulesSheet = () => h`<div class="sheet" role="dialog" aria-label="How to play"><div>${close}<h2>${v.rules.title}</h2><ol class="rules">${v.rules.lines.map(l => h`<li>${l}</li>`)}</ol><p>All night long, slip your secret phrase into conversation, and listen for everybody else's.</p><button class="go" data-x="close">Got it</button></div></div>`;
-  const castSheet = () => h`<div class="sheet full" role="dialog" aria-label="Pick a character"><div><div class="big-one">${face(v.me.critter, v.me.color, { mood: 'happy' })}<div><h2>${CAST[v.me.critter] ?? 'You'}</h2><p class="dim">Tap somebody to be them. The faded ones are taken.</p></div></div>
-    <div class="cast">${Object.keys(CAST).map(k => h`<button data-critter-pick="${k}" ${v.taken.includes(k) ? 'disabled' : ''} aria-pressed="${String(k === v.me.critter)}">${face(k, v.me.color, { head: true })}<span>${CAST[k]}</span></button>`)}</div><button class="go" data-x="picked">That's me</button></div></div>`;
+  const castSheet = () => h`<div class="sheet full" role="dialog" aria-label="Pick a character"><div><div class="big-one">${face(v.me.critter, v.me.color, { mood: 'happy' })}<div><h2>${CAST[v.me.critter] || 'You'}</h2>${alias(v.me.critter, v.heat) ? h`<p class="rap">${alias(v.me.critter, v.heat).line}</p>` : ''}<p class="dim">Tap somebody to be them. The faded ones are taken.</p></div></div>
+    <div class="cast">${Object.keys(CAST).map(k => h`<button data-critter-pick="${k}" ${v.taken.includes(k) ? 'disabled' : ''} aria-pressed="${String(k === v.me.critter)}">${face(k, v.me.color, { head: true })}<span><b>${CAST[k]}</b>${alias(k, v.heat)?.line ?? ''}</span></button>`)}</div><button class="go" data-x="picked">That's me</button></div></div>`;
 
   const pic = (src, cls = '') => bad.has(src) ? h`<div class="nopic ${cls}">This picture didn't load</div>` : h`<img class="${cls}" src="${src}" alt="">`;
   const tight = b => b.options.length > 6 && b.options.every(o => !o.sub && !o.img && String(o.label).length <= 14) ? 'two' : b.options.length > 4 && b.options.every(o => o.img) ? 'two pics' : '';

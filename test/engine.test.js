@@ -263,3 +263,10 @@ test('pictures lost in a restart: phones that had one are asked to send it again
   const x = Room.restore(JSON.parse(JSON.stringify(r.snapshot())), { speed: 1, send() {} }); r.close(); for (const i of [0, 1, 2]) x.join('p' + i, { token: x.players[i].token }); x.attachTV('tv', x.tvToken);
   assert.equal(x.game.phase, 'snap'); assert.equal(x.game.sight, sight); assert.ok(x.game.phone(ids[0]).redo > 0); assert.equal(x.game.phone(ids[2]).redo, 0); assert.ok(x.game.phone(ids[2]).passed); x.photo(ids[0], '/c'); assert.equal(x.game.pics[ids[0]].cap, 'hello'); x.photo(ids[1], '/d'); assert.equal(x.game.need.every(id => x.game.done.has(id)), true); until(x, 'final'); x.close();
 });
+
+test('every character has a name and a rap sheet, and Family only ever sees the clean one', async () => {
+  const { SHEET, alias } = await import('../public/app/names.js'), { TOKENS } = await import('../engine/room.js'); const dirty = /\b(shit|damn|ass|hell|fuck|coachella|sex|drug|weed)\b/i;
+  for (const k of TOKENS) { const c = alias(k, 0), h = alias(k, 3); assert.ok(c?.name && c.line && h.line, k); assert.doesNotMatch(c.line + c.name, dirty, k); assert.ok(c.name.length <= 14 && Math.max(c.line.length, h.line.length) <= 44, k); assert.equal(alias(k, undefined).line, c.line); }
+  assert.equal(new Set(Object.values(SHEET).map(s => s.name)).size, Object.keys(SHEET).length); assert.equal(alias('nobody', 2), null);
+  const { room, view } = party(3); assert.equal(view('p1').heat, 0); room.host('heat', 2); assert.equal(view('p1').heat, 2); assert.equal(view('tv').settings.heat, 2); room.close();
+});

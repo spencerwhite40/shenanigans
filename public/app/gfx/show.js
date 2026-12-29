@@ -1,6 +1,6 @@
 // Turns room views into moving pictures. Feed it views, call frame() as often as you like.
 import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix, rr, text, font } from './kit.js';
-import { menu, report, how, final, nap, toast, veil, thrown, SCENE, COLOR } from './scenes.js';
+import { menu, report, how, final, nap, toast, veil, thrown, wanted, SCENE, COLOR } from './scenes.js';
 // While there's something to read or a big reveal, thrown things keep to the edges.
 const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap']);
 export class Show {
@@ -10,7 +10,18 @@ export class Show {
     if (v.screen === 'menu' && v.moves && JSON.stringify(v.moves) !== this.movesKey) { this.movesKey = JSON.stringify(v.moves); this.pan = { moves: v.moves, at: T + (this.v && this.v.screen !== 'menu' ? 1.4 : .6) }; }
     if (k !== this.k) { this.k = k; this.kAt = T; this.cues = new Set(); this.first = {}; if (this.v && world !== this.world) this.wipe = { at: T, col: COLOR[world] ?? '#ff3ea5' }; this.world = world; }
     if (v.toast && v.toast.n !== this.toastN) { if (this.v || T - this.born > 3) { this.toast = { ...v.toast, at: T }; this.sfx('caught'); } this.toastN = v.toast.n; }
+    this.arrivals(v, T);
     this.v = v; this.clock = timer ? { ...timer, at: T } : null;
+  }
+  // Somebody walked in, or changed character, on the menu: their poster goes up, one at a time.
+  arrivals(v, T) {
+    const was = this.faces; this.faces = new Map(v.people.map(p => [p.id, p.critter])); this.posters ??= []; if (v.screen !== 'menu') { this.posters = []; return; }
+    this.posters = this.posters.filter(q => this.faces.has(q.id)); if (!was) return;
+    for (const p of v.people) { if (was.get(p.id) === p.critter) continue; const q = this.posters.find(z => z.id === p.id); if (q) { if (q.at) q.at = Math.max(q.at, T - .6); } else this.posters.push({ id: p.id, fresh: !was.has(p.id) }); }
+  }
+  poster(c, v, T, B) {
+    const q = this.posters?.[0]; if (!q || v.screen !== 'menu') return; q.at ??= T; const w = this.posters.length, stay = w > 3 ? 1.6 : w > 1 ? 2.4 : 4, n = T - q.at, p = v.people.find(z => z.id === q.id);
+    if (!p || n > stay) { this.posters.shift(); return; } wanted(c, p, q.fresh, n, stay - n, T, v.settings?.heat ?? 0);
   }
   emote(id, kind) { const p = this.v?.people.find(q => q.id === id); if (!p) return; const T = this.now(); this.air = this.air.filter(e => T - e.at < 3.4).slice(-26); this.air.push({ p, kind, at: T, x: this.v.screen === 'menu' ? 700 + Math.random() * 780 : READING.has(this.v.body?.phase) ? (Math.random() < .5 ? 40 + Math.random() * 120 : 1440 + Math.random() * 120) : 120 + Math.random() * 1360, // never over the room code
       y: kind === 'tomato' ? 440 + Math.random() * 170 : 150 + Math.random() * 330, r: Math.random() - .5 }); }
@@ -32,7 +43,7 @@ export class Show {
     this.air = this.air.filter(e => T - e.at < 3.4); for (const e of this.air) thrown(c, e, T - e.at);
     this.bits.step(dt); this.bits.draw(c);
     if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
-    this.late(c, v, b, t);
+    this.late(c, v, b, t); this.poster(c, v, T, B);
     if (this.down) { this.downAt ??= T; const gap = T - this.downAt; if (gap > 2) veil(c, 'Hang on', gap > 20 ? 'Still trying. Check the internet on this screen. Nothing is lost.' : 'Getting back to the game. Nothing is lost.', T, B); } else { this.downAt = null; if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : `${v.people.find(p => p.host)?.name ?? 'The host'} can start it again, or press Resume here.`, T, B); }
     if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.moveTo(800 + 1150 * E.io(n) + 1, 450); c.arc(800, 450, 1150 * E.io(n) + 1, 0, Math.PI * 2, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
   }

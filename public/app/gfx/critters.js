@@ -1,11 +1,11 @@
 // The cast: alley heroes and stranger things, about 170 to 240 units tall, feet at 0,0. Sculpted sheets (public/app/art, made by
 // tools/art) are used as soon as they arrive; until then, or if one can't load, the same cast is drawn from code.
 import { env, INK, circ, oval, poly, rr, fill, put, clamp, lerp, mix, dark, light, wob, hash, text, E } from './kit.js';
-import { PPU, SHEETS } from '../art/cast.js';
-const FIRST = { raccoon: 'Bandit', pigeon: 'Coo', cat: 'Scraps', possum: 'Gravy', goose: 'Honk', rat: 'Cheddar', toad: 'Gerald', bat: 'Dusk', gator: 'Chompers', roach: 'Rico' };
+import { PPU, SHEETS } from '../art/cast.js'; import { SHEET } from '../names.js';
+const FIRST = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach'];
 // These exist only as sculpted sheets, so one is in the cast only when its sheet is.
-const MORE = { dragon: 'Nugget', shroom: 'Morel', fox: 'Rusty', troll: 'Boggs', yeti: 'Slush', axolotl: 'Wiggles', owl: 'Doris', robot: 'Kettle', ghost: 'Linda', cactus: 'Hugs', slime: 'Blorp', octopus: 'Grabby', unicorn: 'Debbie', golem: 'Gravel' };
-export const CAST = { ...FIRST, ...Object.fromEntries(Object.entries(MORE).filter(([k]) => SHEETS[k])) };
+const MORE = ['dragon', 'shroom', 'fox', 'troll', 'yeti', 'axolotl', 'owl', 'robot', 'ghost', 'cactus', 'slime', 'octopus', 'unicorn', 'golem'];
+export const CAST = Object.fromEntries([...FIRST, ...MORE.filter(k => SHEETS[k])].map(k => [k, SHEET[k]?.name ?? '']));
 const FUR = { raccoon: '#8d8a9c', pigeon: '#7f93b8', cat: '#f2913d', possum: '#e9e4ea', goose: '#f8f6ee', rat: '#a58a7d', toad: '#77b84a', bat: '#6f58a8', gator: '#4ea368', roach: '#a4562c',
   dragon: '#e03c4e', shroom: '#f3e2c4', fox: '#c7431d', troll: '#7d90ad', yeti: '#eaf4ff', axolotl: '#ffb3cf', owl: '#9a6236', robot: '#e0963c', ghost: '#d8fff0', cactus: '#6cc04a', slime: '#35e6d0', octopus: '#a63ac0', unicorn: '#dcc8ff', golem: '#75809c' };
 const LW = 7;
