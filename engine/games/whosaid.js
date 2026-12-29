@@ -27,8 +27,11 @@ export class WhoSaidThat extends Game {
     this.was = { ...this.pos }; this.fooled = voters.length > 0 && !this.right.length;
     for (const id of this.right) this.pos[id]++;
     if (this.fooled && this.person(this.by)) this.pos[this.by] += 2;
+    for (const id of this.right) this.bump('knows', id);
+    if (this.fooled && voters.length > (this.ghost?.n ?? 0)) this.ghost = { id: this.by, n: voters.length, line: this.said[this.by] };
     this.go('reveal', 8, () => this.nextLine());
   }
+  awards() { const k = this.most('knows', 2); return [this.ghost && { id: this.ghost.id, title: 'Nobody saw it coming', text: this.ghost.line }, k && { id: k.id, title: 'Knows everybody', text: `Called ${k.n} of them right` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
   act(id, a, v) {
     super.act(id, a, v);

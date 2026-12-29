@@ -38,8 +38,10 @@ export class BadAlibi extends Game {
       if (id === this.guilty) { if (!this.caught) this.score[id] += 300 + 50 * this.here.filter(x => x !== id && this.votes[x] && this.votes[x] !== id).length; }
       else this.score[id] += (this.caught ? 200 : 0) + (this.votes[id] === this.guilty ? 100 : 0);
     }
+    if (!this.voided) { if (this.caught) this.bump('nabbed', this.guilty); else this.bump('slick', this.guilty); for (const [by, on] of Object.entries(this.votes)) if (on === this.guilty && by !== on) this.bump('nose', by); }
     this.go('verdict', 10, () => this.go('truth', 15, () => this.newCase()));
   }
+  awards() { const s = this.most('slick'), n = this.most('nose'), b = this.most('nabbed'); return [s && { id: s.id, title: 'Best liar', text: 'Did it, and walked right out the door' }, n && { id: n.id, title: 'Sharpest nose', text: n.n > 1 ? 'Sniffed out the guilty one every time' : 'Knew exactly who was faking it' }, b && { id: b.id, title: 'Worst poker face', text: 'Did it, and everybody could tell' }]; }
   left(id) {
     if (this.need) this.need = this.need.filter(x => x !== id);
     if (id === this.guilty && ['story', 'role', 'question', 'talk', 'vote'].includes(this.phase)) { this.room.shout('The guilty one just left', 'Case closed. On to the next.'); this.guilty = null; if (this.r < this.rounds) this.newCase(); else this.finish(); }

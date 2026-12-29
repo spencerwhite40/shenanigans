@@ -53,7 +53,7 @@ export class Game {
   tv() {
     const base = { game: this.constructor.id, phase: this.phase, k: this.phase + this.n, done: [...this.done], people: this.here.map(id => this.who(id)) };
     if (this.phase === 'how') return { ...base, ...this.howto };
-    if (this.phase === 'final') return { ...base, board: this.board() };
+    if (this.phase === 'final') return { ...base, board: this.board(), awards: this.awards().filter(a => a && this.person(a.id)).slice(0, 2).map(({ id, ...a }) => ({ ...a, who: this.who(id) })) };
     return base;
   }
   phone(id) {
@@ -62,6 +62,10 @@ export class Game {
     if (this.phase === 'final') { const b = this.board(); const i = b.findIndex(x => x.id === id); return { ui: 'final', k, place: i + 1, of: b.length, score: b[i]?.score ?? 0, won: b[0]?.score > 0 && b[i]?.score === b[0]?.score }; }
     return { ui: 'wait', k, title: 'Eyes on the TV' };
   }
+  // Two bragging rights for the winner screen, whatever the game kept track of.
+  awards() { return []; }
+  bump(tally, id, n = 1) { (this[tally] ??= {})[id] = (this[tally][id] ?? 0) + n; }
+  most(tally, min = 1) { const e = Object.entries(this[tally] ?? {}).filter(([id, n]) => n >= min && this.person(id)).sort((a, b) => b[1] - a[1])[0]; return e ? { id: e[0], n: e[1] } : null; }
   board() { return this.here.map(id => ({ ...this.who(id), score: this.score[id] })).sort((a, b) => b.score - a.score); }
   finish() {
     const b = this.board();

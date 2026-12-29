@@ -20,8 +20,10 @@ export class EverSeen extends Game {
   result() {
     this.votes ??= {}; this.tally = this.show.filter(id => this.person(id)).map(id => ({ id, n: Object.values(this.votes).filter(v => v === id).length })).sort((a, b) => b.n - a.n);
     for (const t of this.tally) this.score[t.id] += t.n * 100;
+    const top = this.tally[0]; if (top?.n) { for (const [by, on] of Object.entries(this.votes)) if (on === top.id) this.bump('taste', by); if (top.n > (this.gem?.n ?? 0)) this.gem = { id: top.id, n: top.n, sight: this.sight }; }
     this.go('result', this.tally.length ? 11 : 5, () => { this.votes = {}; this.ask(); });
   }
+  awards() { const t = this.most('taste', 2); return [this.gem && { id: this.gem.id, title: 'Most cursed phone', text: `Ever seen ${this.gem.sight}? They have` }, t && { id: t.id, title: 'Trained eye', text: `Picked the winning photo ${t.n} times` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
   act(id, a, v) {
     super.act(id, a, v);

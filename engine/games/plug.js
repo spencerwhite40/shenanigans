@@ -34,14 +34,17 @@ export class PullThePlug extends Game {
   blackout() {
     this.time = this.lasted(); this.cut = true; this.score[this.star] += this.time * 2;
     this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
+    if (this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time };
     this.go('blackout', 7, () => this.nextUp());
   }
   rate() { this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => id !== this.star)); }
   tally() {
     const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
     this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); if (this.star in this.score) this.score[this.star] += this.gain;
+    if (this.gain > (this.hit?.gain ?? 0)) this.hit = { id: this.star, gain: this.gain, act: this.actOn.text };
     this.go('rated', 7, () => this.nextUp());
   }
+  awards() { return [this.hit && { id: this.hit.id, title: 'Act of the night', text: this.hit.act }, this.quick && { id: this.quick.id, title: 'Shortest career', text: `${this.quick.time} seconds in show business` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (id === this.star && ['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) this.nextUp(); }
   act(id, a, v) {
     super.act(id, a, v);

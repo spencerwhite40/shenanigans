@@ -120,3 +120,6 @@ test('people can throw things at the TV, but not flood it', () => {
   const got = []; const r = new Room({ code: 'EMOT', send: (id, m) => { if (m.t === 'emote') got.push([id, m.v]); } }); r.attachTV('tv', r.tvToken); r.join('a', { name: 'Al' });
   r.message('a', { t: 'emote', v: 'tomato' }); r.message('a', { t: 'emote', v: 'tomato' }); r.message('a', { t: 'emote', v: '<b>' }); assert.deepEqual(got, [['tv', 'tomato']]); r.close();
 });
+test('every winner screen can hand out awards, and they name people still in the room', async () => {
+  for (const G of GAMES.filter(g => g.id !== 'lowball')) { const p = party(6); p.room.settings.length = 'short'; p.room.host('select', G.id); p.room.start(); await playOut(p); const got = p.view('tv').body; assert.ok(Array.isArray(got.awards), G.title); for (const a of got.awards) { assert.ok(a.title && a.text && a.who.name !== 'Gone', G.title); assert.ok(!('id' in a)); } }
+});
