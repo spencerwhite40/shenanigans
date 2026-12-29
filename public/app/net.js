@@ -38,6 +38,6 @@ export function asking(up, down, got) {
 }
 export const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } } };
 export async function keepAwake() {
-  const get = async () => { try { await navigator.wakeLock?.request('screen'); } catch { /* not allowed on plain http */ } };
-  get(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && get());
+  let held = null; const get = async () => { if (held && !held.released) return; try { held = await navigator.wakeLock?.request('screen') ?? null; } catch { /* some phones only allow it after a tap */ } };
+  get(); document.addEventListener('click', get); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && get());
 }

@@ -116,7 +116,7 @@ export class Lowball extends Game {
     const b = super.phone(id), k = this.phase + this.n;
     if (this.phase === 'bid') return { ui: 'bid', k, job: this.job.text, r: this.r + 1, rounds: this.rounds, sent: this.done.has(id), bid: this.bids[id] ?? null, max: MAX };
     if (this.phase === 'tease') { const mine = this.bids[id] ?? null, won = this.log.at(-1).winner === id, clash = mine != null && this.log.at(-1).bids.filter(x => x.bid === mine).length > 1;
-      return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react. Nobody knows it\'s you yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: won ? 'good' : '' }; }
+      return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react. Nobody knows it\'s you yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: '' }; } // same quiet look on every phone, so the one next to you can't tell
     if (this.phase === 'recap') { const c = this.cards[id]; return { ui: 'recap', k, i: this.s, card: c ? c[this.s % c.length] : null }; }
     if (this.phase === 'final') { const place = this.order.indexOf(id) + 1; return { ...b, place, of: this.order.length, won: place === 1, score: null, line: place === 1 ? 'You\'re the cheapest person here' : `You finished ${place} of ${this.order.length}` }; }
     return b;

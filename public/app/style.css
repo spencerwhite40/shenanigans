@@ -60,3 +60,5 @@ html, body, #app { height: 100%; } body { margin: 0; background: var(--ink); fon
 @media (min-width: 700px) { .phone .screen { max-width: 520px; margin: 0 auto; } }
 @media (max-height: 620px) { .phone .face.big { width: 120px; height: 134px; } .phone .keys button { min-height: 46px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
+
+.phone .sheet button.sure { background: #ff4a5e; color: #fff; }
