@@ -12,22 +12,18 @@ What's in the break room fridge with a passive-aggressive note on it?
 My five-year plan is mostly ____.
 The team-building retreat was ruined by ____.
 I listed ____ under "special skills" on my résumé.
-What's the company's new mission statement?
+What's the company's real mission statement?
 Per my last email: ____.
 Casual Friday has gone too far. Kevin showed up wearing ____.
-The quarterly goals: more ____, less ____.`, `
+This quarter's strategy: first ____, then ____.`, `
 I called in sick because of ____.
-What did I expense as a "business lunch"?
 The CEO's memoir is called "____: How I Did It."
 My side hustle is technically ____.
 I got promoted thanks to ____ and absolutely nothing else.
 The real reason for the layoffs: ____.
 What's in my browser history at work?
-Our startup is like Uber, but for ____.
 I blew my whole bonus on ____.
-What did the intern see?
-My two weeks' notice was just a photo of ____.
-The motivational poster in the lobby says "____."`, `
+What did the intern see?`, `
 The holiday party ended with ____ on the copier.
 I accidentally shared my screen and everyone saw ____.
 What's the real reason the supply closet is locked?
@@ -60,20 +56,16 @@ My dating profile just says "Must love ____."
 Roses are red, violets are blue, ____.
 What's the secret to a long marriage?
 Our couple's costume this year: ____ and ____.
-The proposal was going great until ____.
-What did I get for our anniversary?
+The proposal was going great until somebody brought up ____.
 My type? ____.
-We met cute. I dropped my ____ and they picked it up.
+We met when we both reached for ____.
 Our song is basically three minutes of ____.`, `
 The biggest red flag on a first date: ____.
 I swiped right because of ____.
 What ruined the honeymoon?
-My ex still has my hoodie and ____.
-We're not fighting. We're discussing ____ loudly.
 What's my walk-of-shame accessory?
 I got ghosted right after I mentioned ____.
 The wedding toast took a turn when the best man brought up ____.
-Couples therapy uncovered ____.
 "It's not you. It's ____."
 I'm not jealous. I just have questions about ____.
 The prenup has a whole clause about ____.`, `
@@ -85,7 +77,7 @@ What's in the nightstand drawer?
 Everything was going great until they whispered "____."
 Tonight's role-play: ____ meets ____.
 What do I think about to last longer?
-The neighbours filed a noise complaint about ____.
+The neighbors filed a noise complaint about ____.
 My kink is ____. Don't make it weird.
 Nothing kills the mood like ____.
 The dirty talk went off the rails at "____."`, `
@@ -93,37 +85,33 @@ I faked it using ____.
 What's the weirdest thing I've cried about in bed?
 The swingers' party had a strict policy on ____.
 My body count includes ____.
-Hottest new position: the Reverse ____.
+The hottest new sex position is called "____."
 I can only finish if I'm thinking about ____.
 The sex tape was mostly ____.
 What did the ER doctor have to remove?
 We spiced things up with ____ and now we're banned from IKEA.
 What's my deathbed confession to my spouse?
 The orgy was ruined by ____.
-For our anniversary we tried ____ in the ____.`),
+For our anniversary we tried ____, then ____, then the ER.`),
 T('Family Drama', '#ff8a2a', `
 Grandma's secret ingredient: ____.
 What's Dad doing in the garage?
 Thanksgiving tradition: turkey, football, and ____.
 Mom always said, "Never leave the house without ____."
 What did the dog eat this time?
-Road trip rule number one: no ____ in the car.
+Dad won't start the car until somebody gets rid of ____.
 This year's Christmas letter brags about ____.
 What's in the junk drawer?
 My childhood imaginary friend was ____.
 Santa left ____ under the tree.
-Dad's favourite joke is the one about ____.
+Dad's favorite joke is the one about ____.
 The family reunion T-shirts say "____."`, `
 What did Uncle Gary bring up at dinner?
-The family group chat is blowing up over ____.
 I was grounded for a month because of ____.
 What did the ancestry test reveal?
 Mom's new boyfriend is basically ____.
 The gender reveal went wrong when ____ exploded.
-What's the family curse?
-Grandpa's war stories are mostly about ____.
-I'm the favourite child because of ____.
-The baby's first word was "____."
+I'm the favorite child because of ____.
 My parents' divorce came down to ____.
 What's Mom really putting in her "special lemonade"?`, `
 What did I find in my parents' closet?
@@ -135,7 +123,7 @@ The retirement home has a serious outbreak of ____.
 What's on Grandpa's iPad?
 My cousin's wedding had an open bar and ____.
 Aunt Linda had three margaritas and told everyone about ____.
-I was conceived thanks to ____ and a broken ____.
+I was conceived thanks to ____ and ____.
 What's my stepdad's "hobby"?
 My in-laws walked in on ____.`, `
 What's really in the urn?
@@ -153,14 +141,14 @@ The family portrait was ruined by ____ in the background.`),
 T('Screen Time', '#28dcff', `
 Coming this fall: "____: The Musical."
 The new superhero's only power is ____.
-What's trending right now?
+What's everybody watching instead of the news?
 My screen time report says nine hours of ____.
-The latest viral challenge: ____.
-"Hey speaker, order more ____."
+The teenagers have a new craze, and it's ____.
+"Hey speaker, how do I get rid of ____?"
 The reboot nobody asked for: ____.
 What's my Wi-Fi password?
 This podcast is brought to you by ____.
-The next reality show: "America's Next Top ____."
+The next hit reality show: eight strangers, one house, and ____.
 The app update added ____ and removed everything I liked.
 The cooking show's mystery ingredient is ____.`, `
 I got cancelled for ____.
@@ -168,25 +156,22 @@ The influencer's apology video was about ____.
 The algorithm thinks I'm into ____.
 What's the next billionaire wasting money on?
 Breaking: celebrity couple splits over ____.
-AI will never replace ____.
 The true crime doc reveals it was ____ all along.
 My most embarrassing search: "Is it normal to have ____?"
 What got me banned from the group chat?
-The halftime show featured ____.
-The unboxing video ended when she pulled out ____.
-My podcast is two guys talking about ____ for three hours.`, `
+The unboxing video ended when she pulled out ____.`, `
 What's in my incognito tabs?
 The dating show finale: he chose ____ over love.
 My dating app bio: "Looking for ____."
 The streamer forgot the camera was on during ____.
 The fan fiction pairs ____ with ____.
 What was I doing when the video call camera switched on?
-Rule of the internet: if it exists, there's ____ of it.
+Rule of the internet: somewhere, somebody is getting off to ____.
 The newest category on the adult site: ____.
 The dating show twist: contestants must share ____.
 My vibrator's companion app keeps sending notifications about ____.
 The thirst trap was just a photo of ____.
-The late-night infomercial was selling ____ for your ____.`, `
+Late-night infomercial: buy ____ and get ____ free!`, `
 The AI became self-aware and immediately demanded ____.
 What's on the dark web's bestseller list?
 The metaverse is just ____ with legs.
@@ -203,25 +188,20 @@ T('Nerd Stuff', '#b6ff3c', `
 Scientists just discovered a planet made entirely of ____.
 What killed the dinosaurs?
 The eighth wonder of the world: ____.
-What's inside the pyramids?
 My science fair project: "The Effects of ____ on ____."
 The founding fathers forgot to mention ____.
 The newest element on the periodic table: ____.
 NASA's next mission: put ____ on the moon.
 The museum's new exhibit: "____ Through the Ages."
-What did the time traveller bring back?
+What did the time traveler bring back?
 The field trip was cancelled because of ____.
 In 100 years, textbooks will call this the Age of ____.`, `
-The real cause of the fall of Rome: ____.
-Nine out of ten doctors recommend ____.
-What is Area 51 actually hiding?
 The lost amendment guarantees the right to ____.
 Darwin's unpublished theory was about ____.
 What did the Vikings actually come for?
 The Mona Lisa is smiling because of ____.
 The moon landing was faked to cover up ____.
 The cure for the common cold turned out to be ____.
-What did cavemen do for fun?
 The substitute teacher spent the whole class on ____.
 Archaeologists opened the tomb and found ____.`, `
 What was really in Cleopatra's bath?
@@ -250,27 +230,23 @@ The cloning experiment produced ____ with the head of ____.
 The mad scientist's final creation: ____.`),
 T('Body & Buffet', '#ff5252', `
 The secret menu item: ____.
-Now with 30% more ____!
+New and improved! Now made with ____!
 What's the soup of the day?
 My new diet is nothing but ____.
 The chef's special: ____ on a bed of ____.
 What's that in my teeth?
-The new energy drink flavour: ____.
+The new energy drink flavor: ____.
 Breakfast of champions: ____.
-My gym routine is mostly ____.
-Pairs well with ____.
+Leg day is over. Tomorrow is all about ____.
 The food truck only sells ____.
 My smoothie has kale, ginger, and ____.`, `
 I woke up hungover next to ____.
-The health inspector shut it down after finding ____.
-What's in the mystery meat?
 My doctor told me to cut back on ____.
 The diet pill's side effects include ____.
 I'm not drunk. I'm just ____.
 What's the hangover cure?
 The wellness guru swears by ____.
 The all-you-can-eat buffet banned me for ____.
-Brunch isn't brunch without ____.
 What's the bartender's "special ingredient"?
 The juice cleanse had me hallucinating ____.`, `
 What's that rash from?
@@ -304,8 +280,7 @@ The road trip playlist is 90% ____.
 I got a tattoo of ____.
 The rental listing forgot to mention ____.
 What did I win at the county fair?
-The souvenir I brought back: ____.
-My New Year's resolution: less ____, more ____.
+My New Year's resolutions: give up ____ and finally try ____.
 Local man arrested for ____.
 What's the plan? ____.
 I maxed out my credit card on ____.
@@ -317,7 +292,6 @@ The bachelor party hit a snag when ____ showed up.
 I got kicked off the cruise for ____.
 "Officer, I can explain. It's just ____."
 What did I text at 3 a.m.?
-My alibi is ____.
 Spring break taught me about ____.
 The bouncer wouldn't let me in with ____.
 I bet the house on ____.
@@ -329,14 +303,14 @@ What did I leave at the motel?
 The hot tub was full of ____.
 Customs flagged my suitcase because of ____.
 The lap dance came with ____.
-Nude beach etiquette: no ____.
-The massage parlour raid turned up ____.
+Nude beach etiquette: never make eye contact with ____.
+The massage parlor raid turned up ____.
 I paid $200 for ____ and I'd do it again.
 The hostel bunk bed came with ____.
 What's the tramp stamp say?`, `
 What's in the trunk?
 The heist would've worked if not for ____.
-Famous last words: "Hold my beer and watch this ____."
+Famous last words: "Hold my beer and hand me ____."
 The police report lists the weapon as ____.
 I'm wanted in three countries for ____.
 The cartel pays me in ____.
@@ -344,7 +318,7 @@ Why can't I go back to Canada?
 The plea deal requires me to give up ____.
 The hostage negotiator finally offered ____.
 Prison isn't so bad once you get used to ____.
-I woke up in a bathtub of ice missing my ____.
+I woke up in a bathtub of ice, short one kidney, holding ____.
 The getaway vehicle was ____.`),
 T('Fever Dreams', '#3cffc5', `
 What's that sound?
@@ -353,24 +327,20 @@ My spirit animal is ____.
 What's under the bed?
 The fortune cookie said: "____."
 I'd like to thank the Academy and ____.
-My superhero name is Captain ____.
+Every superhero has one weakness. Mine is ____.
 What's at the end of the rainbow?
 In a world without ____, one hero rises: ____.
 The magician pulled ____ out of his hat.
 My horoscope says to avoid ____ this week.
 The treasure map leads straight to ____.`, `
-My villain origin story starts with ____.
 What's my toxic trait?
 The psychic took one look at my palm and saw ____.
 Heaven has an endless supply of ____.
-What haunts this house?
 The new cult worships ____.
 My therapist quit after hearing about ____.
 Bigfoot's been hiding because of ____.
 I'd sell my soul for ____.
-What's the universe trying to tell me?
-The wizard's curse turned me into ____.
-I keep having that dream about ____ again.`, `
+What's the universe trying to tell me?`, `
 The genie misheard and gave me ____.
 What's the ghost doing in my bedroom?
 The aliens abducted me just for ____.

@@ -6,7 +6,7 @@ The pettiest thing you've ever done
 A hill you'd die on that nobody else cares about
 What you'd do with a free day and no phone
 The worst purchase you're still defending
-A rule you had to make up because of you
+A rule that only exists because of you
 What you were weirdly good at as a kid
 The dumbest way you've ever been hurt
 Something you believed for way too long
@@ -18,9 +18,9 @@ Your most controversial food opinion
 The job you'd be fired from the fastest
 A compliment you'll never forget
 What you'd put on a billboard
-Something you do when nobody's home
+The silliest thing you do when nobody's home
 Your go-to excuse for leaving early
-The last thing that made you cry, and was it dumb?
+The dumbest thing that ever made you cry
 What your friends would say you're banned from
 The worst outfit you ever thought looked good
 A celebrity you'd absolutely fight
@@ -31,16 +31,15 @@ What you'd order for your last meal
 The weirdest thing you've ever eaten on purpose
 Something you'd bring back that nobody misses
 Your secret talent
-What you think about in the shower
 A smell you secretly like
 The longest you've ever gone without showering, and why
 What you'd do if you were invisible for an hour
-The first thing you'd buy with a million dollars
+The first completely dumb thing you'd buy with a million dollars
 A word you can't stand
 Something you still don't know how to do
 The worst gift you've ever given somebody
-What you'd say to yourself at sixteen
-A conspiracy theory you kind of believe
+What you'd warn yourself about if you could call five years ago
+A harmless conspiracy theory you kind of believe
 What you'd get arrested for
 *The worst date you've ever been on
 *Your most embarrassing drunk story, one sentence
@@ -52,8 +51,8 @@ What you'd get arrested for
 *What's actually in your search history this week
 *The biggest lie on your dating profile
 *Somewhere you've thrown up
-*The worst thing you've stolen
-*A place you've been kicked out of
+The dumbest thing you've ever stolen
+A place you've been kicked out of
 **The strangest place you've ever hooked up
 **Something that turns you on that shouldn't
 **Your worst bedroom mishap

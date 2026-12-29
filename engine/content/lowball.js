@@ -7,7 +7,7 @@ Lick the bottom of a bowling shoe
 Shave your head and mail the hair to your boss
 Wear a wedding dress to work for a whole month
 Let a six-year-old design your next tattoo
-Drink a gallon of pickle juice in an hour
+Drink a whole jar of pickle juice, then sit through a four-hour opera
 Eat a live cricket and thank it first
 Sleep one night in a bed full of someone else's toenails
 Never use a fork again
@@ -27,8 +27,10 @@ Lick a subway pole, slowly, with eye contact
 Hold a tarantula in your mouth for ten seconds
 Eat a jar of mayonnaise with your hands
 Have a clown follow you around for a month
-Get a perm you can't undo for five years
-Chew gum you found under a bar
+Get a tight little poodle perm that lasts five years
+Chew gum you found under a movie theater seat
+Crash a stranger's funeral and cry the loudest
+Eat a hot dog that rolled all the way across a truck stop bathroom
 *Get your ex's name tattooed on your lower back
 *Send your boss a shirtless selfie and never explain it
 *Let your grandma scroll through your camera roll
@@ -36,24 +38,21 @@ Chew gum you found under a bar
 *Drink a pint of whatever's in the bar mat
 *Run naked across the field at a pro football game
 *Give your in-laws a detailed talk about your love life, with slides
-*Crash a stranger's funeral and cry the loudest
-*Fake an orgasm in a packed restaurant and order dessert after
 *Do karaoke in a thong at your high school reunion
 *Let your ex write your dating profile and use it for a year
 *Get waxed everywhere by a trainee on day one
 *Moan every time you sit down for a month
 *Wear a shirt that says ASK ABOUT MY RASH to every family event
-*Eat a hot dog that rolled all the way across a truck stop bathroom
 *Skinny dip in the hotel pool during the family reunion
 *Make out with the oldest person at bingo night, tongue included
-*Send a voice note of you moaning to the family group chat
 *Get arrested in nothing but cowboy boots
-*Strip down to one song at your cousin's wedding
+*Do a full striptease to one slow song at your cousin's wedding
 *Take a pie to the bare ass every morning for a week
 *Wear a diaper on a first date, and use it
-*Let a barber who's drunk do your private area
+**Fake an orgasm in a packed restaurant and order dessert after
+**Send a voice note of you moaning to the family group chat
+**Let a drunk barber trim your private area
 **Pose nude for a life-drawing class your whole office signed up for
-**Watch your parents' sex tape, start to finish, no pausing
 **Let your worst enemy pick what goes on your bare ass, permanently
 **Have loud hotel sex next door to your boss, then share the elevator
 **Star in a low-budget porno, with your real name in the credits
@@ -62,20 +61,21 @@ Chew gum you found under a bar
 **Livestream your next trip to the bathroom
 **Get a prostate exam from your high school gym teacher
 **Get your nipples pierced at a mall kiosk
-**Let a stranger lick whipped cream off you in a booth at a family restaurant
+**Let a stranger lick whipped cream off you in line at an all-you-can-eat buffet
 **Read your browser history from the altar at your own wedding
 **Use a sex toy from a yard sale, washed once
 **Have your moans sampled in a hit song that plays everywhere for a year
 **Give a lap dance to your landlord to a song they picked
-**Do a naked handstand at a nude beach for the volleyball crowd
+**Do a naked handstand on a nude beach and hold it for the whole volleyball game
 **Dirty talk your GPS on speaker with your dad in the back seat
 **Eat sushi off a stranger's hairy back
 **Drink a shot out of a stranger's belly button in August
 **Get a full-body massage from your ex's new partner
 **Have your O-face printed on a billboard in your hometown
-**Go commando in a kilt on a trampoline at a church picnic
+**Go commando in a kilt on a trampoline at a wine tasting
 **Wear a butt plug to a job interview, with a bell on it
 **Be the naked model on the box for a budget hemorrhoid cream
+***Watch your parents' sex tape, start to finish, no pausing
 ***Have a threesome with a couple who won't stop arguing about the dishwasher
 ***Finish the drink at the end of the night that everybody's been spitting in
 ***Let your proctologist run a public tour
@@ -83,8 +83,8 @@ Chew gum you found under a bar
 ***Deep-throat a foot-long at a gas station while the line watches
 ***Get a tattoo of a stranger's butthole, life-size
 ***Film an adult movie in the bed your parents still sleep in
-***Lick a dollar bill from a strip club, both sides
-***Have sex in a ball pit that hasn't been cleaned since 2009
+***Lick a whole night's worth of strip club dollar bills, both sides
+***Have sex on a mattress you found leaning against a dumpster
 ***Go down on somebody who just crossed the desert
 ***Donate sperm or an egg to your worst ex
 ***Do a nude scene opposite your cousin's plumber, with your cousin directing

@@ -2,7 +2,8 @@ import { lines } from './util.js';
 import { ACTS } from './extra.js';
 // Pull the Plug. Titles and names only: no lyrics are shown and nothing is played.
 // These songs wait until the heat goes up.
-const HOT = {'Baby Got Back': 1, 'Pony': 1, 'WAP': 2, 'Thong Song': 1, "Let's Get It On": 1, 'Push It': 1, "I'll Make Love to You": 1, 'Gin and Juice': 1, 'In da Club': 1, 'My Humps': 1, "Stacy's Mom": 1, "It Wasn't Me": 1, 'Hot in Herre': 1, 'You Shook Me All Night Long': 1, 'Save a Horse': 1, 'Genie in a Bottle': 1, 'Strawberry Wine': 1};
+const HOT = {'Baby Got Back': 1, '"Pony"': 1, 'WAP': 2, 'Thong Song': 1, "Let's Get It On": 1, 'Push It': 1, "I'll Make Love to You": 1, 'Gin and Juice': 1, 'In da Club': 1, 'My Humps': 1, "Stacy's Mom": 1, "It Wasn't Me": 1, 'Hot in Herre': 1, 'You Shook Me All Night Long': 1, 'Save a Horse': 1, 'Genie in a Bottle': 1, 'Strawberry Wine': 1,
+  'Like a Prayer': 1, 'Pour Some Sugar on Me': 1, '"Yeah!"': 1, 'Hollaback Girl': 1, 'Chandelier': 1, 'Juicy': 1, 'Redneck Woman': 1, 'You Oughta Know': 1, 'Basket Case': 1, 'Semi-Charmed Life': 1, 'Tubthumping': 1, '"Fancy"': 1, 'Goodbye Earl': 1, 'I Kissed a Girl': 1, 'Hot Stuff': 1, "I'm Too Sexy": 1, "Da Ya Think I'm Sexy?": 1, '"Low"': 1, 'Milkshake': 1, 'SexyBack': 1, 'TiK ToK': 1, "Don't Cha": 1, 'Tequila Makes Her Clothes Fall Off': 1, 'Afternoon Delight': 1, 'Country Girl (Shake It for Me)': 1, 'Red Red Wine': 1, 'Get Low': 2, 'Candy Shop': 2, 'The Bad Touch': 2, 'My Neck, My Back': 2, '"S&M"': 2, 'Lollipop': 2, 'I Touch Myself': 2, "Let's Talk About Sex": 2, 'Sexual Healing': 2, '"Closer"': 2};
 const songs = src => src.trim().split('\n').map(text => ({ text, heat: Object.entries(HOT).find(([k]) => text.includes(k))?.[1] ?? 0 }));
 export const SONGS = songs(`"Believe" by Cher
 "I Will Always Love You" by Whitney Houston
@@ -30,7 +31,7 @@ export const SONGS = songs(`"Believe" by Cher
 "Barbie Girl" by Aqua
 "All Star" by Smash Mouth
 "Since U Been Gone" by Kelly Clarkson
-"The National Anthem"
+the national anthem
 "Happy Birthday"
 "Take Me Home, Country Roads" by John Denver
 "WAP" by Cardi B
@@ -54,10 +55,10 @@ as Morgan Freeman narrating it
 as a drill sergeant
 as Kermit the Frog
 as your own mother
-as Borat
+*as Borat
 as a flight attendant who has had enough
 as Gollum
-as a smoker of sixty years
+as a truck stop waitress on hour eleven of a double
 as Owen Wilson
 as a robot catching feelings
 as Sean Connery
@@ -71,7 +72,7 @@ as Cookie Monster on a diet`, ACTS.voices);
 export const STANDUP = lines(`
 your last trip to the grocery store
 the worst car you ever rode in
-being an adult who still doesn't know things
+something everybody your age can do except you
 airports
 your family's group chat
 the gym
@@ -80,7 +81,7 @@ the DMV
 roommates
 weddings
 the worst job you ever had
-dating in this town
+*dating in this town
 your phone's battery
 raccoons, and why they're right
 the person sitting closest to you
@@ -100,14 +101,14 @@ Do a cooking show where the ingredient is whatever's closest to you
 Give a halftime speech to a team that's losing 84 to 3
 Perform a one-person soap opera. Every character is furious
 Break up with a lamp
-Give a TED talk on a thing you know nothing about: submarines
+Give an expert lecture on submarines. You've never heard of submarines
 Do a magic trick. You have no props and no training
-Announce your run for president of this room
-Reenact your birth from the doctor's point of view
+Run for president of this room. Attack ads included
+Call the day you were born like it's the final minute of a championship game
 Be a flight attendant explaining that there's no pilot
-Do an interpretive dance about doing your taxes
+Do a dramatic modern dance called "Where Did I Park"
 Host a nature documentary about the person on your left
-Give a toast at the wedding of two people you hate
+Give a toast at the wedding of two people you can't stand
 Read a bedtime story to a mob boss
 Teach a yoga class for people who are late for work
 Do a home tour of the worst house in America

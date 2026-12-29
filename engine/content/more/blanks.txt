@@ -1,7 +1,7 @@
 # The Grind | 0
 How did Dennis get the good parking spot?
 Which line item does accounting refuse to discuss?
-Our office has two rules: no ____, and absolutely no ____.
+Our office has exactly two rules, and both of them are about ____.
 I was hired for ____ and kept around for ____.
 The printer is down again. IT is blaming ____.
 Someone wrote "____" on the whiteboard and nobody dares erase it.
@@ -19,6 +19,24 @@ Retirement party for Carol! Cake at 3:00, ____ at 3:15.
 According to the org chart, I report directly to ____.
 Working from home is great. Nobody can see ____.
 Phil has been here thirty years and credits it all to ____.
+My two weeks' notice was just a photo of ____.
+The motivational poster in the lobby says "____."
+Our startup is like Uber, but for ____.
+What did I expense as a "business lunch"?
+Take Your Kid to Work Day ended early because of ____.
+During the fire drill, I ran back inside for ____.
+My first job paid four dollars an hour and ____.
+Union demands: longer breaks, better coffee, and ____.
+What did the night janitor see that changed him?
+We're like a family here. That's why nobody talks about ____.
+The new uniform is khakis, a polo shirt, and ____.
+What's been rattling around in the back of the delivery truck?
+After forty years, the company gave him a gold watch and ____.
+Your call is important to us. Please enjoy ____ while you hold.
+The boss said there are no bad ideas. Then I pitched ____.
+What do they really do up on the fourth floor?
+The customer is always right, even about ____.
+I have two weeks of vacation and nine weeks of ____.
 # The Grind | 1
 What was Todd doing in the wellness room for two hours?
 Why does the security guard call me "Tiger"?
@@ -26,7 +44,6 @@ The merger is official: ____ is now a division of ____.
 Performance review: exceeds expectations in ____, needs improvement in ____.
 Happy hour got very quiet when accounting brought up ____.
 Unlimited vacation is really just ____ with extra guilt.
-My profile says "visionary leader." My bank statement says ____.
 What happens at the trade show stays at the trade show, except ____.
 The company car came back with four new dents and ____.
 Nobody quits this place. They just leave ____ on the desk and walk out.
@@ -40,13 +57,17 @@ I hit my sales goal the old-fashioned way: ____.
 Skip the second-floor restroom until someone deals with ____.
 They said dress for the job you want, so I came as ____.
 Our company values are printed on a mug: "Trust. Hustle. ____."
+The holiday party has a two-drink limit because of ____.
+HR asked me to describe, in my own words, ____.
+What did I say on the call when I thought I was on mute?
+Everybody in this office has either dated or been bitten by ____.
 # The Grind | 2
 What do the regional managers mean by "touching base"?
 What made the cleaning crew ask for hazard pay?
 The office romance went from ____ to ____ in one elevator ride.
 It takes two keycards to enter the executive lounge: one for ____, one for ____.
 My work husband and I finally crossed a line. That line was ____.
-Turns out "hard launch" does not mean ____. I know that now.
+Turns out "business casual" does not mean ____. I know that now.
 The standing desk has a hidden third setting for ____.
 IT remoted into my laptop and got front-row seats to ____.
 We christened the new conference table with ____.
@@ -99,17 +120,33 @@ My crush finally texted back! It's a picture of ____.
 The note from my secret admirer was signed "____."
 Nobody bought the one thing on our wedding registry: ____.
 Nothing says "I'm sorry, honey" like ____.
-The wedding invitation says black tie, no gifts, and definitely no ____.
+The wedding invitation says black tie, no gifts, and please leave ____ at home.
 Every rom-com ends with a man running through an airport toward ____.
 Date night on a budget: one milkshake, two straws, and ____.
 The candy hearts this year just say "____."
+We're not fighting. We're discussing ____ loudly.
+Couples therapy uncovered ____.
+My ex still has my hoodie and ____.
+He got down on one knee and pulled out ____.
+Fifty years together, and she still hasn't forgiven him for ____.
+Instead of rice, the guests threw ____.
+The whole church went quiet when the ring bearer walked in with ____.
+He says it's romantic. I say it's just ____ with candles.
+What broke the ice on our first date?
+Why did the blind date end before the bread came?
+What would they call the movie of our love story?
+My mother had only one question about my new boyfriend, and it was about ____.
+The top of the wedding cake has a bride, a groom, and ____.
+He stood on my lawn at midnight with a guitar and ____.
+What's the one thing we will never agree on?
+She wanted a man who could cook, dance, and handle ____.
+The honeymoon cabin came with a fireplace, a view, and ____.
 # Love & Lust | 1
 What made my date climb out the bathroom window?
 Why did my ex get the house, the car, and a standing ovation?
 I said I wanted something casual. They heard "____ and ____."
 What I brought to the marriage: ____. What I got in the divorce: ____.
-He's a ten, but his whole personality is ____.
-My situationship ended over ____ and a streaming password.
+Our fling ended over ____ and a streaming password.
 The best man lost the rings but found ____.
 She left me for a guy with a boat and ____.
 Never go to bed angry. Go to bed with ____.
@@ -124,6 +161,10 @@ We survived long distance thanks to phone calls and ____.
 The maid of honor swore on her life not to mention ____.
 There's a sock on my roommate's door and the unmistakable sound of ____.
 Speed dating gives you three minutes, so lead with ____.
+He said he was single. Then his wife showed up with ____.
+My last three relationships ended in tears, a tow truck, and ____.
+What was in the box my ex came back for?
+I told my mother we met at church. We actually met through ____.
 # Love & Lust | 2
 What did they moan instead of my name?
 How do you win at strip poker?
@@ -169,7 +210,6 @@ Somewhere out there, my soulmate is digging a hole for ____.
 # Family Drama | 0
 Why is there a bedsheet over the dining room table?
 What does Dad keep calling "a great deal"?
-Mom's love comes in two forms: ____ and ____.
 This family runs on ____ and total denial about ____.
 Grandpa only knows one magic trick, and it ends with ____.
 The thermostat is set to 62 and guarded by ____.
@@ -178,7 +218,7 @@ Nobody in this family can finish a card game without ____.
 The guest room is really just storage for ____.
 Dad refused to call a professional. He fixed it himself with ____.
 Our family crest is two spoons crossed over ____.
-Aunt Carol's knitting has moved past sweaters and into ____.
+Aunt Carol is done knitting sweaters. She's moved on to ____.
 Nana says I don't need a therapist, I need fresh air and ____.
 The smoke alarm means dinner is ready, and dinner is ____.
 Our home movies are four hours of Dad's thumb and ____.
@@ -187,6 +227,24 @@ Grandma regifted me ____. The tag still has her name on it.
 Uncle Pete flipped the game board over ____.
 My brother still owes me forty dollars and ____.
 The family recipe card is smudged, but I think it says ____.
+What's the family curse?
+Grandpa's war stories are mostly about ____.
+The baby's first word was "____."
+The family group chat is blowing up over ____.
+Back in my day, we didn't have TV. We had ____.
+Whatever you do, don't tell your mother about ____.
+Somebody ate the last slice of pie and left ____ in its place.
+What did Grandma say when she thought she was on mute?
+You kids have it easy. I walked to school uphill, through ____.
+What's that smell in the minivan?
+Nobody leaves this table until we've talked about ____.
+What reason did the babysitter give for quitting?
+The new baby has Dad's nose and Mom's love of ____.
+Mom can forgive anything except ____.
+What does Grandpa keep in his shirt pocket?
+The family heirloom everyone is fighting over is ____.
+Who invited ____ to the family reunion?
+I'm not mad about ____. I'm just disappointed.
 # Family Drama | 1
 Why does Aunt Deb have to eat Thanksgiving in the driveway?
 How did Grandma lose her driver's license?
@@ -208,6 +266,10 @@ Great-Aunt Ruth's wine cellar has no wine in it, just ____.
 Officially, the family business is imports. Unofficially, it's ____.
 Do not ask Dad about ____ unless you have three hours and a beer.
 The eulogy was short, sweet, and mostly about ____.
+What do they call Nana in Vegas?
+Mom joined a dating app. Her only requirement is ____.
+What did we find when we flipped Grandpa's mattress?
+Cousin Brandi's third wedding has a theme, and it's ____.
 # Family Drama | 2
 What were my parents doing when they butt-dialed me?
 What came for Grandma in the plain brown box?
@@ -271,11 +333,27 @@ Five stars. Arrived on time. Smelled like ____.
 The nature documentary whispered, "And here we see ____."
 Grandpa finally learned to text. His first message was "____."
 The spin-off is just the mailman character dealing with ____.
+AI will never replace ____.
+The halftime show featured ____.
+My podcast is two guys talking about ____ for three hours.
+We interrupt this program to bring you ____.
+Previously, on our show: ____. Tonight: ____.
+My video game character's only weapon is ____.
+What does the talking doll say when you pull the string?
+What did Dad record over the wedding video?
+The director's cut adds forty more minutes of ____.
+Batteries sold separately. So is ____.
+My phone died right as I was filming ____.
+Grandma's video has nine million views. It's just her and ____.
+The game show's grand prize is a trip for two and ____.
+Which button on the remote are we never allowed to press?
+Mom has been on hold with tech support for two hours about ____.
+The movie was rated G, despite ____.
 # Screen Time | 1
 What did 2 a.m. me order with one click?
 Why was my live stream shut down after nine seconds?
 Swipe left for ____. Swipe right for ____.
-The comments section is a war between Team ____ and Team ____.
+The internet is at war over which is worse: ____ or ____.
 The reality show villain threw a drink, then a chair, then ____.
 I run a burner account just to defend ____.
 Hollywood finally said no to something: a gritty reboot of ____.
@@ -292,6 +370,9 @@ A stranger online called me ____, and I think about it daily.
 For thirty dollars a month, the app will hide you from ____.
 The group chat got renamed "____" and nobody will explain why.
 She faked a whole vacation using a beach towel and ____.
+What did the doorbell camera catch me doing?
+My last text to him was a heart, an eggplant, and ____.
+The dating show ran out of roses, so she handed him ____.
 # Screen Time | 2
 What do my subscribers tip extra for?
 Which item on my grocery list got flagged as adult content?
@@ -355,10 +436,26 @@ Halfway down the professor's equation, it just says "____."
 The weather balloon came back down covered in ____.
 The Nobel committee created a brand-new prize for ____.
 Whoever invented the wheel was actually trying to make ____.
+The real cause of the fall of Rome: ____.
+Nine out of ten doctors recommend ____.
+What is Area 51 actually hiding?
+What did cavemen do for fun?
+Mankind's three greatest inventions: fire, the wheel, and ____.
+The first cave painting was of a bison. The second was of ____.
+The king wanted a castle. The budget only covered ____.
+Astronauts miss three things: gravity, hot showers, and ____.
+Our model volcano erupted and covered the judges in ____.
+The librarian finally raised her voice over ____.
+History's shortest war was fought over ____.
+What is the Sphinx looking at?
+What was Ben Franklin really trying to catch with that kite?
+If a tree falls in the forest, it's probably because of ____.
+What did they leave out of the history books?
+The Vikings turned the boat around when they saw ____.
 # Nerd Stuff | 1
 What were the monks doodling in the margins?
 Why did the astronaut refuse to come home?
-Newly declassified: Operation ____ was a cover for Operation ____.
+Newly declassified: the army spent nine years weaponizing ____.
 Under the treaty, they keep ____ and we never mention ____ again.
 In his final royal decree, the king outlawed ____.
 The research grant was two million dollars. We blew it on ____.
@@ -376,6 +473,9 @@ Economists blame the crash on housing and ____.
 The caveman was found frozen in ice, smiling, next to ____.
 Loser of the fantasy league has to spend a day with ____.
 In the duel, one man chose pistols. The other chose ____.
+The founding fathers' bar tab: sixty bottles of wine and ____.
+What did the queen do on her nights off?
+The great lover Casanova's real secret was ____.
 # Nerd Stuff | 2
 What was the king's mistress actually paid for?
 What's blurred out in the anatomy textbook?
@@ -425,7 +525,6 @@ You can have the soup or ____. You cannot have the soup and ____.
 The club sandwich is just ____ and ____ between two slices of bread.
 Would you like fries, a side salad, or ____ with that?
 My trainer yelled, "Give me twenty more seconds of ____!"
-My fridge contains one mustard packet and ____.
 The potluck sign-up sheet has six pasta salads and ____.
 The cake was supposed to say "Congrats." It says "____."
 That noise my knee makes is called ____.
@@ -437,8 +536,26 @@ The doctor says I'm in great shape for someone full of ____.
 The blind taste test came down to cola and ____.
 Now breathe in, breathe out, and gently release ____.
 The restaurant's only one-star review is about ____.
-Some people stress-bake. My thing is ____.
 Grandma's cookbook has a whole chapter on ____.
+Brunch isn't brunch without ____.
+The health inspector shut it down after finding ____.
+What's in the mystery meat?
+The county fair will deep-fry anything. This year it's ____.
+The waiter lifted the silver lid to reveal ____.
+An apple a day keeps the doctor away. So does ____.
+A baker's dozen is twelve donuts and ____.
+Grandma says there's nothing wrong with me that ____ won't fix.
+Feed a cold, starve a fever, and treat the hiccups with ____.
+What's the lunch lady not telling us?
+The fancy restaurant served me one pea, a smear of sauce, and ____.
+My fitness tracker counts ____ as exercise.
+Somebody stole my lunch and left me ____.
+What's stuck in the garbage disposal?
+The eye chart at my doctor's office just spells out "____."
+What's been in the back of the freezer since 2009?
+A balanced breakfast: juice, toast, and ____.
+Warning: may contain peanuts, soy, and ____.
+Halfway through the X-ray, the doctor asked me about ____.
 # Body & Buffet | 1
 What was floating in the punch bowl?
 Why am I not allowed near the chocolate fountain?
@@ -460,6 +577,9 @@ There's a fine line between a tasting menu and ____.
 The chili cook-off was called off on account of ____.
 Bottomless mimosas do have a bottom. It's ____.
 My sleep study was stopped early due to ____.
+The signature cocktail is gin, lime, and ____.
+The night nurse has seen everything except ____.
+My hangover cure is coffee, shame, and ____.
 # Body & Buffet | 2
 What made the waxer call for backup?
 What am I telling the ER I "fell on"?
@@ -523,6 +643,21 @@ Our tour guide quit when I asked about ____.
 Hand me the leaf blower and hold the ladder. I'm getting rid of ____.
 My apology cake was shaped like ____.
 I RSVP'd yes without reading the part about ____.
+The houseboat sank under the weight of ____.
+My exit strategy was a smoke bomb and ____.
+My alibi is ____.
+I told the barber, "Surprise me." I got ____.
+The free trial ended, and now I'm paying monthly for ____.
+The pilot came on the speaker to apologize for ____.
+I can explain the hole in the wall. It started with ____.
+My big business idea is a drive-thru for ____.
+Dad said we didn't need the instructions. Now we own ____.
+What did I agree to while I wasn't listening?
+What did I win by bidding on a box without looking inside?
+What set off the sprinklers?
+I turned down the extended warranty. Then came ____.
+Never shop for groceries hungry. I came home with ____.
+The public pool closed early because somebody brought ____.
 # Bad Decisions | 1
 How did I end up on the roof of a pancake house?
 Which of my terrible ideas is getting its own documentary?
@@ -536,14 +671,15 @@ Somewhere in Reno, a pawn shop is still holding ____ in my name.
 The cab driver pulled over and made me get out over ____.
 We don't talk about Cabo, mainly because of ____.
 I lied about being a pilot, and now I'm responsible for ____.
-The houseboat sank under the weight of ____.
 My name at the blackjack table is "____."
 The limo got quiet after somebody mentioned ____.
 The lifeguard's report describes "an incident involving ____."
-My exit strategy was a smoke bomb and ____.
 The valet took one look in my car and asked about ____.
 Around the fourth shot, someone suggested ____ and everybody cheered.
 I got banned from bowling, statewide, over ____.
+I crashed the wedding, gave a toast, and left with ____.
+The cruise ship left without me because of ____.
+What got us thrown out of karaoke?
 # Bad Decisions | 2
 What rolled out of my suitcase in the hotel lobby?
 Why are my pants on the chandelier?
@@ -607,6 +743,22 @@ The pirate's parrot only knows one word: "____."
 The portal in my closet leads to a gift shop selling ____.
 The knight's final quest is to return ____ to the sea.
 Every fairy tale leaves out the part about ____.
+My villain origin story starts with ____.
+What haunts this house?
+The wizard's curse turned me into ____.
+I keep having that dream about ____ again.
+Once upon a time, there was ____. The end.
+The monster under my bed is afraid of ____.
+Jack took the family cow to market and traded it for ____.
+What does the dog dream about?
+The moon is made of cheese. The sun is made of ____.
+What did the mermaid trade her voice for?
+The crystal ball is cloudy, but I can make out ____.
+My fairy godmother ran out of pumpkins, so she used ____.
+What do the stars spell out tonight?
+Beware the third door. Behind it is ____.
+The king will give half his kingdom to whoever brings him ____.
+The unicorns didn't go extinct. They left because of ____.
 # Fever Dreams | 1
 If the moon could gossip, what would it say about me?
 While sleepwalking, what did I agree to?
@@ -628,6 +780,10 @@ The prophecy was clear about the date but vague about ____.
 When the fever broke, I was fluent in French and ____.
 The swamp creature only surfaces for smooth jazz and ____.
 The hypnotist snapped his fingers, and now I'm terrified of ____.
+My guardian angel asked for a transfer because of ____.
+The love spell calls for candlelight, a lock of hair, and ____.
+What does the Devil keep in his minibar?
+Cupid got fired for ____.
 # Fever Dreams | 2
 How does a ghost fake an orgasm?
 What's bubbling in the witch's other, sexier cauldron?

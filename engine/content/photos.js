@@ -43,14 +43,14 @@ an album cover waiting to happen
 a more dramatic sunset
 a mugshot that isn't a mugshot
 something you took a picture of for no reason
-a wild animal in a parking lot
+a wild animal acting like it pays rent
 a crowd you didn't belong in
 the first photo in your camera roll that has a face in it
 the oldest thing on your phone
 a movie poster for a terrible movie
 the "before" picture
 somebody's grandpa looking cooler than you
-something wet that shouldn't be
+something underwater that shouldn't be
 a better hiding spot
 *a night that went this badly
 *somebody this drunk who's still standing

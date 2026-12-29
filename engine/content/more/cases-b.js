@@ -2,11 +2,11 @@
 // heat 1 is spicy, heat 2 is raunchy, no heat field means anyone can play it.
 const F = (options, ...questions) => ({ options, questions });
 export const CASES_B = [
-{ title: 'In Loving Memory of Chad', place: 'A high school reunion, in the old gym', crime: 'Someone put the prom king\'s dating profile in the memorial slideshow.', heat: 1,
-  beats: ['Everyone in this gym is forty now, and the floor is murder on the knees.', 'At nine, the lights went down to honor the classmates we\'ve lost.', 'Slide four was Chad: alive, shirtless, and "open to anything but camping."'],
+{ title: 'In Loving Memory of Chad', place: 'A high school reunion, in the old gym', crime: 'Someone put the prom king in the memorial slideshow. He\'s at table six.', heat: 1,
+  beats: ['Everyone in this gym is forty now, and the floor is murder on the knees.', 'At nine, the lights went down to honor the classmates we\'ve lost.', 'Slide four was Chad. Chad was at table six, alive, with a mouth full of shrimp.'],
   parts: ['The Prom Queen', 'The One Who Got Hot', 'Chad\'s First Wife', 'The Class President', 'The Gym Teacher', 'The Band Geek With Money', 'The Slideshow Volunteer', 'The Townie Bartender', 'The Exchange Student', 'The Bored Plus-One'],
   facts: [
-    F(['Chad\'s profile photo was him holding somebody else\'s baby.', 'Chad\'s profile said he was "basically a doctor."', 'Chad\'s profile listed his mother as a reference.'], 'What was the worst part of Chad\'s profile?', 'Based on that profile, would you go out with Chad?'),
+    F(['Chad\'s memorial photo was him shirtless on somebody else\'s boat.', 'Chad\'s memorial photo was his mug shot, and he was winking.', 'Chad\'s memorial photo had an ex-wife cropped out. You could see her hand.'], 'What did you think of Chad\'s memorial photo?', 'If you were Chad, would you have picked that photo?'),
     F(['The name tags had our old nicknames on them. The mean ones.', 'The name tags listed how much money everybody makes.', 'The name tags were left over from a dental convention.'], 'What did you think of the name tags?', 'Why did some people take their name tags off?'),
     F(['The lunch lady showed up in a limousine.', 'The principal showed up with an ankle monitor.', 'The mascot showed up. Same guy, same suit, never washed.'], 'Which surprise guest got everybody talking?', 'Who did you try not to get stuck with?'),
     F(['The first award was Most Divorced, and it was a tie.', 'The first award was Best Hair, and nobody qualified.', 'The first award went to a guy asleep in his car.'], 'What did you think of the awards?', 'Which award should you have won?'),
@@ -19,7 +19,7 @@ export const CASES_B = [
   facts: [
     F(['The ribbon wouldn\'t cut, so they drove a limo through it.', 'The ribbon was tied to the chandelier, and down it came.', 'The ribbon was cut by the owner\'s barber, who kept going.'], 'How did the ribbon cutting go?', 'Were you close enough to the ribbon to get hurt?'),
     F(['The slot machines were paying out in buttons.', 'Every slot machine hit the jackpot at 6:15.', 'The slot machines only took wedding rings.'], 'What was going on with the slot machines?', 'Did you sit down at the slots, or walk away?'),
-    F(['The carpet had the owner\'s face on it every three feet.', 'The carpet glue was still wet.', 'The carpet pattern made people walk in circles.'], 'What did you think of the carpet?', 'Why was everybody walking funny?'),
+    F(['The carpet had the owner\'s face on it every three feet.', 'The carpet glue was still wet.', 'The carpet pattern made people walk in circles.'], 'What did you think of the carpet?', 'Did the carpet bother you?'),
     F(['The headliner was a ventriloquist who\'d fallen out with the dummy.', 'The headliner was a ninety-year-old acrobat, and she nailed it.', 'The headliner had forgotten every word but "baby."'], 'What did you think of the headliner?', 'Would you buy a ticket to see that act again?'),
     F(['They ran out of poker chips and switched to crackers.', 'The poker chips were chocolate, and the room was warm.', 'The poker chips had another casino\'s name on them.'], 'What was the problem with the poker chips?', 'What did you have in your pockets when you left?'),
     F(['The big winner was only looking for the bathroom.', 'The big winner had left a full bus running outside.', 'The big winner was wearing a hospital gown.'], 'Who won big that night?', 'Did you say anything to the big winner?')] },
@@ -28,19 +28,19 @@ export const CASES_B = [
   beats: ['Thirty-one relatives came to the lake in matching yellow shirts.', 'Everybody squeezed onto Uncle Merle\'s pontoon for the family photo.', 'It\'s a good photo. You can still see most of the heads.'],
   parts: ['The Cousin Who Sells Candles', 'The New Boyfriend', 'The Aunt With the Binder', 'The Family Historian', 'Merle\'s Fishing Rival', 'The Vegan Niece', 'The Brother Who Owes Everybody', 'The Step-Grandma', 'The Uncle Nobody Claims', 'The Swim Coach'],
   facts: [
-    F(['The shirts spelled the family name wrong.', 'The shirts only came in one size, and it was tiny.', 'The shirts had the will printed on the back.'], 'What was the matter with the shirts?', 'Will you ever wear that shirt again?'),
+    F(['The shirts spelled the family name wrong.', 'The shirts only came in one size, and it was tiny.', 'The shirts had the will printed on the back.'], 'What was the matter with the shirts?', 'Will you ever wear that reunion shirt again?'),
     F(['The three-legged race ended two marriages.', 'The tug-of-war was Merle\'s kids against Merle\'s other kids.', 'The cornhole game is the same one they started in 2011.'], 'How did the family games go?', 'Why were people not speaking to each other?'),
-    F(['Somebody\'s fishing line came up with a wedding ring.', 'Somebody\'s fishing line came up with Merle\'s old dentures.', 'Somebody\'s fishing line came up with a locked briefcase.'], 'What came up out of the lake that morning?', 'Would you have thrown it back?'),
-    F(['Grandpa announced he has a wife in Portugal.', 'Grandma announced that she\'s going pro at arm wrestling.', 'A blood test came back, and Merle isn\'t related to anyone.'], 'What did you learn about the family that day?', 'How did you take the news?'),
-    F(['The cabin\'s owners were still in it, trying to eat dinner.', 'The cabin was one room, and people slept in shifts.', 'The cabin had bats, and Grandma had named them.'], 'How was the cabin?', 'How much sleep did you get?'),
-    F(['Another family was having a better reunion on the next dock.', 'A man on a jet ski circled all day, shouting advice.', 'A wedding was going on across the water, and we\'re in the pictures.'], 'Who else was out at the lake?', 'Did you wave back?')] },
+    F(['Somebody\'s fishing line came up with a wedding ring.', 'Somebody\'s fishing line came up with Merle\'s old dentures.', 'Somebody\'s fishing line came up with a locked briefcase.'], 'What came up out of the lake that morning?', 'Would you have thrown back what came out of the lake?'),
+    F(['Grandpa announced he has a wife in Portugal.', 'Grandma announced that she\'s going pro at arm wrestling.', 'A blood test came back, and Merle isn\'t related to anyone.'], 'What did you learn about the family that day?', 'How did you take the big family news?'),
+    F(['The cabin\'s owners were still in it, trying to eat dinner.', 'The cabin was one room, and people slept in shifts.', 'The cabin had bats, and Grandma had named them.'], 'How was the cabin?', 'Would you stay in that cabin again?'),
+    F(['Another family was having a better reunion on the next dock.', 'A man on a jet ski circled all day, shouting advice.', 'A wedding was going on across the water, and we\'re in the pictures.'], 'Who else was out at the lake?', 'Did you talk to anybody outside the family?')] },
 
-{ title: 'Let Go at Two Hundred Feet', place: 'A tourist submarine, way down there', crime: 'Someone put the tour guide in the torpedo tube and fired him.',
-  beats: ['The Salty Duchess dives twice a day. There are no refunds underwater.', 'Lyle, the tour guide, had been explaining the torpedo tube for an hour.', 'There was a loud whoosh. Then it was quiet, and honestly kind of nice.'],
+{ title: 'Let Go at Two Hundred Feet', place: 'A tourist submarine, way down there', crime: 'Someone put the tour guide in the torpedo tube and fired him. He floats.',
+  beats: ['The Salty Duchess dives twice a day. There are no refunds underwater.', 'Lyle, the tour guide, had been explaining the torpedo tube for an hour.', 'There was a loud whoosh. He came up next to a ferry, and he\'s giving them the tour.'],
   parts: ['The Retired Admiral', 'The Claustrophobic Tourist', 'The Gift Shop Manager', 'Lyle\'s Understudy', 'The Submarine Nerd', 'The Marine Biologist', 'The Treasure Hunter', 'The Safety Inspector', 'The Professional Mermaid', 'The Button Pusher'],
   facts: [
     F(['Out the window, there was a sunken minivan with its lights on.', 'Out the window, one big eye was looking back.', 'Out the window, a scuba diver held up an ad for a mattress store.'], 'What could you see out the window?', 'Did you wish you\'d brought a camera?'),
-    F(['There was a leak, and the crew was fixing it with gum.', 'There was a leak, and it was warm.', 'There was a leak, and the bucket under it was named Susan.'], 'What was the story with the leak?', 'When did you first start to worry?'),
+    F(['There was a leak, and the crew was fixing it with gum.', 'There was a leak, and it was warm.', 'There was a leak, and the bucket under it was named Susan.'], 'What was the story with the leak?', 'How worried were you about the leak?'),
     F(['Lunch was sardines, still in the can. No opener.', 'Lunch was one raw onion, passed around.', 'Lunch was a fish that somebody recognized.'], 'What did they serve you on board?', 'Did you finish your lunch?'),
     F(['The sonar was picking up a heartbeat.', 'The sonar was picking up another submarine, right behind us.', 'The sonar was picking up somebody snoring.'], 'What was on the sonar?', 'Why did everybody suddenly go quiet?'),
     F(['Lyle did the whole tour in a bad French accent.', 'Lyle admitted he\'d started on Tuesday.', 'Lyle was reading from a brochure for a zoo.'], 'What kind of tour guide was Lyle?', 'How many stars would you give Lyle\'s tour?'),
@@ -57,9 +57,9 @@ export const CASES_B = [
     F(['A bus of birdwatchers pulled over and stayed all day.', 'Some Civil War reenactors charged through the middle of a take.', 'A retired couple mistook the set for a hotel and checked in.'], 'Who wandered onto the set?', 'Did you mind having an audience?'),
     F(['Wardrobe had shrunk all the chaps.', 'Wardrobe had lost everything but the hats.', 'Wardrobe had made the thongs out of burlap.'], 'What was the situation with wardrobe?', 'Who was the least comfortable person on set, and why?')] },
 
-{ title: 'No Stops Until Morning', place: 'The Silver Pheasant, a luxury night train', crime: 'Someone smothered the Countess with a complimentary pillow.',
-  beats: ['The Silver Pheasant leaves at nine. A ticket costs more than your car.', 'Countess Olga sent back the soup, the wine and one of the violinists.', 'At 2 a.m. the porter brought her a second pillow. The first was on her face.'],
-  parts: ['The Sleeping Car Porter', 'The Jewel Thief', 'The Demoted Conductor', 'The Countess\'s Biographer', 'The Rival Duchess', 'The Insulted Violinist', 'The Pastry Chef', 'The Countess\'s Fifth Husband', 'The Pillow Salesman', 'The Passenger in Dark Glasses'],
+{ title: 'No Stops Until Morning', place: 'The Silver Pheasant, a luxury night train', crime: 'Someone mailed the Countess. She left the train in the 2 a.m. mailbag.',
+  beats: ['The Silver Pheasant leaves at nine. A ticket costs more than your car.', 'Countess Olga sent back the wine, the butter and one of the violinists.', 'At 2 a.m. the mailbags went out the door for the next town. One was complaining.'],
+  parts: ['The Sleeping Car Porter', 'The Jewel Thief', 'The Demoted Conductor', 'The Countess\'s Biographer', 'The Rival Duchess', 'The Insulted Violinist', 'The Pastry Chef', 'The Countess\'s Fifth Husband', 'The Mail Car Clerk', 'The Passenger in Dark Glasses'],
   facts: [
     F(['The train had been going backward since ten.', 'The train had stopped for two hours to let a parade cross.', 'The train was pushing a smaller train.'], 'Why was the train running late?', 'What did you notice when you looked outside?'),
     F(['Dinner was nineteen forks and one pea.', 'Dinner was going fine until the soup met the curve.', 'Dinner was flambé, and so was the waiter.'], 'What do you remember about dinner?', 'Did you make it to dessert?'),
@@ -91,7 +91,7 @@ export const CASES_B = [
     F(['The trophy was carved out of ham.', 'The trophy was a fire hydrant, and it had been used.', 'The trophy was bigger than most of the dogs.'], 'What did you think of the trophy?', 'Why did they put a guard on the trophy?')] },
 
 { title: 'One Small Step Outside', place: 'The first hotel on the Moon, press day', crime: 'Someone locked the founder outside. Outside is the Moon.',
-  beats: ['Trip Vandermeer built a hotel on the Moon and flew the press up to see it.', 'He stepped out to plant a flag with his own face on it. The door went click.', 'He has six hours of air left. He\'s using it to make gestures.'],
+  beats: ['Trip Vandermeer built a hotel on the Moon and flew the press up to see it.', 'He stepped out to plant a flag with his own face on it. The door went click.', 'He has plenty of air. He\'s using it to make gestures through the window.'],
   parts: ['The Publicist', 'The Astronaut Who Got Cut', 'The Hotel Critic', 'The Unpaid Cofounder', 'The Door Engineer', 'The Moon Landing Skeptic', 'The Space Chef', 'The Contest Winner', 'The Space Lawyer', 'The Lonely Robot Mechanic'],
   facts: [
     F(['The gravity kept switching on and off.', 'The gravity was too high, and everybody had jowls.', 'The gravity only worked in the bathroom.'], 'How was the gravity?', 'How did you get from one side of the room to the other?'),

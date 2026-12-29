@@ -24,26 +24,24 @@ the last slice, licked
 whispering "not again"
 a motivational goose
 eleven dollars and a dream
-expired coupons and expired love
 a clown on his day off
 a bathtub full of batteries
 someone else's laundry
 the good scissors
 a fog machine with no off switch
 an aggressively firm mattress
-karate, but emotional
 a ringtone from 2006
 the neighbor's trampoline at midnight
 gravy with a backstory
 an unlicensed petting zoo
-a trophy for trying
+a stolen participation trophy
 jorts
 a ventriloquist with nothing to say
 my landlord's poetry
 a haunted robot vacuum
 unseasoned chicken and silence
 a fistful of glitter and no plan
-the smell of a new shower curtain
+a shower curtain that touches back
 competitive napping
 a group hug from strangers
 the forbidden Tupperware
@@ -61,7 +59,7 @@ an emotional support crowbar
 a baby with a man's laugh
 my third-favorite cousin
 unsolicited kazoo
-a lifetime supply of the wrong thing
+a lifetime supply of left shoes
 *a mugshot I'd use on a dating app
 *tequila's version of events
 *a stripper named Kevin
@@ -75,11 +73,9 @@ a lifetime supply of the wrong thing
 *sexting the landlord
 *a cop who's also crying
 *an open bar at a funeral
-*the hot cousin
 *pants, theoretically
 *a fake ID for a dog
 *skinny dipping at a budget motel
-*two hours of eye contact
 **a safe word nobody can pronounce
 **lube, but in a mustard bottle
 **an orgy with name tags
@@ -97,7 +93,7 @@ a lifetime supply of the wrong thing
 **a thong with pockets
 ***a sex tape with director's commentary
 ***an organ I'm not using
-***the body, still in the freezer, next to the peas
+***the body in the freezer, next to the peas
 ***Satan's group chat
 ***a glory hole at the DMV
 ***a casket with cup holders
@@ -112,14 +108,13 @@ a birthday clown's tax return
 warm milk and bad news
 a leaf blower at dawn
 one wet sock
-the haunted microwave
+a microwave that knows my name
 a sword from the mall
 nine kinds of beige
 an owl who knows my schedule
-the group project of my dreams
-a pigeon with a drinking problem
+a pigeon with a business degree
 too much elbow
-a casserole of unknown origin
+a Jell-O mold with something looking out
 the long pause before "I'm fine"
 a tiny hat, worn seriously
 my neighbor's drum phase
@@ -128,14 +123,12 @@ the ghost of a dead mall
 dad's fourth-best chair
 a whole rotisserie chicken in my purse
 someone clapping when the plane lands
-a disappointing volcano
 the good snacks, hidden from the children
 the smell of a rental car
-a stick that looks like a gun
+a really good stick
 a pyramid scheme with great snacks
 two hundred garden gnomes and a grudge
 a llama in the wrong neighborhood
-an eyebrow with ambitions
 the haircut that ended the friendship
 a baguette used as a weapon
 a fanny pack full of loose shrimp
@@ -144,28 +137,20 @@ unexpected yodeling
 the world's least haunted doll
 a man named Gravy
 a very long receipt
-competitive grieving
-a car alarm with feelings
 a crockpot left on since spring
-*a public access exorcism
-an electric scooter and no future
+a public access exorcism
 the last working fax machine
 karaoke with no music and no lyrics
-a hot air balloon full of cousins
 cold spaghetti in a warm pocket
 a parrot that repeats everything
 my second-grade teacher's motorcycle
-a bucket list with one bucket on it
 a turtleneck in July
 an accordion solo nobody requested
-a security guard's poetry
 gas station roses
 a dramatic exit through the wrong door
 the secret fifth food group
-aggressive small talk
 a horse in the elevator
 half a jet ski
-a snack that fights back
 the wrong funeral
 a potato with a five-year plan
 an unreasonable number of ducks
@@ -174,24 +159,19 @@ an alibi made of string cheese
 a cruise ship buffet at closing time
 teeth, but recreationally
 a motorcycle gang of retired librarians
-socks with sandals and a gun
+socks, sandals, and a sword
 a coffin on a payment plan
-my dentist's disappointment
-a lukewarm revolution
 a slide whistle at the worst moment
-a hug from behind by nobody
-a dungeon master's side gig
-an emotional support alligator
-the other kind of brownie
+a firm handshake from a ghost
+*the other kind of brownie
 a wizard who only does taxes
 an ice cream truck that never slows down
 sleeping in the bathtub, professionally
-a petty crime spree
 the entire state of Delaware
-a scented candle called "Divorce"
-the sound of a zipper in church
+a scented candle called "Dad's Truck"
+the sound of Velcro in church
 a birthmark shaped like my ex's lawyer
-*a couch from the curb and everything living in it
+a curb couch and everything living in it
 grown men in matching pajamas
 a fog of body spray
 mild wizardry
@@ -202,25 +182,20 @@ the tongue of a much larger animal
 a mall Santa with a rap sheet
 a cat who pays rent
 hand-me-down dentures
-a hostile smoothie
+a smoothie with bones in it
 a scarecrow with abs
-an hour of unskippable ads
+the ad I can recite but not skip
 three hot dogs and a lie
 a dance circle that closes behind you
 the reason we have the sign
-a kazoo and a dream
-expired sunscreen and poor judgment
-a jazz funeral for my credit score
 the wet part of the bus
 a stranger's fully loaded baked potato
 an old man who's seen things, mostly pigeons
-the forbidden drawer
 a second, smaller mustache
 a sauna full of accountants
-an intervention with a taco bar
+a funeral with a taco bar
 decaf and lies
 a tarp and no explanation
-*a pregnancy scare in a bounce house
 *my ex's mom, who still likes me
 *a lap dance from a mall cop
 *bottom-shelf vodka in a baby bottle
@@ -230,7 +205,7 @@ a tarp and no explanation
 *day drinking with a priest
 *the drugs from my last surgery
 *getting kicked out of a casino in a bathrobe
-*a motel painting that watches
+a motel painting that watches
 *cheating at couples yoga
 *a wet T-shirt contest at the retirement home
 *blacking out at a baby shower
@@ -238,17 +213,16 @@ a tarp and no explanation
 *the shirtless uncle
 *whiskey for breakfast, cereal for dinner
 *a divorce party with a piñata
-*pepper spray as a condiment
+pepper spray as a condiment
 *my probation officer's birthday
 *a nude beach in Cleveland
 *the wine mom uprising
 *crying into a stripper's glitter
-*a bong shaped like the Pope
+*a bong shaped like a lighthouse
 *smoking behind the church
 *a booty call with an agenda
 *vomit, but make it fashion
 *a gentleman's club with no gentlemen
-*cocaine Christmas
 *a face tattoo that says "sorry"
 *free drinks from a man with one shoe
 *a hot tub with a ring around it
@@ -305,7 +279,6 @@ a tarp and no explanation
 ***grave robbing for the shoes
 ***a cannibal with table manners
 ***a gimp with a mortgage
-***fisting, as explained by a cartoon owl
 ***an autopsy with audience participation
 ***a snuff box full of snuff
 ***ten pounds of someone else's pubes
@@ -315,7 +288,7 @@ a tarp and no explanation
 ***blood, sweat, and a third thing
 ***eating ass at a wake
 ***a human centipede of accountants
-***a mortician with cold hands and warm intentions
+***a mortician who says "scoot over"
 ***a colostomy bag from a designer brand
 ***three nuns and a fire hose
 ***cum, legally

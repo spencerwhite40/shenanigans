@@ -160,15 +160,128 @@
 "Circle of Life" from The Lion King
 "I'll Be There for You" by The Rembrandts
 "Thank You for Being a Friend" from The Golden Girls
-The theme from The Fresh Prince of Bel-Air
-The theme from Gilligan's Island
-The theme from The Brady Bunch
-The theme from SpongeBob SquarePants
+the theme from The Fresh Prince of Bel-Air
+the theme from Gilligan's Island
+the theme from The Brady Bunch
+the theme from SpongeBob SquarePants
 "The Wheels on the Bus"
 "Old MacDonald Had a Farm"
 "The Itsy Bitsy Spider"
 "Rudolph the Red-Nosed Reindeer"
 "Take Me Out to the Ball Game"
+"I'm a Believer" by The Monkees
+"I Want to Hold Your Hand" by The Beatles
+"Yellow Submarine" by The Beatles
+"Let It Be" by The Beatles
+"(I Can't Get No) Satisfaction" by The Rolling Stones
+"Kokomo" by The Beach Boys
+"What a Wonderful World" by Louis Armstrong
+"Oh, Pretty Woman" by Roy Orbison
+"I Got You (I Feel Good)" by James Brown
+"ABC" by The Jackson 5
+"Signed, Sealed, Delivered (I'm Yours)" by Stevie Wonder
+"I Heard It Through the Grapevine" by Marvin Gaye
+"Stop! In the Name of Love" by The Supremes
+"The Twist" by Chubby Checker
+"La Bamba" by Ritchie Valens
+"Great Balls of Fire" by Jerry Lee Lewis
+"Jailhouse Rock" by Elvis Presley
+"That's Amore" by Dean Martin
+"Fly Me to the Moon" by Frank Sinatra
+"New York, New York" by Frank Sinatra
+"The Sound of Silence" by Simon & Garfunkel
+"I Got You Babe" by Sonny & Cher
+"Joy to the World" by Three Dog Night
+"American Pie" by Don McLean
+"I'm Still Standing" by Elton John
+"Mamma Mia" by ABBA
+"We Are the Champions" by Queen
+"Another One Bites the Dust" by Queen
+"Copacabana (At the Copa)" by Barry Manilow
+"Escape (The Piña Colada Song)" by Rupert Holmes
+"On the Road Again" by Willie Nelson
+"Rhinestone Cowboy" by Glen Campbell
+"Stand by Your Man" by Tammy Wynette
+"Sweet Home Alabama" by Lynyrd Skynyrd
+"Born to Be Wild" by Steppenwolf
+"Life Is a Highway" by Rascal Flatts
+"Don't Worry, Be Happy" by Bobby McFerrin
+"Walking on Sunshine" by Katrina and the Waves
+"Ghostbusters" by Ray Parker Jr.
+"I'm Gonna Be (500 Miles)" by The Proclaimers
+"Born in the U.S.A." by Bruce Springsteen
+"Beat It" by Michael Jackson
+"Danger Zone" by Kenny Loggins
+"The Power of Love" by Huey Lewis and the News
+"Walk Like an Egyptian" by The Bangles
+"Don't You (Forget About Me)" by Simple Minds
+"You Give Love a Bad Name" by Bon Jovi
+"Hit Me with Your Best Shot" by Pat Benatar
+"(I've Had) The Time of My Life" by Bill Medley and Jennifer Warnes
+"Cotton Eye Joe" by Rednex
+"Happy" by Pharrell Williams
+"Can't Stop the Feeling!" by Justin Timberlake
+"Viva la Vida" by Coldplay
+"Hey, Soul Sister" by Train
+"I'm Yours" by Jason Mraz
+"Someone Like You" by Adele
+"Just the Way You Are" by Bruno Mars
+"Counting Stars" by OneRepublic
+"Perfect" by Ed Sheeran
+"What Makes You Beautiful" by One Direction
+"Roar" by Katy Perry
+"Party in the U.S.A." by Miley Cyrus
+"You Belong with Me" by Taylor Swift
+"Royals" by Lorde
+"Believer" by Imagine Dragons
+"Dynamite" by BTS
+"Blinding Lights" by The Weeknd
+"drivers license" by Olivia Rodrigo
+"Baby Shark" by Pinkfong
+"Golden" from KPop Demon Hunters
+"We Don't Talk About Bruno" from Encanto
+"How Far I'll Go" from Moana
+"You've Got a Friend in Me" from Toy Story
+"Hakuna Matata" from The Lion King
+"The Bare Necessities" from The Jungle Book
+"Supercalifragilisticexpialidocious" from Mary Poppins
+"Do-Re-Mi" from The Sound of Music
+"Singin' in the Rain" from Singin' in the Rain
+"Popular" from Wicked
+"You're the One That I Want" from Grease
+the theme from The Addams Family
+the theme from Scooby-Doo
+the theme from Sesame Street
+"Jingle Bells"
+"Frosty the Snowman"
+"The Twelve Days of Christmas"
+"Feliz Navidad" by José Feliciano
+"Row, Row, Row Your Boat"
+"If You're Happy and You Know It"
+"The Hokey Pokey"
+"I Kissed a Girl" by Katy Perry
+"Hot Stuff" by Donna Summer
+"I'm Too Sexy" by Right Said Fred
+"Da Ya Think I'm Sexy?" by Rod Stewart
+"Low" by Flo Rida
+"Milkshake" by Kelis
+"SexyBack" by Justin Timberlake
+"TiK ToK" by Kesha
+"Don't Cha" by The Pussycat Dolls
+"Tequila Makes Her Clothes Fall Off" by Joe Nichols
+"Afternoon Delight" by Starland Vocal Band
+"Country Girl (Shake It for Me)" by Luke Bryan
+"Red Red Wine" by UB40
+"Get Low" by Lil Jon & the East Side Boyz
+"Candy Shop" by 50 Cent
+"The Bad Touch" by Bloodhound Gang
+"My Neck, My Back (Lick It)" by Khia
+"S&M" by Rihanna
+"Lollipop" by Lil Wayne
+"I Touch Myself" by Divinyls
+"Let's Talk About Sex" by Salt-N-Pepa
+"Sexual Healing" by Marvin Gaye
+"Closer" by Nine Inch Nails
 # voices
 as Darth Vader with a head cold
 as Homer Simpson standing near donuts
@@ -193,7 +306,7 @@ as Jack Nicholson losing a staring contest
 as Robert De Niro, who thinks you said something
 as Al Pacino, starting quiet and not staying there
 as the Godfather granting you a small favor
-as Clint Eastwood with something caught in his throat
+as Clint Eastwood telling kids to get off the lawn
 as John Wayne climbing down off a tall horse
 as Sam Elliott explaining what's for dinner
 as James Earl Jones reading a shampoo bottle
@@ -208,12 +321,11 @@ as Adam Sandler getting louder for no reason
 as Jim Carrey in 1994
 as Jerry Seinfeld, baffled by every line
 as The Nanny on speakerphone
-as Joan Rivers judging the outfits
 as Oprah giving one to everybody
 as Dr. Phil, disappointed in the song
 as Judge Judy, who doesn't believe a word of it
 as Gordon Ramsay sending it back to the kitchen
-as Julia Child a few glasses in
+as Julia Child, who just dropped the chicken
 as Bob Ross painting it a happy little cloud
 as Mister Rogers changing into his other shoes
 as David Attenborough whispering from a bush
@@ -232,26 +344,24 @@ as Steve Urkel breaking something expensive
 as Moira Rose accepting a lifetime achievement award
 as Macho Man Randy Savage buying life insurance
 as Rocky Balboa in round fifteen
-as George Washington, worried about his wooden teeth
-as Benjamin Franklin holding a wet kite
+as George Washington losing his wooden teeth on the high notes
+as Benjamin Franklin at the exact moment the lightning hit
 as Shakespeare being paid by the word
 as Frankenstein's monster on a first date
-as Blackbeard reading a nice thank-you card
+as a pirate who found his mother's letter in the treasure chest
 as someone slowly realizing they hit Reply All
 as someone lowering themselves into a cold lake
 as someone carrying every grocery bag in one trip
 as someone with a mouthful of very hot pizza
 as a mosquito right next to your ear
 as a GPS that has given up on you
-as a car that won't start
+as an old truck that won't start in January
 as a dial-up modem finally connecting
 as hold music that keeps apologizing
 as a golf commentator who can't raise his voice
-as a ghost who only haunts the bathroom
 as a toddler who was just told no
-as a pirate worried about his mortgage
 as a ventriloquist with no dummy, lips shut
-as a hostage reading a statement and blinking a code
+*as a hostage reading a statement and blinking a code
 as a witness pointing at someone in this room
 as a knight whose visor is stuck
 as a wolf pretending to be your grandmother
@@ -261,12 +371,11 @@ as a talking doll with dying batteries
 as a groom still numb from the dentist
 as a radio DJ taking calls from the lonely at 2 a.m.
 as a pilot over a terrible intercom
-as a dentist asking questions with his hands in your mouth
+as a patient answering the dentist with both his hands in your mouth
 as a true crime host right before the ad break
 as a teenager whose mom is filming
 as a whale calling across the ocean
 as a swamp witch bargaining for your firstborn
-as a sommelier describing something awful
 as a mall Santa ten minutes before closing
 as a kazoo with a broken heart
 as an air traffic controller with six planes and one runway
@@ -280,6 +389,75 @@ as your grandpa, who falls asleep mid-line
 as your boss, trying to seem fun at the holiday party
 as two people in a horse costume who disagree
 as a best man who lost the speech in the cab
+as a cruise director pretending everything is fine
+as a substitute teacher who's lost the room
+as a grandma leaving a voicemail, unsure it's recording
+as a kindergartner sounding it out one word at a time
+as a train conductor announcing every stop
+as a haunted music box winding down
+as Scooby-Doo, who just saw a ghost
+as a Minion leading a church choir
+as Dora the Explorer, waiting for us to answer
+as Mickey Mouse asking to see the manager
+as Mrs. Doubtfire with the stove on fire
+as Forrest Gump telling a stranger on a bench
+as Dolly Parton cheering up a lost dog
+as Santa Claus on December 26
+as Dwight Schrute reporting it to management
+as Captain Jack Sparrow, looking for his other boot
+as Shrek, and everybody's in your swamp
+as Buzz Lightyear refusing to believe he's a toy
+as Olaf in direct sunlight
+as Ursula closing a deal
+as Steve Harvey reading the worst answer he's ever seen
+as Simon Cowell, stopping to insult yourself after every line
+as Guy Fieri biting into something incredible
+as Columbo, who has just one more question
+as a game show contestant who just won a toaster
+as a football coach whose voice is almost gone
+as a square dance caller losing control of the square
+as a monk on his first day off from the vow of silence
+as a barbershop quartet where only one guy showed up
+as a chicken who takes this very seriously
+as a goat who really means it
+as a snobby butler announcing each line like a guest
+as a parrot who only learned half of it
+as a werewolf halfway through changing
+as a mummy with his mouth fully wrapped
+as a mad scientist, and it's alive
+as a snake with a lot of S's to get through
+as a caveman discovering music
+as a zombie who used to do musical theater
+as someone with peanut butter on the roof of their mouth
+as someone upside down on a stuck roller coaster
+as someone operating a jackhammer
+as someone who just bit their tongue
+as someone who lied about knowing the words
+as someone trying to hold in a sneeze
+as a weatherman standing in the hurricane
+as a bus driver who has asked you twice to sit down
+as a librarian who keeps shushing herself
+as a mall security guard over a walkie-talkie
+as a cheerleader for a team that's down by ninety
+as a magician who can't find the rabbit
+as a surgeon who just noticed his watch is missing
+as a medieval town crier with bad news
+as a telemarketer who can tell you're about to hang up
+as a karaoke machine that keeps skipping
+as a microwave with ten seconds to go
+as a creaky door in an empty castle
+as an accordion falling down the stairs
+*as a phone psychic at $4.99 a minute
+*as Barry White ordering a sandwich
+*as an exotic dancer counting her ones
+*as Marilyn Monroe in line at the DMV
+*as somebody's drunk aunt at the reception
+*as a lounge singer who's sleeping with the owner
+*as a new divorcée on her second margarita
+*as Austin Powers at a job interview
+*as a bartender trying to get everyone to go home
+*as a romance audiobook narrator arriving at chapter nine
+*as a bachelorette who won't give the microphone back
 # standup
 self-checkout machines that accuse you of things
 that one kitchen drawer with everything in it
@@ -290,14 +468,14 @@ a neighbor you've waved at for years and never met
 assembling furniture with someone you love
 homeowners associations
 coffee orders that take longer than the coffee
-birthdays after thirty
-what your back does now
+birthday parties you got dragged to
+the noise you make getting off the couch
 how your dad acts when the restaurant bill comes
 driving with a cop behind you
 a group project you're still mad about
 potlucks, and whose dish you don't trust
 gas station food you would defend in court
-the self-help book you didn't finish
+the book you've been reading for two years
 geese
 how long you can go without doing laundry
 waiting rooms with one magazine from 2014
@@ -310,22 +488,21 @@ how fast you'd die in a horror movie
 your most useless talent
 meetings that should have stayed in someone's head
 camping, which is paying to sleep worse
-the doctor asking how many drinks you have a week
+lying to your doctor about how much you exercise
 the family member who sells something
 baby showers
 karaoke, and who should be banned from it
 what's really in your junk mail
 buffets
-the first apartment you ever had
+the worst place you ever tried to sleep
 your handwriting
 cats and what they're planning
 people who back into parking spaces
 the thermostat war in your house
 eating dinner over the sink
-swimming in public after a certain age
+swimsuits, and the lighting in the store where you buy them
 grown men and their grills
 calling customer service and becoming a new person
-a food you pretend to like
 smoke detectors that only die at 3 a.m.
 the zoo, from the animals' side
 giving directions when you have no idea
@@ -333,8 +510,7 @@ the phrase "we should get together soon"
 owning more than four pillows
 road trips with your parents
 losing an argument in the shower
-fantasy football
-your commute
+who gets on your nerves on the way to school or work
 a movie everyone loves that you can't stand
 your parents trying to share a photo
 tipping screens that turn around and stare at you
@@ -343,10 +519,10 @@ things you bought at 2 a.m.
 hotel breakfasts
 the middle seat
 why everyone suddenly runs marathons
-running into a coworker at the store
+running into your teacher at the grocery store
 your first car
 the weirdest thing in your fridge right now
-pretending to understand wine
+pretending to understand modern art
 neighborhood message boards
 kids' birthday parties, for the adults trapped there
 Thanksgiving seating charts
@@ -367,22 +543,20 @@ the ice cream truck, and what that job must be like
 a grudge you've held for more than ten years
 allergy season
 why you don't answer the phone anymore
-escape rooms with people from work
+being locked in an escape room with your family
 the grocery store samples table and your dignity
-being stuck on a hayride
 people who bring up their steps
 public bathrooms with automatic everything
 the lie you tell most often
 moving, and which friends vanished that week
 mini golf
 a hobby you spent $300 on and did twice
-getting carded, or not getting carded
 the emergency contact you'd rather not call
-Christmas morning now that you're the adult
+the worst present you ever had to smile about
 your worst teacher
 how you act when you're home alone
 casseroles
-the vending machine at work
+vending machines that take your money and think about it
 a dance move you should retire
 crossing the street after someone waves you through
 your home town's one famous thing
@@ -394,7 +568,6 @@ trying to leave a party
 other people's dogs
 everything you've lost and blamed on someone else
 splitting a check nine ways
-cruise ships
 the first ten minutes of being sick
 what aliens would think of brunch
 owning a printer
@@ -461,6 +634,80 @@ being the youngest, the oldest, or the forgotten one
 **scheduling sex on a shared calendar
 **dick pics as a form of mail
 **the cleanup
+socks, and where they go
+how long it takes your family to say goodbye
+the scissors nobody in your house is allowed to touch
+leftovers, and who ate yours
+school pictures
+what's under your bed
+soup, and whether it's a meal
+the chair in your room that's only for clothes
+mosquitoes
+mayonnaise
+public speaking, which you are doing right now
+grandparents and the candy in that dish
+elevators, and where everybody looks
+the loudest person in your family
+the restaurant your family won't stop going to
+what your pet does all day
+school lunch
+snow days
+shopping with your mother
+automatic doors that don't believe in you
+pigeons
+how you'd act if you were rich for one day
+the last thing you ate
+the things your family is saving "for good"
+waterslides
+people who talk during the movie
+the right way to load a dishwasher
+wrapping presents
+bugs in the house, and whose job that is
+naps
+fitted sheets
+shoes that looked comfortable
+the front seat, and who deserves it
+who's in charge of the remote
+what your parents almost named you
+holding a door for someone who's way too far away
+waving back at someone who wasn't waving at you
+taking a group photo with your family
+the last time you were completely lost
+how you behave around free food
+learning to drive, or watching somebody learn
+restaurants with a menu the size of a door
+glitter
+the longest line you ever stood in
+eating corn on the cob in front of people
+the one vegetable you've never forgiven
+ketchup packets, and why you have ninety of them
+assigned seats at your own dinner table
+the smell of other people's houses
+pretending you remember someone
+folding a map, a tent or a lawn chair
+the shopping cart with the bad wheel
+trying to open a clamshell package
+autocorrect
+*the friend who peaked on spring break
+*being the only sober person at a party
+*weddings with a cash bar
+*dating profile photos where he's holding a fish
+*making out in a car that's too small
+*your mother asking why you're still single
+*running into your ex while you're wearing sweatpants
+*the best friends you ever made in a bar bathroom
+*how long it takes you to notice somebody's flirting
+*the first person who dumped you, and their haircut
+**sexting with autocorrect
+**getting a leg cramp at the worst possible moment
+**the pet that watches
+**taking off skinny jeans in front of someone
+**massage oil, and what it does to a couch
+**make-up sex after a fight about the dishes
+**the face you make
+**thongs, and who approved this
+**getting walked in on
+**bedroom mirrors, and who asked for that
 # bits
 Sell us a house while ignoring the noises from the basement
 Sell your left shoe as a priceless historical artifact
@@ -475,7 +722,7 @@ Propose to your landlord to get out of paying rent
 Apologize to a houseplant you forgot existed
 Apologize as the CEO of a zoo that has misplaced all of its bears
 Announce the guests at a ball as a butler who disapproves of everyone
-Reenact the sinking of the Titanic as the violinist who wants a raise
+Reenact the fall of Rome as a guy who just bought a house there
 Reenact your worst haircut, playing everyone involved
 Reenact the invention of the wheel, with the guy who thought it was dumb
 Impersonate every animal boarding the ark, including the late ones
@@ -496,13 +743,12 @@ Report the traffic between this couch and the bathroom
 Translate what a cat is screaming about at 4 a.m.
 Warn the villagers about a monster who honestly sounds great
 Warn new parents about the baby, as the family dog
-Recruit us into a secret society that only does brunch
+Recruit us into a secret society whose only secret is a dip recipe
 Eulogize the sock that never came back from the dryer
 Auction off the last slice of pizza to a room of desperate millionaires
 Auction off one weekend with your relatives
 Review gravity. One star
 Review this room like a hotel you're about to sue
-Negotiate a peace treaty between your left hand and your right hand
 Negotiate with a genie who keeps finding loopholes
 Rap your grocery list like you came up from nothing
 Rap the safety rules at a trampoline park
@@ -528,7 +774,7 @@ Introduce the next act, who's stuck in the bathroom window
 Introduce your imaginary friend, who's being rude tonight
 Welcome us aboard a cruise that's already sinking
 Welcome the new hires on their first day at a haunted house
-Convince us you're not three raccoons in a long coat
+Check into a nice hotel as a bear pretending to be a businessman
 Convince an alien that Earth isn't worth the trip
 Beg a parking officer for mercy like it's Shakespeare
 Beg your GPS to take you back
@@ -538,7 +784,7 @@ Haggle over the price of one egg like your family's honor depends on it
 Haunt this room as a ghost on his first day of training
 Hypnotize someone here, then panic when you think it worked
 Predict everyone's future using only what's on the nearest table
-Play every instrument in a marching band that's falling down a hill
+Be every instrument in a marching band that's falling down a hill
 Play a detective who solves the case way too early and has to fill time
 Play a supervillain whose whole plan is mild inconvenience
 Conduct an orchestra made up of your snoring relatives
@@ -561,7 +807,6 @@ Fire a scarecrow for poor performance. He takes it well
 Evict a ghost who's 200 years behind on rent
 Train your replacement at a job you never understood yourself
 Judge a dog show where no dogs showed up
-Judge a baking contest where you suspect one of the pies is poisoned
 Call a bingo night for people who take it far too seriously
 Call an exterminator, but you've gotten to know the mouse
 Order a coffee so complicated the barista has to sit down
@@ -569,13 +814,13 @@ Order at a drive-thru while the couple in your back seat breaks up
 Complain to the manager of the ocean
 Complain to the lifeguard about the mermaids
 Escape from an invisible box, then discover the second box
-Fight an invisible man, and let him win a few rounds
+Fight an invisible man, and let him win the first two rounds
 Die dramatically in a western, but keep remembering one more thing
 Direct a toothpaste commercial like it's a war movie
 Unveil the phone of the future. It's a rock
 Serenade the last chicken wing on the plate
 Describe a burglar to the police sketch artist, slowly falling for him
-Describe a sandwich until someone here gets uncomfortable
+Describe a sandwich like it carried you home from the war
 Dictate a furious letter to the sun
 Dictate a breakup telegram when every word costs a dollar
 Broadcast a late-night radio show to the one person still listening
@@ -614,7 +859,6 @@ Tell the story of Cinderella as the pumpkin
 Tell us how one sneeze cost you Olympic gold
 Turn into a werewolf during a quarterly sales meeting
 Return a wedding dress to a hardware store
-Start a fan club for the nearest household appliance
 Raise money on public television for a wizard's legal defense
 Catch a fish so small you have to invent a better story
 Trash-talk a jigsaw puzzle that's beating you
@@ -628,7 +872,6 @@ Wrestle a fitted sheet and lose with honor
 Sneak past a sleeping dragon in squeaky shoes
 Heckle yourself while trying to tell one good joke
 Open a Broadway musical about a lost TV remote
-Get a tattoo from an artist who keeps saying "oops"
 Ride a mechanical bull during a job interview
 Sculpt a statue of a king who keeps changing his pose
 Lose a thumb war to yourself and demand a recount
@@ -643,7 +886,7 @@ Lose a thumb war to yourself and demand a recount
 *Audition for a dating show by listing only your red flags
 *Slow dance with a broom that's married
 *Hide a fresh hickey all the way through your annual review
-*Explain to a police officer why you're naked in a bounce house
+*Explain to a police officer why you're naked in a hot air balloon
 *Cuss out a toaster without using one real swear word
 *Narrate a first kiss like the final hole of a golf tournament
 *Narrate somebody's walk of shame as a nature documentary
@@ -732,11 +975,101 @@ Lose a thumb war to yourself and demand a recount
 **Demonstrate a strap-on like a power tool at a hardware store
 **Answer the complaint line at a sex shop on Valentine's Day
 **Undress an imaginary lover wearing far too many buckles
+Whisper golf commentary while a bear wanders onto the green
+Lead an aerobics class from 1985 and run out of breath early
+Report on a hurricane while the hurricane is happening to you
+Shoot a cereal commercial. You hate the cereal
+Teach us how to walk, like we've never seen legs
+Be a park statue who's had enough of the pigeons
+Carry an invisible piano up three flights of stairs
+Be the proudest parent at the school play. Your kid is a rock
+Read the will of a rich uncle who left everything to a swan
+Be a knight stopping to ask the dragon for directions
+Say a tearful airport goodbye to your own suitcase
+Teach us a board game with nine hundred rules
+Referee a fistfight between two grandmothers at bingo
+Give the school fire safety assembly, as the fire
+Deliver a singing telegram with bad news about a goldfish
+Read someone's palm and find nothing but their grocery list
+Do a cooking demonstration for toast and lose control of it
+Take one giant leap onto the moon and step in something
+Be a substitute teacher who got sent to the wrong room. It's surgery
+Call a square dance that turns into a rescue operation
+Give a locker room speech to the chess team
+Sing the fight song for a school that only teaches napping
+Give a tour of the Grand Canyon. You're terrified of heights
+Hand in your two weeks' notice to the queen bee
+Be a mime who just found out he's allowed to talk
+Chase your hat through somebody else's wedding
+Cross a rope bridge while on the phone with the bank
+Put on a full suit of armor, then realize you need the bathroom
+Teach your grandmother to drive a getaway car
+Bring your new best friend home to meet your parents. It's a moose
+Be a tennis match. All of it
+Be a popcorn kernel giving a brave speech outside the microwave
+Give directions to your house using only things that got torn down
+Be a waiter describing tonight's special, which has escaped
+Be a cuckoo clock that's embarrassed about being late
+Give the king a haircut. Make one mistake
+Defuse a bomb with your dad reading you the instructions
+Walk a very large dog who is walking you
+Get stuck in a sweater during the most important speech of your life
+Win a pie-eating contest and give the victory speech immediately
+Be a mother penguin calling roll for four thousand identical children
+Do the preflight safety demonstration on a pirate ship
+Rob a bank as someone who hates bothering people
+Be a robot vacuum telling a therapist about the stairs
+Host a cooking competition where the only judge is a baby
+Stand trial for stepping on a crack. Your mother's back takes the stand
+Be a circus strongman lifting something that weighs nothing
+Do live play-by-play of your family eating dinner
+Be a cat giving a house tour to a newer cat
+Leave this party by saying goodbye to every single person
+Open a present from your aunt, and love it, whatever it is
+Explain the internet to Abraham Lincoln, who has follow-up questions
+Teach table manners to a classroom of wolves
+Escape from a beanbag chair
+Herd twelve cats into one minivan
+Hold a parent-teacher conference about a child who is clearly a vampire
+Be the last person on Earth, right up until the doorbell rings
+Present the royal baby to the kingdom. It is clearly a ham
+Say yes to a proposal, then notice it was for the person behind you
+Order for the whole table at a restaurant where you can't pronounce anything
+Be a magician's rabbit giving a tell-all interview
+Give a guided tour of your own pockets
+Break up with your barber like it was a twenty-year marriage
+Park an ocean liner while a stranger yells "you've got room"
+Audition for the world's quietest opera
+Be a snail who just won a race, telling reporters how
+Sell a used parachute, slightly nervous about the questions
+Be a garden gnome calling the police on a flamingo
+Put a toddler's shoes on. The toddler is winning
+Eat a very hot soup in front of the queen
+*Give a wedding toast that slowly reveals you dated the groom
+*Teach the tango to someone who's afraid of eye contact
+*Do a cologne commercial for a man who lives with his mother
+*Tell a fortune where tonight's bad decision is already in the room
+*Explain a hickey to your dentist
+*Try to look attractive eating ribs on a first date
+*Host singles' night on a cruise ship where only two people showed up
+*Leave a one-star review for the worst kiss of your life
+*DJ your ex's wedding, and take requests
+*Climb out of a second-floor window in last night's outfit
+*Be a marriage counselor whose own spouse keeps calling
+**Sell a water bed to a couple who insist on testing it
+**Hold a press conference about your retirement from sex
+**Be the GPS for a man who can't find it
+**Give the safety briefing before a very ambitious night in bed
+**Host a cooking show where everything sounds filthy and nothing is
+**Audition to dub the moans in somebody else's movie
+**Return a vibrator without a receipt
+**Explain the birds and the bees, as a bee who's seen too much
+**Try to seduce someone while your leather pants refuse to come off
+**Give the eulogy for your sex drive, with your spouse in the front row
 # twists
 Now whisper the whole thing
 Your mother just walked in
 Something is chasing you. Don't stop
-Switch to slow motion
 There's a bee on your face. Stay calm
 You suddenly have to pee
 Your mic died. Keep going anyway
@@ -745,15 +1078,15 @@ Start crying. Don't explain why
 You just won the lottery
 One arm has its own plans
 You're underwater
-Everything from here on is a secret
-You're now selling something. Work it in
+Point at someone. They pick an animal. You're that animal
+You're now selling a mattress. Work it in
 The king has entered the room
-Do the rest lying down
-No blinking until you're done
+Your shoes are glued to the floor
+Do the rest without moving your lips
 Somebody turned off the gravity
 Now you're the evil twin
 Make every line a question
-You've aged sixty years
+You're now a toddler up way past bedtime
 Hiccups. Big ones, until the end
 Finish it as a silent movie
 Ants. In your pants. Lots of them
@@ -776,8 +1109,7 @@ A judge is deciding your sentence right now
 Your nemesis is in this room. Find them
 Go again from the top, but furious
 The ceiling is getting lower
-You're the understudy and it's opening night
-Whatever you're holding is now a snake
+You're the understudy. You've seen this once
 *Your ex just sat down in the front row
 *You're four drinks deeper than you were
 *Make it sexy. Nobody asked, do it anyway
@@ -793,3 +1125,46 @@ Whatever you're holding is now a snake
 *Shake something. You decide what
 *You just realized you're naked
 *Take off one imaginary garment per line
+Do the rest as an opera
+This just in: you're a news anchor
+You're on a very small boat in very big waves
+Your legs are now spaghetti
+You're proposing to someone in the front row
+Every few words, bark
+It's freezing in here, and getting colder
+You're on a treadmill and somebody keeps speeding it up
+Now explain it to a baby
+You're doing this on a trampoline
+It's your farewell tour. Say goodbye to everybody
+Strong wind. Lean into it
+You're on a tightrope. Don't look down
+Add a dance move to every line
+You've just been crowned. Act like it
+Your left hand is a puppet, and it has opinions
+You're being lowered slowly into a volcano
+You're also the translator. Be both people
+You're twelve feet tall now
+Every line is the last line. Take a bow each time
+Crowd, clap a beat. Performer, keep up
+The crowd finishes your sentences now
+Do the rest with your tongue sticking out
+Keep smiling. Whatever happens, keep smiling
+You're a robot, and your battery is at two percent
+Something in here smells awful. Be polite about it
+Everyone in this audience is a dog
+You're a hologram, and you're glitching
+Somebody's tickling you. Stay professional
+You're now your own backup singer
+You've swallowed a kazoo
+Do the rest as the proudest pigeon alive
+The person on your left is remote-controlling you
+*Somebody just slid you their room key
+*You're the stripper, and this is the wrong house
+*Your zipper is stuck. Fix it while you work
+*This is now a phone call you'll regret
+*Everybody here has seen your search history
+*You locked eyes with your soulmate. Their spouse noticed
+*Slow it down and light some imaginary candles
+*Your in-laws are early and you're wearing a towel
+*You've been overserved, and you're explaining that you're fine
+*Do the rest while putting your clothes back on
