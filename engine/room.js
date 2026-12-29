@@ -10,6 +10,7 @@ export const MAX_PLAYERS = COLORS.length;
 // The city board. Places in a game turn into steps, and a few spaces have opinions.
 export const BOARD = { length: 32, steps: [6, 4, 3, 2, 1], specials: { 5: 3, 11: -4, 14: 4, 19: -3, 22: 3, 27: -5 } };
 export const TOKENS = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach'];
+export const EMOTES = ['haha', 'love', 'wow', 'tomato', 'star']; // thrown at the TV from any phone, any time
 const GRACE = 8000;          // a locked phone still counts as here for this long
 const SAID_COOLDOWN = 45000; // stops someone mashing "I said it"
 const token = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -184,6 +185,7 @@ export class Room {
     const me = this.player(c.id); if (!me) return;
     if (m.t === 'host') { if (me.id === this.hostId) this.host(m.a, m.v); }
     else if (m.t === 'phrase') this.phraseAct(conn, me, m.a, m.v);
+    else if (m.t === 'emote') { if (EMOTES.includes(m.v) && this.now() - (me.emoted ?? 0) >= 450 * this.speed) { me.emoted = this.now(); for (const id of this.tvs) this.send(id, { t: 'emote', id: me.id, v: m.v }); } }
     else if (m.t === 'critter') { if (TOKENS.includes(m.v) && !this.players.some(x => x.critter === m.v && x !== me)) { me.critter = m.v; this.changed(); this.push(); } }
     else if (m.t === 'act' && this.game && !this.paused && this.game.ids.includes(me.id)) this.game.act(me.id, m.a, m.v);
   }

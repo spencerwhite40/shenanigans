@@ -6,6 +6,9 @@ import { upTo } from '../content/util.js';
 const HAND = 7;
 export const blanksIn = t => Math.max(1, (t.match(/_{3,}/g) ?? []).length);
 
+// On family night this topic goes by something Grandma can read out.
+const label = (name, heat) => heat === 0 && name === 'Love & Lust' ? 'Love Life' : name;
+
 export class NeonBlanks extends Game {
   static id = 'blanks'; static title = 'Fill Me In'; static tag = 'Finish the sentence. Make it worse'; static color = '#ff3ea5'; static min = 3; static mins = '10 to 15 min';
   static blurb = ['Your phone deals you seven answer cards. Keep them to yourself.', 'A prompt lights up. Play your best card for it.', 'The room votes, and nobody knows whose card is whose until after.'];
@@ -32,7 +35,7 @@ export class NeonBlanks extends Game {
   playPhase() {
     const t = TOPICS[this.topic ?? Math.floor(this.rng() * TOPICS.length)];
     const lvl = Math.max(0, this.heat - (this.rng() < .6 ? 0 : this.rng() < .7 ? 1 : 2));
-    this.prompt = { topic: t.name, color: t.color, heat: lvl, text: this.draw('blanks' + t.name + lvl, t.levels[lvl]) };
+    this.prompt = { topic: label(t.name, this.heat), color: t.color, heat: lvl, text: this.draw('blanks' + t.name + lvl, t.levels[lvl]) };
     this.plays = {};
     this.go('play', 60, () => this.votePhase(), this.here);
   }
@@ -73,7 +76,7 @@ export class NeonBlanks extends Game {
   }
   tv() {
     const b = super.tv(), common = { r: this.r, rounds: this.rounds, prompt: this.prompt };
-    if (this.phase === 'topic') return { ...b, r: this.r, rounds: this.rounds, topics: TOPICS.map(t => ({ name: t.name, color: t.color })), boss: this.who(this.boss), chosen: this.topic };
+    if (this.phase === 'topic') return { ...b, r: this.r, rounds: this.rounds, topics: TOPICS.map(t => ({ name: label(t.name, this.heat), color: t.color })), boss: this.who(this.boss), chosen: this.topic };
     if (this.phase === 'play') return { ...b, ...common };
     if (this.phase === 'vote') return { ...b, ...common, entries: this.entries.map(e => ({ cards: e.cards })) };
     if (this.phase === 'result') return { ...b, ...common, entries: this.entries.map(e => ({ cards: e.cards, votes: e.votes, who: this.who(e.id) })) };
@@ -82,7 +85,7 @@ export class NeonBlanks extends Game {
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n;
     if (this.phase === 'topic') return id === this.boss
-      ? { ui: 'pick', k, a: 'topic', title: 'You pick the topic', options: TOPICS.map((t, i) => ({ v: i, label: t.name, color: t.color })), chosen: this.topic }
+      ? { ui: 'pick', k, a: 'topic', title: 'You pick the topic', options: TOPICS.map((t, i) => ({ v: i, label: label(t.name, this.heat), color: t.color })), chosen: this.topic }
       : { ui: 'hand', k, idle: `${this.name(this.boss)} is picking the topic`, cards: this.hands[id] };
     if (this.phase === 'play') return { ui: 'hand', k, prompt: this.prompt.text, need: blanksIn(this.prompt.text), cards: this.hands[id], wild: this.wild[id], played: this.plays[id]?.cards ?? null };
     if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: this.prompt.text, sub: 'Vote for the best one. Yours isn\'t on the list.', options: this.entries.filter(e => e.id !== id).map(e => ({ v: e.id, label: e.cards.join(' / ') })), chosen: this.votes[id] ?? null };

@@ -116,3 +116,7 @@ test('board: winners walk further, special spaces bite, first to the end is cham
   assert.deepEqual(r.players.map(x => x.pos), [6, 6, 3, 1]); r.player(id(2)).pos = 2; r.award([{ id: id(2), score: 0 }]); assert.equal(r.player(id(2)).pos, 3); r.player(id(2)).pos = 4; r.award([{ id: id(2), score: 0 }]); assert.equal(r.player(id(2)).pos, 8);
   r.player(id(1)).pos = 30; r.award([{ id: id(1), score: 5 }]); assert.equal(r.champ, id(1)); assert.equal(r.player(id(1)).pos, 32);
 });
+test('people can throw things at the TV, but not flood it', () => {
+  const got = []; const r = new Room({ code: 'EMOT', send: (id, m) => { if (m.t === 'emote') got.push([id, m.v]); } }); r.attachTV('tv', r.tvToken); r.join('a', { name: 'Al' });
+  r.message('a', { t: 'emote', v: 'tomato' }); r.message('a', { t: 'emote', v: 'tomato' }); r.message('a', { t: 'emote', v: '<b>' }); assert.deepEqual(got, [['tv', 'tomato']]); r.close();
+});

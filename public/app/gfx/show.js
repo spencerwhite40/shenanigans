@@ -1,8 +1,8 @@
 // Turns room views into moving pictures. Feed it views, call frame() as often as you like.
 import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix } from './kit.js';
-import { menu, report, how, final, nap, toast, veil, SCENE, COLOR } from './scenes.js';
+import { menu, report, how, final, nap, toast, veil, thrown, SCENE, COLOR } from './scenes.js';
 export class Show {
-  constructor({ ctx, now, image = () => null, sfx = () => {}, qr = '' }) { Object.assign(this, { ctx, now, image, sfx, qr }); this.bits = new Bits(); this.v = null; this.k = null; this.t0 = now(); this.kAt = 0; this.kick = 0; this.first = {}; this.cues = new Set(); this.wipe = null; this.down = false; this.clock = null; this.pan = null; this.pic = new Map(); this.born = now(); this.last = now(); }
+  constructor({ ctx, now, image = () => null, sfx = () => {}, qr = '' }) { Object.assign(this, { ctx, now, image, sfx, qr }); this.bits = new Bits(); this.v = null; this.k = null; this.t0 = now(); this.kAt = 0; this.kick = 0; this.first = {}; this.cues = new Set(); this.wipe = null; this.down = false; this.clock = null; this.pan = null; this.air = []; this.born = now(); this.last = now(); }
   view(v, timer) {
     const T = this.now(), k = v.screen === 'game' ? v.body.k : v.screen, world = v.screen === 'game' ? v.body.game : v.screen;
     if (v.screen === 'menu' && v.moves && JSON.stringify(v.moves) !== this.movesKey) { this.movesKey = JSON.stringify(v.moves); this.pan = { moves: v.moves, at: T + (this.v && this.v.screen !== 'menu' ? 1.4 : .6) }; }
@@ -10,6 +10,7 @@ export class Show {
     if (v.toast && v.toast.n !== this.toastN) { if (this.v || T - this.born > 3) { this.toast = { ...v.toast, at: T }; this.sfx('caught'); } this.toastN = v.toast.n; }
     this.v = v; this.clock = timer ? { ...timer, at: T } : null;
   }
+  emote(id, kind) { const p = this.v?.people.find(q => q.id === id); if (!p) return; const T = this.now(); this.air = this.air.filter(e => T - e.at < 3.4).slice(-26); this.air.push({ p, kind, at: T, x: 120 + Math.random() * 1360, y: kind === 'tomato' ? 440 + Math.random() * 170 : 150 + Math.random() * 330, r: Math.random() - .5 }); }
   // Where each piece is right now, while places from the last game get walked off.
   moves(T) { const o = {}; if (!this.pan) return o; this.pan.moves.forEach((m, i) => { const t = T - this.pan.at - i * .55, d1 = Math.abs(m.mid - m.from) * .3, d2 = m.to !== m.mid ? .9 : 0; if (t < 0) o[m.id] = { pos: m.from, moving: false }; else if (t < d1) o[m.id] = { pos: lerp(m.from, m.mid, t / d1), moving: true }; else if (t < d1 + .35 + d2) o[m.id] = { pos: d2 ? lerp(m.mid, m.to, E.io(clamp((t - d1 - .35) / d2))) : m.to, moving: true, sliding: true }; }); return o; }
   frame(pw, ph) {
@@ -20,6 +21,7 @@ export class Show {
       since: (id, on) => { if (!on) { delete this.first[id]; return 0; } return T - (this.first[id] ??= T); }, cue: (at0, id, fn) => { if (t >= at0 && !this.cues.has(id)) { this.cues.add(id); if (t < at0 + 1.5) fn(); } } };
     this._m = null; const fn = v.screen === 'menu' ? menu : v.screen === 'report' ? report : b.phase === 'nap' ? nap : SCENE[b.game]?.[b.phase] ?? (b.phase === 'how' ? how : b.phase === 'final' ? final : null);
     if (fn) { c.save(); fn(c, x); c.restore(); }
+    this.air = this.air.filter(e => T - e.at < 3.4); for (const e of this.air) thrown(c, e, T - e.at);
     this.bits.step(dt); this.bits.draw(c);
     if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
     if (this.down) veil(c, 'Hang on', 'Waking the game back up. Your spot is saved.', T, B); else if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : 'The host can start it again from their phone.', T, B);

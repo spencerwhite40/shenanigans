@@ -23,6 +23,7 @@ function tv() {
       if (m.t === 'opened') { room = { code: m.code, token: m.token, at: Date.now(), save: room?.save }; store.set('na-tv', room); if (!ui) { sound.start(); el.className = ''; ui = mountTV(el, conn, { qr: `/qr/${m.code}.svg` }); } }
       else if (m.t === 'save') { room.save = m.blob; store.set('na-tv', room); }
       else if (m.t === 'view') ui?.view(m.v, m.timer);
+      else if (m.t === 'emote') ui?.emote(m);
       else if (m.t === 'err' || m.t === 'bye') { conn.stop(); if (m.gone) store.del('na-tv'); tv(); }
     };
   }

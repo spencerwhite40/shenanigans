@@ -46,7 +46,7 @@ export class WhoSaidThat extends Game {
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
     if (this.phase === 'write') return { ui: 'write', k, a: 'text', title: this.q, sub: 'Tell the truth. Try not to sound like yourself.', max: 90, placeholder: 'Your answer', sent: this.done.has(id), text: this.said[id] ?? '' };
-    if (this.phase === 'guess') { const own = id === this.by; return { ui: 'pick', k, a: 'guess', title: this.said[this.by], sub: own ? 'That\'s yours. Tap anybody and look innocent.' : 'Who said that?', options: this.here.filter(x => x !== id).map(x => ({ v: x, label: this.name(x), color: this.person(x).color })), chosen: this.guess[id] ?? null }; }
+    if (this.phase === 'guess') { const own = id === this.by; return { ui: 'pick', k, a: 'guess', title: this.said[this.by], sub: own ? 'That\'s yours. Tap anybody and look innocent.' : 'Who said that?', options: this.here.filter(x => x !== id).map(x => ({ v: x, label: this.name(x), color: this.person(x).color, critter: this.person(x).critter })), chosen: this.guess[id] ?? null }; }
     if (this.phase === 'reveal') { const own = id === this.by, ok = this.right.includes(id); return { ...b, title: own ? (this.fooled ? 'You fooled everybody' : `${this.right.length} of them know you`) : ok ? 'Got it' : 'Nope', sub: own && this.fooled ? 'Two spaces ahead.' : ok ? 'One space ahead.' : own ? '' : `That was ${this.name(this.by)}.`, mood: ok || (own && this.fooled) ? 'good' : '' }; }
     return b;
   }

@@ -20,6 +20,7 @@ export const S = {
   lock: t => { tone(t, 240, .09, { type: 'square', vol: .07, to: 420, cut: 2200 }); tone(t + .07, 620, .12, { vol: .1 }); },
   phase: t => { hiss(t, .35, { f: 500, to: 5000, vol: .09 }); run(t + .06, [57, 64, 69], .05, { type: 'sawtooth', vol: .05, len: .35, cut: 1800 }); },
   whoosh: t => hiss(t, .28, { f: 400, to: 3800, vol: .14 }), slide: t => { hiss(t, .4, { f: 3000, to: 300, vol: .12 }); run(t + .05, [60, 67, 72], .06, { type: 'square', vol: .05, len: .3, cut: 2400 }); },
+  splat: t => { hiss(t + .3, .22, { f: 700, to: 180, type: 'lowpass', vol: .4 }); tone(t, 700, .3, { type: 'sine', vol: .05, to: 260 }); tone(t + .3, 170, .16, { vol: .2, to: 60 }); },
   card: t => { hiss(t, .09, { f: 2600, vol: .16 }); tone(t, 180, .06, { vol: .1, to: 90 }); }, pop: t => tone(t, 300, .11, { type: 'sine', vol: .2, to: 760 }),
   roll: t => { for (let i = 0; i < 26; i++) hiss(t + i * .05, .06, { f: 900, type: 'lowpass', vol: .05 + i * .0055 }); },
   cash: t => { hiss(t, .12, { f: 5200, vol: .12 }); run(t + .05, [88, 93], .09, { type: 'square', vol: .07, len: .5, cut: 5000 }); for (let i = 0; i < 9; i++) tone(t + .2 + i * .06, 1700 + Math.random() * 1700, .12, { vol: .035 }); tone(t, 90, .3, { vol: .2, to: 45 }); },

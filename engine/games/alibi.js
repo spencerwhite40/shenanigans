@@ -70,7 +70,7 @@ export class BadAlibi extends Game {
     if (this.phase === 'role') return { ui: 'role', k, you, ready: this.done.has(id) };
     if (this.phase === 'question') return { ui: 'ask', k, mine: id === this.up, name: this.name(this.up), ask: this.questions[this.q % this.questions.length], gut: this.gut[this.up][id] ?? null, done: this.done.has(id), you };
     if (this.phase === 'talk') return { ui: 'talk', k, you, ready: this.done.has(id) };
-    if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: did ? 'Accuse somebody. Look sure' : 'Who did it?', options: this.here.filter(x => x !== id).map(x => ({ v: x, label: this.name(x), sub: this.part[x], color: this.person(x).color })), chosen: this.votes[id] ?? null, you };
+    if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: did ? 'Accuse somebody. Look sure' : 'Who did it?', options: this.here.filter(x => x !== id).map(x => ({ v: x, label: this.name(x), sub: this.part[x], color: this.person(x).color, critter: this.person(x).critter })), chosen: this.votes[id] ?? null, you };
     if (this.phase === 'verdict') return { ...b, title: 'Votes are in' };
     if (this.phase === 'truth') { const win = did ? !this.caught : this.caught; return { ...b, title: did ? (win ? 'You got away with it' : 'They got you') : this.caught ? 'You caught them' : 'They fooled you', mood: win ? 'good' : '' }; }
     return b;
