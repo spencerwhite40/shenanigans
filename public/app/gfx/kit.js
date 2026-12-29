@@ -59,17 +59,19 @@ function lay(c, s, w, h, { f = 'hand', wt = '', max = 90, min = 18, lh = 1.14, f
     const card = fills?.[bi++]?.replace(/[.]$/, ''); if (card == null) { words.push({ pre: m[1], blank: true, post: m[3] }); continue; }
     const parts = card.split(/\s+/); parts.forEach((p, i) => words.push({ t: p, mark: true, pre: i ? '' : m[1], post: i === parts.length - 1 ? m[3] : '', first: !i, last: i === parts.length - 1 }));
   }
-  let best = null;
-  for (let size = max; size >= min; size -= size > 60 ? 4 : 2) {
-    c.font = font(f, size, wt); const sp = size * .27, lines = [[]]; let x = 0, wide = 0, ok = true;
+  const wrap = (size, w) => {
+    const sp = size * .27, lines = [[]]; let x = 0, wide = 0, ok = true;
     for (const wd of words) {
-      const ww = wd.blank ? c.measureText(wd.pre).width + size * blank + c.measureText(wd.post).width : c.measureText((wd.pre ?? '') + wd.t + (wd.post ?? '')).width; if (ww > w) { ok = false; }
+      const ww = wd.ww ??= wd.blank ? c.measureText(wd.pre).width + size * blank + c.measureText(wd.post).width : c.measureText((wd.pre ?? '') + wd.t + (wd.post ?? '')).width; if (ww > w) ok = false;
       if (x && x + sp + ww > w) { wide = Math.max(wide, x); lines.push([]); x = 0; }
       const px = x ? x + sp : 0; lines.at(-1).push({ ...wd, x: px, w: ww }); x = px + ww; lines.at(-1).w = x;
     }
-    wide = Math.max(wide, x); best = { size, lines, wide, high: lines.length * size * lh, lh, sp };
-    if (ok && best.high <= h) break;
-  }
+    return { size, lines, wide: Math.max(wide, x), high: lines.length * size * lh, lh, sp, ok };
+  };
+  let best = null;
+  for (let size = max; size >= min; size -= size > 60 ? 4 : 2) { c.font = font(f, size, wt); for (const wd of words) delete wd.ww; best = wrap(size, w); if (best.ok && best.high <= h) break; }
+  // Even out the lines, so nothing ends on one lonely word.
+  if (best && best.lines.length > 1 && best.lines.length < 7) { let lo = best.wide / best.lines.length, hi = best.wide; for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2, q = wrap(best.size, mid); if (q.ok && q.lines.length === best.lines.length) { hi = mid; best = q; } else lo = mid; } }
   if (laid.size > 300) laid.clear(); laid.set(key, best); return best;
 }
 export function para(c, s, x, y, w, h, o = {}) {

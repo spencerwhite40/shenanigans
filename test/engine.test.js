@@ -123,3 +123,7 @@ test('people can throw things at the TV, but not flood it', () => {
 test('every winner screen can hand out awards, and they name people still in the room', async () => {
   for (const G of GAMES.filter(g => g.id !== 'lowball')) { const p = party(6); p.room.settings.length = 'short'; p.room.host('select', G.id); p.room.start(); await playOut(p); const got = p.view('tv').body; assert.ok(Array.isArray(got.awards), G.title); for (const a of got.awards) { assert.ok(a.title && a.text && a.who.name !== 'Gone', G.title); assert.ok(!('id' in a)); } }
 });
+test('a game that breaks goes back to the menu instead of freezing the night', async () => {
+  const p = party(4), r = p.room, log = console.error; r.host('select', 'whosaid'); r.start(); r.game.nextLine = r.game.ask = () => { throw new Error('on purpose'); }; console.error = () => {}; r.setTimer(1, () => { throw new Error('on purpose'); });
+  await wait(60); console.error = log; assert.equal(p.view('tv').screen, 'menu'); r.host('select', 'lowball'); r.start(); assert.equal(p.view('tv').screen, 'game'); r.close();
+});

@@ -147,7 +147,7 @@ a very long receipt
 competitive grieving
 a car alarm with feelings
 a crockpot left on since spring
-a public access exorcism
+*a public access exorcism
 an electric scooter and no future
 the last working fax machine
 karaoke with no music and no lyrics

@@ -61,7 +61,7 @@ as a smoker of sixty years
 as Owen Wilson
 as a robot catching feelings
 as Sean Connery
-as a preacher in the middle of an exorcism
+*as a preacher in the middle of an exorcism
 as someone being chased by a goose
 as someone trying not to wake a baby
 as an opera singer with the hiccups
@@ -95,7 +95,7 @@ the person sitting closest to you
 `, ACTS.standup);
 export const BITS = lines(`
 Sell the room a used toothbrush like it's a luxury car
-Give the weather forecast for hell
+*Give the weather forecast for hell
 Do a cooking show where the ingredient is whatever's closest to you
 Give a halftime speech to a team that's losing 84 to 3
 Perform a one-person soap opera. Every character is furious

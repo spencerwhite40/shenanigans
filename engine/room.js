@@ -171,7 +171,7 @@ export class Room {
     this.timer = { id: ++this.toastN, total, left: total, ends: this.now() + total, fn };
     if (!this.paused) this.arm();
   }
-  arm() { const t = this.timer; if (!t) return; t.ends = this.now() + t.left; t.h = setTimeout(() => { if (this.timer === t && !this.paused) { this.timer = null; t.fn?.(); } }, t.left); }
+  arm() { const t = this.timer; if (!t) return; t.ends = this.now() + t.left; t.h = setTimeout(() => { if (this.timer === t && !this.paused) { this.timer = null; try { t.fn?.(); } catch (x) { console.error('a game stopped', x); this.end(); this.shout('That one tripped over its own feet', 'Back to the menu. Pick another.'); this.push(); } } }, t.left); }
   hurry(ms) { const t = this.timer; if (!t || this.paused) return; const left = t.ends - this.now(); if (left > ms * this.speed) { clearTimeout(t.h); t.left = ms * this.speed; t.id = ++this.toastN; t.total = t.left; this.arm(); } }
   pause(why) { if (this.paused) return; this.paused = why; const t = this.timer; if (t) { clearTimeout(t.h); t.left = Math.max(300, t.ends - this.now()); } }
   resume() { if (!this.paused) return; this.paused = null; this.arm(); }
