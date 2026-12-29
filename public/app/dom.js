@@ -40,6 +40,6 @@ export function clock(root, onTick) {
   setInterval(draw, 150);
   return { set(x) { if (x?.id !== t?.id) lastS = null; t = x; at = performance.now(); draw(); } };
 }
-export const blankify = (text, cards = null) => { let i = 0; return h`${text.split(/_{3,}/).map((s, j, a) => j < a.length - 1 ? h`${s}${cards?.[i] != null ? h`<mark>${strip(cards[i++])}</mark>` : raw('<i class="blank" role="img" aria-label="blank"></i>')}` : s)}`; };
+export const blankify = (text, cards = null) => { let i = 0; return h`${text.split(/_{3,}/).map((s, j) => { const tail = j ? s.match(/^[^\s\w]+/)?.[0] ?? '' : ''; return h`${j ? h`<span class="nb">${cards?.[i] != null ? h`<mark>${strip(cards[i++])}</mark>` : raw('<i class="blank" role="img" aria-label="blank"></i>')}${tail}</span>` : ''}${s.slice(tail.length)}`; })}`; };
 const strip = s => s.replace(/[.]$/, '');
 

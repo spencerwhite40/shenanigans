@@ -16,6 +16,7 @@ export function connect() {
     setTimeout(() => { if (g !== gen || c.up || c.dead) return; asking(l => { if (g === gen && !c.up) { spare = true; a.stop(); } opened(l, g); }, l => link === l ? lost(l, g) : both(l), got); }, 2500);
   };
   c.send = m => { if (!link || !c.up) return false; return link.send(m); };
+  c.retry = () => { if (!c.up && !c.dead) { tries = 0; open(); } };
   c.stop = () => { c.dead = true; clearTimeout(timer); link?.stop(); };
   // A line can die without a word when a phone sleeps or changes networks. No answer to a ping means start over.
   const check = () => { const l = link, at = Date.now(); if (!c.up || !c.send({ t: 'ping' })) return; setTimeout(() => { if (l !== link || !c.up || c.dead || heard >= at || document.visibilityState !== 'visible') return; link = null; c.up = false; c.onstate?.(false); tries = 0; open(); l.stop(); }, 4000); };
@@ -38,7 +39,9 @@ export function asking(up, down, got) {
   post('/line', '').then(async r => { if (!r.ok) throw 0; id = (await r.json()).id; if (dead) return; listen(); up(l); }).catch(end); return l;
 }
 export const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } } };
+let awake = false;
+export const canStayAwake = () => 'wakeLock' in navigator;
 export async function keepAwake() {
-  let held = null; const get = async () => { if (held && !held.released) return; try { held = await navigator.wakeLock?.request('screen') ?? null; } catch { /* some phones only allow it after a tap */ } };
+  if (awake) return; awake = true; let held = null; const get = async () => { if (held && !held.released) return; try { held = await navigator.wakeLock?.request('screen') ?? null; } catch { /* some phones only allow it after a tap */ } };
   get(); document.addEventListener('click', get); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && get());
 }

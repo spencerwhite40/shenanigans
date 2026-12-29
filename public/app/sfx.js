@@ -1,12 +1,18 @@
 // Every sound and every song is made on the spot, so there are no audio files to license or load.
-let ctx = null, bus = null, duck = null, music = null, noise = null, on = true, muted = false;
+let ctx = null, bus = null, duck = null, music = null, noise = null;
+// How loud this screen was last time. 0 to 1, and off.
+const kept = (() => { try { return JSON.parse(localStorage.getItem('na-sound')) ?? {}; } catch { return {}; } })(); let on = kept.on ?? true, loud = kept.loud ?? 1;
+const keep = () => { try { localStorage.setItem('na-sound', JSON.stringify({ on, loud })); } catch { /* private mode */ } if (bus) bus.gain.setTargetAtTime(on ? .85 * loud * loud : 0, ctx.currentTime, .05); };
 export function rig(c) { // also used by the offline sound check
-  ctx = c; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6; bus = c.createGain(); bus.gain.value = .85; bus.connect(comp).connect(c.destination); duck = c.createGain(); duck.gain.value = 0; duck.connect(bus);
+  ctx = c; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6; bus = c.createGain(); bus.gain.value = on ? .85 * loud * loud : 0; bus.connect(comp).connect(c.destination); duck = c.createGain(); duck.gain.value = 0; duck.connect(bus);
   noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
 export const sound = {
-  start() { try { if (!ctx) rig(new (window.AudioContext || window.webkitAudioContext)()); ctx.resume(); } catch { ctx = null; } if (ctx && !music) loop(); },
-  get on() { return on; }, toggle() { on = !on; if (bus) bus.gain.setTargetAtTime(on ? .85 : 0, ctx.currentTime, .05); return on; },
+  start() { try { if (!ctx) rig(new (window.AudioContext || window.webkitAudioContext)()); ctx.resume()?.catch?.(() => {}); } catch { ctx = null; bus = duck = null; } if (ctx && !music) loop(); },
+  // 'none' when this browser has no sound at all, 'blocked' until somebody taps the page.
+  get state() { return !(window.AudioContext || window.webkitAudioContext) ? 'none' : ctx?.state === 'running' ? 'on' : 'blocked'; },
+  get on() { return on; }, toggle() { on = !on; keep(); return on; },
+  get loud() { return loud; }, louder(d) { loud = Math.max(.2, Math.min(1, Math.round((loud + d) * 10) / 10)); if (d > 0) on = true; keep(); return loud; },
   play(name) { if (!ctx || !on || ctx.state !== 'running') return; try { S[name]?.(ctx.currentTime); } catch { /* one lost beep is fine */ } },
   song(id, vol = 1) { if (want.id === id && want.vol === vol) return; if (want.id !== id) { want.at = null; step = 0; } want.id = id; want.vol = vol; if (duck) duck.gain.setTargetAtTime(id ? .32 * vol : 0, ctx.currentTime, .25); },
 };

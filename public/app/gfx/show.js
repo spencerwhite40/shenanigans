@@ -1,5 +1,5 @@
 // Turns room views into moving pictures. Feed it views, call frame() as often as you like.
-import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix } from './kit.js';
+import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix, rr, text, font } from './kit.js';
 import { menu, report, how, final, nap, toast, veil, thrown, SCENE, COLOR } from './scenes.js';
 // While there's something to read or a big reveal, thrown things keep to the edges.
 const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap']);
@@ -16,6 +16,11 @@ export class Show {
       y: kind === 'tomato' ? 440 + Math.random() * 170 : 150 + Math.random() * 330, r: Math.random() - .5 }); }
   // Where each piece is right now, while places from the last game get walked off.
   moves(T) { const o = {}; if (!this.pan) return o; this.pan.moves.forEach((m, i) => { const t = T - this.pan.at - i * .55, d1 = Math.abs(m.mid - m.from) * .3, d2 = m.to !== m.mid ? .9 : 0; if (t < 0) o[m.id] = { pos: m.from, moving: false }; else if (t < d1) o[m.id] = { pos: lerp(m.from, m.mid, t / d1), moving: true }; else if (t < d1 + .35 + d2) o[m.id] = { pos: d2 ? lerp(m.mid, m.to, E.io(clamp((t - d1 - .35) / d2))) : m.to, moving: true, sliding: true }; }); return o; }
+  // Down to the last few people: say who everybody is waiting for, under the room code.
+  late(c, v, b, t) {
+    const w = v.screen === 'game' ? v.waiting : null, n = v.people.length; if (!w?.length || v.paused || t < 4 || w.length > 3 || (w.length === n && t < 20)) return;
+    const s = `Waiting on ${w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : `${w[0]} and 2 more`}`; c.save(); c.font = font('ui', 24, '700'); const wd = Math.min(420, c.measureText(s).width + 40); rr(c, 28, 84, wd, 44, 22); fill(c, 'rgba(18,6,34,.82)'); text(c, s, 28 + wd / 2, 114, { size: 24, w: 700, color: '#ffe9a8', max: wd - 30 }); c.restore();
+  }
   frame(pw, ph) {
     const T = this.now(), dt = Math.min(.05, Math.max(0, T - this.last)), c = this.ctx; this.last = T; const s = Math.min(pw / W, ph / H), ox = (pw - W * s) / 2, oy = (ph - H * s) / 2, sc = Math.round(s * 100) / 100; if (Math.abs(sc - env.scale) > .02) { forget(); env.scale = sc; }
     const B = { x0: -ox / s, y0: -oy / s, x1: W + ox / s, y1: H + oy / s }; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = INK; c.fillRect(0, 0, pw, ph); this.kick *= .86; const kx = Math.sin(T * 71) * this.kick, ky = Math.cos(T * 83) * this.kick; c.setTransform(s, 0, 0, s, ox + kx * s, oy + ky * s); c.lineJoin = c.lineCap = 'round';
@@ -27,7 +32,8 @@ export class Show {
     this.air = this.air.filter(e => T - e.at < 3.4); for (const e of this.air) thrown(c, e, T - e.at);
     this.bits.step(dt); this.bits.draw(c);
     if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
-    if (this.down) veil(c, 'Hang on', 'Waking the game back up. Your spot is saved.', T, B); else if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : 'The host can start it again from their phone.', T, B);
+    this.late(c, v, b, t);
+    if (this.down) { this.downAt ??= T; const gap = T - this.downAt; if (gap > 2) veil(c, 'Hang on', gap > 20 ? 'Still trying. Check the internet on this screen. Nothing is lost.' : 'Getting back to the game. Nothing is lost.', T, B); } else { this.downAt = null; if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : `${v.people.find(p => p.host)?.name ?? 'The host'} can start it again, or press Resume here.`, T, B); }
     if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.moveTo(800 + 1150 * E.io(n) + 1, 450); c.arc(800, 450, 1150 * E.io(n) + 1, 0, Math.PI * 2, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
   }
 }
