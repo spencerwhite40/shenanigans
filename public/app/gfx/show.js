@@ -19,7 +19,7 @@ export class Show {
   // Down to the last few people: say who everybody is waiting for, under the room code.
   late(c, v, b, t) {
     const w = v.screen === 'game' ? v.waiting : null, n = v.people.length; if (!w?.length || v.paused || t < 4 || w.length > 3 || (w.length === n && t < 20)) return;
-    const s = `Waiting on ${w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : `${w[0]} and 2 more`}`; c.save(); c.font = font('ui', 24, '700'); const wd = Math.min(420, c.measureText(s).width + 40); rr(c, 28, 84, wd, 44, 22); fill(c, 'rgba(18,6,34,.82)'); text(c, s, 28 + wd / 2, 114, { size: 24, w: 700, color: '#ffe9a8', max: wd - 30 }); c.restore();
+    const s = `Waiting on ${w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : `${w[0]} and 2 more`}`; c.save(); c.font = font('ui', 24, '700'); const wd = Math.min(350, c.measureText(s).width + 40); rr(c, 28, 84, wd, 44, 22); fill(c, 'rgba(18,6,34,.82)'); text(c, s, 28 + wd / 2, 114, { size: 24, w: 700, color: '#ffe9a8', max: wd - 30 }); c.restore();
   }
   frame(pw, ph) {
     const T = this.now(), dt = Math.min(.05, Math.max(0, T - this.last)), c = this.ctx; this.last = T; const s = Math.min(pw / W, ph / H), ox = (pw - W * s) / 2, oy = (ph - H * s) / 2, sc = Math.round(s * 100) / 100; if (Math.abs(sc - env.scale) > .02) { forget(); env.scale = sc; }

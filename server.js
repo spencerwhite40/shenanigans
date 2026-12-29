@@ -97,7 +97,7 @@ function line(req, io) {
         else if (m.t === 'tv' || m.t === 'join') {
           const f = find(m.code, m.save, origin); if (!f) return say({ t: 'err', err: m.t === 'tv' ? 'That room has closed. Start a new one.' : 'No room with that code. Check the TV.', gone: true });
           if (m.t === 'tv') { // A new screen can take over with just the code, once the old one is off.
-            if (m.token !== f.room.tvToken && (m.token || f.room.tvs.length)) return say({ t: 'err', err: m.token ? 'That screen isn\'t part of this room.' : 'That room is still on another screen. Close it there first.', gone: true }); e = f; say({ t: 'opened', code: f.room.code, token: f.room.tvToken }); f.room.attachTV(id, f.room.tvToken); }
+            if (m.token !== f.room.tvToken && (m.token || f.room.tvs.length)) return say({ t: 'err', err: m.token ? 'That screen isn\'t part of this room.' : 'That room is still on another screen. Close it there first. If you just did, wait half a minute.', gone: true }); e = f; say({ t: 'opened', code: f.room.code, token: f.room.tvToken }); f.room.attachTV(id, f.room.tvToken); }
           else { const orig = f.room.send; let early = []; f.room.send = (c, x) => c === id ? early.push(x) : orig(c, x); const r = f.room.join(id, { name: m.name, token: typeof m.token === 'string' ? m.token : null }); f.room.send = orig; if (r.err) return say({ t: 'err', ...r }); e = f; say({ t: 'joined', id: r.id, token: r.token }); early.forEach(say); }
         }
       } catch (x) { console.error('message failed', x); }

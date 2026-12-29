@@ -33,4 +33,10 @@ Then open http://localhost:3000/tv. Phones on the same Wi-Fi use the address it 
 - Rooms live in memory. Every phone and the TV also keep a sealed copy of the room, so a restarted server picks the round up again. `SECRET` seals those copies: keep it the same between deploys.
 - Photos stay in memory, lose their location data, and are deleted when the game ends.
 
+## Running the night
+
+- The host's phone (or a mouse, keyboard or remote on the TV) can pause, skip, start over, switch games, end a game, change heat and length between games, hand over the host job and remove people. If the host's phone is gone for 20 seconds, somebody else becomes host.
+- TV keys: arrows and Enter walk through the buttons, left and right pick a game on the menu, `M` mutes, `F` is full screen, `P` pauses.
+- Tap your own face on the phone to rename yourself, change character, add a second or third player on the same phone, or leave.
+
 `npm test` plays every game start to finish with pretend phones, including dropouts and a server that dies mid-game.
