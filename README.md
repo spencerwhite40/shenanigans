@@ -14,7 +14,7 @@ A party game for one shared screen and everybody's phones. Open `/tv` on the TV 
 
 A game already going can move to another screen: close the first one, then type the code at `/tv`.
 
-Three to ten players. The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
+Three to fifteen players. Past eight, No Talent Required goes on in pairs; past ten, Bad Alibi has eight suspects and a jury. The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
 
 ## Run it
 

@@ -8,9 +8,10 @@ export class PullThePlug extends Game {
   static blurb = ['One at a time, you get a ridiculous act to perform out loud.', 'Everybody else holds a plug. When more than half are pulled, the lights go out.', 'Last the whole time and the room rates you.'];
 
   start() {
-    this.order = this.shuffle(this.here); this.i = -1; this.log = {};
+    this.order = this.shuffle(this.here); this.i = -1; this.log = {}; this.turn = 0;
+    this.duo = this.here.length > 8; // a big room performs in pairs, or it takes all night
     this.secs = this.short ? 40 : 60;
-    this.how('No Talent Required', PullThePlug.blurb, () => this.nextUp());
+    this.how('No Talent Required', this.duo ? ['Two at a time, you get a ridiculous act to perform out loud, together.', PullThePlug.blurb[1], 'Last the whole time and the room rates you both.'] : PullThePlug.blurb, () => this.nextUp());
   }
   makeAct() {
     const r = this.rng();
@@ -23,49 +24,57 @@ export class PullThePlug extends Game {
     do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
     // Phone gone? Somebody who's here goes first, and they get their turn at the end.
     const j = this.order.findIndex((id, n) => n >= this.i && this.room.isHere(id)); if (j > this.i) this.order.push(...this.order.splice(this.i, j - this.i));
-    this.star = this.order[this.i]; this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
+    this.star = this.order[this.i]; this.mate = null; this.turn++;
+    if (this.duo) { const m = this.order.findIndex((id, n) => n > this.i && this.person(id) && this.room.isHere(id)); if (m > 0) { this.order.splice(this.i + 1, 0, ...this.order.splice(m, 1)); this.mate = this.order[++this.i]; } }
+    this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
     this.go('offer', 20, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
   }
-  get crowd() { return this.here.filter(id => id !== this.star && this.room.isHere(id)); }
+  on(id) { return id === this.star || id === this.mate; }
+  get acts() { return [this.star, this.mate].filter(id => id && this.person(id)); }
+  get names() { return this.acts.map(id => this.name(id)).join(' and ') || 'Somebody'; }
+  get crowd() { return this.here.filter(id => !this.on(id) && this.room.isHere(id)); }
   get limit() { return Math.floor(this.crowd.length / 2) + 1; }
   show() {
     // Vanished before the curtain: one more chance at the end of the line.
-    if (!this.room.isHere(this.star)) { if (!(this.missed ??= []).includes(this.star)) { this.missed.push(this.star); this.order.push(this.star); } return this.nextUp(); }
+    // One of a pair gone? The other one carries the act.
+    const up = this.acts.filter(id => this.room.isHere(id));
+    for (const id of this.acts) if (!up.includes(id) && !(this.missed ??= []).includes(id)) { this.missed.push(id); this.order.push(id); }
+    if (!up.length) return this.nextUp(); [this.star, this.mate = null] = up;
     this.twist = null; this.go('perform', this.secs, () => this.rate());
     // Halfway through, the TV makes it harder.
     const star = this.star, n = this.n; setTimeout(() => { if (this.n === n && this.star === star && this.phase === 'perform') { this.twist = this.draw('twists', upTo(TWISTS, this.heat)).text; this.room.push(); } }, this.secs * 480 * this.room.speed);
   }
   lasted() { return Math.min(this.secs, Math.round((this.room.skipped?.at ?? this.room.spent()) / 1000 / this.room.speed)); }
   blackout() {
-    this.time = this.lasted(); this.cut = true; this.score[this.star] += this.time * 2;
+    this.time = this.lasted(); this.cut = true; for (const id of this.acts) this.score[id] += this.time * 2;
     this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
-    if (!this.room.skipped && this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time };
+    if (!this.room.skipped && this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time, mate: this.mate };
     this.go('blackout', 7, () => this.nextUp());
   }
   // Skipped by the host partway: that's lights out, with points for the time they did.
-  rate() { if (this.room.skipped && this.lasted() < this.secs - 2) return this.blackout(); this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => id !== this.star)); }
+  rate() { if (this.room.skipped && this.lasted() < this.secs - 2) return this.blackout(); this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => !this.on(id))); }
   tally() {
     const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
-    this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); if (this.star in this.score) this.score[this.star] += this.gain;
-    if (this.gain > (this.hit?.gain ?? 0)) this.hit = { id: this.star, gain: this.gain, act: this.actOn.text };
+    this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); for (const id of this.acts) this.score[id] += this.gain;
+    if (this.gain > (this.hit?.gain ?? 0)) this.hit = { id: this.star, gain: this.gain, act: this.actOn.text, mate: this.mate };
     this.go('rated', 7, () => this.nextUp());
   }
-  awards() { return [this.hit && { id: this.hit.id, title: 'Act of the night', text: this.hit.act }, this.quick && { id: this.quick.id, title: 'Shortest career', text: `${this.quick.time} seconds in show business` }]; }
-  left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (id === this.star && ['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) this.nextUp(); }
+  awards() { return [this.hit && { id: this.hit.id, title: 'Act of the night', text: (this.hit.mate ? `With ${this.name(this.hit.mate)}: ` : '') + this.hit.act }, this.quick && { id: this.quick.id, title: 'Shortest career', text: `${this.quick.time} seconds in show business${this.quick.mate ? `, with ${this.name(this.quick.mate)}` : ''}` }]; }
+  left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (!this.on(id) || !['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) return; if (this.star === id && !this.mate) return void this.nextUp(); if (this.star === id) this.star = this.mate; this.mate = null; if (this.phase === 'offer') this.need = [this.star]; this.room.push(); }
   act(id, a, v) {
     super.act(id, a, v);
-    if (this.phase === 'offer' && a === 'act' && id === this.star && Number.isInteger(v) && this.offers[v]) { this.actOn = this.offers[v]; this.mark(id); }
+    if (this.phase === 'offer' && a === 'act' && this.on(id) && Number.isInteger(v) && this.offers[v]) { this.actOn = this.offers[v]; this.mark(this.star); }
     // The first ten seconds are safe, so everybody gets a chance to be bad.
-    if (this.phase === 'perform' && a === 'plug' && id !== this.star && this.lasted() >= 10 && this.room.now() - (this.tapped?.[id] ?? 0) >= 500 * this.room.speed) {
+    if (this.phase === 'perform' && a === 'plug' && !this.on(id) && this.lasted() >= 10 && this.room.now() - (this.tapped?.[id] ?? 0) >= 500 * this.room.speed) {
       (this.tapped ??= {})[id] = this.room.now(); // a double tap counts once
       this.pulled.has(id) ? this.pulled.delete(id) : this.pulled.add(id);
       if ([...this.pulled].filter(x => this.crowd.includes(x)).length >= this.limit) this.blackout(); else this.room.push();
     }
-    if (this.phase === 'rate' && a === 'rate' && id !== this.star && [0, 1, 2, 3].includes(v)) { this.rates[id] = v; this.mark(id); }
+    if (this.phase === 'rate' && a === 'rate' && !this.on(id) && [0, 1, 2, 3].includes(v)) { this.rates[id] = v; this.mark(id); }
   }
   tv() {
     const b = super.tv(); if (['how', 'final'].includes(this.phase)) return b;
-    const c = { star: this.who(this.star), r: this.i + 1, rounds: this.order.length, act: this.phase === 'offer' ? null : this.actOn };
+    const c = { star: this.who(this.star), mate: this.mate ? this.who(this.mate) : null, names: this.names, r: this.turn, rounds: this.turn + Math.ceil((this.order.length - 1 - this.i) / (this.duo ? 2 : 1)), act: this.phase === 'offer' ? null : this.actOn };
     if (this.phase === 'perform') return { ...b, ...c, secs: this.secs, crowd: this.crowd.map(id => ({ ...this.who(id), out: this.pulled.has(id) })), limit: this.limit, twist: this.twist };
     if (this.phase === 'blackout') return { ...b, ...c, time: this.time };
     if (this.phase === 'rated') return { ...b, ...c, avg: this.avg, gain: this.gain, word: RATE[Math.round(this.avg)][0] };
@@ -73,9 +82,9 @@ export class PullThePlug extends Game {
   }
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
-    const star = id === this.star, n = this.name(this.star);
-    if (this.phase === 'offer') return star ? { ui: 'pick', k, a: 'act', title: 'You\'re up. Pick your act', options: this.offers.map((o, i) => ({ v: i, label: o.text, sub: o.kind })), chosen: this.actOn ? this.offers.indexOf(this.actOn) : null } : { ui: 'wait', k, title: `${n} is up next`, sub: 'Get comfortable. Find your plug.' };
-    if (this.phase === 'curtain') return { ui: 'wait', k, title: star ? 'Stand up' : 'Here we go', sub: star ? this.actOn.text : '' , mood: star ? 'good' : '' };
+    const star = this.on(id), n = this.names, pal = star && this.acts.find(x => x !== id), two = this.acts.length > 1;
+    if (this.phase === 'offer') return star ? { ui: 'pick', k, a: 'act', title: pal ? `You're up with ${this.name(pal)}. Pick an act` : 'You\'re up. Pick your act', options: this.offers.map((o, i) => ({ v: i, label: o.text, sub: o.kind })), chosen: this.actOn ? this.offers.indexOf(this.actOn) : null } : { ui: 'wait', k, title: `${n} ${two ? 'are' : 'is'} up next`, sub: 'Get comfortable. Find your plug.' };
+    if (this.phase === 'curtain') return { ui: 'wait', k, title: star ? (two ? 'Stand up, both of you' : 'Stand up') : 'Here we go', sub: star ? this.actOn.text : '' , mood: star ? 'good' : '' };
     if (this.phase === 'perform') return star ? { ui: 'wait', k, title: this.twist ?? this.actOn.text, sub: this.twist ? this.actOn.text : 'Don\'t stop until the lights go out.', mood: 'good' } : { ui: 'plug', k, pulled: this.pulled.has(id), safe: 10000 * this.room.speed, name: n };
     if (this.phase === 'rate' && !star) return { ui: 'pick', k, a: 'rate', title: `${n} went the distance. Well?`, options: RATE.map(([label, v]) => ({ v, label })), chosen: this.rates[id] ?? null };
     if (this.phase === 'rate') return { ...b, title: 'You made it', sub: 'They\'re deciding your future.', mood: 'good' };

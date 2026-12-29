@@ -6,7 +6,7 @@ export class EverSeen extends Game {
   static id = 'photos'; static title = 'Cursed Camera Roll'; static tag = 'Your camera roll is evidence'; static color = '#3cffc5'; static min = 3; static mins = '10 min';
   static blurb = ['The TV asks if you\'ve ever seen something.', 'Answer with a picture from your camera roll. A caption helps.', 'The room votes, then finds out whose phone that came from. Photos are deleted when the game ends.'];
 
-  start() { this.rounds = this.short ? 3 : 5; this.r = 0; this.pics = {}; this.how('Cursed Camera Roll', EverSeen.blurb, () => this.ask()); }
+  start() { this.rounds = this.short ? 3 : this.here.length > 10 ? 4 : 5; this.r = 0; this.pics = {}; this.how('Cursed Camera Roll', EverSeen.blurb, () => this.ask()); }
   ask() {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
@@ -18,7 +18,7 @@ export class EverSeen extends Game {
   // The last picture in still gets time for its caption.
   grace() { return this.phase === 'snap' && Object.values(this.pics).some(p => !p.set) ? 15000 : 1200; }
   reel() { this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
-  nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 30, () => this.result(), this.here); } this.go('reel', 5, () => this.nextPic()); }
+  nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 24 + this.show.length * 2, () => this.result(), this.here); } this.go('reel', this.show.length > 8 ? 3.6 : 5, () => this.nextPic()); }
   result() {
     this.votes ??= {}; this.tally = this.show.filter(id => this.person(id)).map(id => ({ id, n: Object.values(this.votes).filter(v => v === id).length })).sort((a, b) => b.n - a.n);
     for (const t of this.tally) this.score[t.id] += t.n * 100;

@@ -5,11 +5,11 @@ import { GAMES } from './games/index.js';
 import { PHRASES } from './content/phrases.js';
 import { upTo } from './content/util.js';
 
-const COLORS = ['#ff3ea5', '#28dcff', '#b6ff3c', '#ffd23c', '#c77dff', '#ff8a2a', '#3cffc5', '#ff5252', '#7aa2ff', '#f6f1ff'];
+const COLORS = ['#ff3ea5', '#28dcff', '#b6ff3c', '#ffd23c', '#c77dff', '#ff8a2a', '#3cffc5', '#ff5252', '#7aa2ff', '#f6f1ff', '#27b862', '#c98a5a', '#ffb7a1', '#4d6bff', '#9aa7ba'];
 export const MAX_PLAYERS = COLORS.length;
 // The city board. Places in a game turn into steps, and a few spaces have opinions.
 export const BOARD = { length: 32, steps: [6, 4, 3, 2, 1], specials: { 5: 3, 11: -4, 14: 4, 19: -3, 22: 3, 27: -5 } };
-export const TOKENS = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach'];
+export const TOKENS = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach', 'dragon', 'shroom', 'fox', 'troll', 'yeti', 'axolotl', 'owl', 'robot', 'ghost', 'cactus', 'slime', 'octopus', 'unicorn', 'golem'];
 export const EMOTES = ['haha', 'love', 'wow', 'tomato', 'star']; // thrown at the TV from any phone, any time
 const GRACE = 8000;          // a locked phone still counts as here for this long
 const DOZE = 180000;         // and is still dealt into a new game for this long
@@ -83,8 +83,8 @@ export class Room {
       if (p) p.token = token();
       else {
         if (this.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return { err: `Somebody here is already called ${name}. Add a letter. If that was you a moment ago, wait half a minute and try again.`, needName: true };
-        if (this.players.length >= MAX_PLAYERS) return { err: `This room is full. It holds ${MAX_PLAYERS}.` };
-        p = { id: token().slice(0, 8), token: token(), name, color: COLORS.find(c => !this.players.some(x => x.color === c)), critter: TOKENS.find(t => !this.players.some(x => x.critter === t)), crowns: 0, pos: 0, conn: null, leftAt: 0 };
+        if (this.players.length >= MAX_PLAYERS && !this.freeSeat()) return { err: `This room is full. It holds ${MAX_PLAYERS}.` };
+        p = { id: token().slice(0, 8), token: token(), name, color: COLORS.find(c => !this.players.some(x => x.color === c)), critter: this.spare(), crowns: 0, pos: 0, conn: null, leftAt: 0 };
         this.players.push(p); this.dealPhrase(p);
       }
     }
@@ -126,6 +126,8 @@ export class Room {
     this.changed();
   }
   // Somebody leaves on purpose. Same as being removed, except they can come back.
+  // Somebody new gets a character nobody has, picked at random so the room looks different every night.
+  spare() { const free = TOKENS.filter(t => !this.players.some(x => x.critter === t)); return free[Math.floor(this.rng() * free.length)]; }
   leave(id) { const p = this.player(id); if (!p) return; this.kick(id); this.banned = this.banned.filter(t => t !== p.token); this.push(); }
   // Room full: give away the seat of whoever has been gone longest, if they aren't in the game that's on.
   freeSeat(after = 600000) {

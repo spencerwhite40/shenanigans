@@ -14,7 +14,7 @@ export class NeonBlanks extends Game {
   static blurb = ['Your phone deals you seven answer cards. Keep them to yourself.', 'A prompt lights up. Play your best card for it.', 'The room votes, and nobody knows whose card is whose until after.'];
 
   start() {
-    this.rounds = this.short ? 4 : 8; this.r = 0;
+    this.rounds = this.short ? 4 : this.here.length > 10 ? 6 : 8; this.r = 0;
     const old = new Set(this.room.seen.cards ?? []); this.deck = this.stack(t => !old.has(t));
     this.hands = {}; for (const id of this.here) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); }
     this.wild = Object.fromEntries(this.here.map(id => [id, 1]));

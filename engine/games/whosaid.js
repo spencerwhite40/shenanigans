@@ -3,11 +3,12 @@ import { ASKS } from '../content/whosaid.js';
 import { upTo } from '../content/util.js';
 
 const plain = t => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const LINES = 8; // a bigger room than this hears eight answers a question, or it drags
 export class WhoSaidThat extends Game {
   static id = 'whosaid'; static title = 'Sounds Like You'; static tag = 'Guess right, move ahead'; static color = '#c77dff'; static min = 3; static mins = '10 min';
   static blurb = ['Everybody answers the same question about themselves.', 'The answers come up one at a time. Guess who wrote each one.', 'Guess right and your cart rolls ahead. Fool the whole room and yours rolls two.'];
 
-  start() { this.goal = this.short ? 6 : 12; this.r = 0; this.how('Sounds Like You', WhoSaidThat.blurb, () => this.ask()); }
+  start() { this.goal = this.short ? 6 : 12; this.r = 0; this.read = {}; this.how('Sounds Like You', this.here.length > LINES ? [WhoSaidThat.blurb[0], 'Eight answers come up, one at a time. Guess who wrote each one. Left out? You\'re first in line next question.', WhoSaidThat.blurb[2]] : WhoSaidThat.blurb, () => this.ask()); }
   // Spaces on the track are the score.
   get pos() { return this.score; }
   ask() {
@@ -15,7 +16,7 @@ export class WhoSaidThat extends Game {
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.r++;
     this.q = this.draw('asks', this.lean('asks', upTo(ASKS, this.heat))).text; this.said = {}; this.draft = {};
-    this.go('write', 90, () => { for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
+    this.go('write', 90, () => { for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])).sort((a, b) => (this.read[a] ?? 0) - (this.read[b] ?? 0)).slice(0, LINES); for (const id of this.queue) this.read[id] = (this.read[id] ?? 0) + 1; this.queue = this.shuffle(this.queue); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
   }
   nextLine() {
     if (this.here.some(id => this.pos[id] >= this.goal)) return this.finish();

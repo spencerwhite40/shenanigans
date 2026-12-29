@@ -21,7 +21,7 @@ async function playOut({ room, view, me }, { silent = [] } = {}) {
   assert.equal(room.game?.phase, 'final', 'game should reach the end, stuck in ' + room.game?.phase); return phases;
 }
 describe('whole games', { concurrency: 12 }, () => {
-for (const G of GAMES) for (const n of [G.min, 7, 10]) for (const length of ['short', 'full']) test(`${G.title} plays through with ${n} phones, ${length}`, async () => {
+for (const G of GAMES) for (const n of [G.min, 7, 10, 15]) for (const length of ['short', 'full']) test(`${G.title} plays through with ${n} phones, ${length}`, async () => {
   const p = party(n); p.room.settings.length = length; p.room.host('select', G.id); p.room.message('tv', { t: 'host', a: 'start' });
   const ph = await playOut(p); assert.ok(ph.size > 2); assert.equal(p.view('tv').body.phase, 'final'); assert.ok(p.view('p0').body.ui === 'final');
   p.room.host('menu'); assert.equal(p.view('tv').screen, 'menu');
@@ -65,7 +65,7 @@ test('reconnect keeps your seat, and a restarted server gets the party back', ()
   assert.equal(r2.join('z', { token: m.token }).id, m.id); assert.equal(r2.player(m.id).phrase.text, text); assert.ok(r2.attachTV('tv', r.tvToken).ok);
 });
 test('doors: full room, taken name, removed player, wrong screen, host handoff', async () => {
-  const p = party(10, { speed: .001 }), r = p.room; assert.match(r.join('x', { name: 'Late' }).err, /full/); r.kick(p.me[9].id); assert.ok(r.join('x', { token: p.me[9].token }).gone);
+  const p = party(15, { speed: .001 }), r = p.room; assert.match(r.join('x', { name: 'Late' }).err, /full.*15/); assert.equal(new Set(r.players.map(x => x.color)).size, 15); assert.equal(new Set(r.players.map(x => x.critter)).size, 15); r.kick(p.me[9].id); assert.ok(r.join('x', { token: p.me[9].token }).gone);
   assert.match(r.join('x', { name: 'p1' }).err, /already called/); assert.ok(r.attachTV('tv2', 'nope').err);
   assert.equal(r.hostId, p.me[0].id); r.message('p1', { t: 'host', a: 'heat', v: 3 }); assert.equal(r.settings.heat, 0, 'only the host can change settings');
   r.disconnect('p0'); await wait(60); assert.equal(r.hostId, p.me[1].id);
@@ -228,4 +228,18 @@ test('a clock that dies moves on by itself', () => {
 });
 test('a full room gives away the seat of somebody long gone', () => {
   const { r, t, ids } = at(4, 'lowball'); assert.equal(r.freeSeat(), false); r.disconnect('p0'); t.now += 300000; assert.equal(r.freeSeat(), false); t.now += 400000; assert.equal(r.freeSeat(), true); assert.ok(!r.player(ids[0])); assert.notEqual(r.hostId, ids[0]); r.close();
+});
+
+test('Bad Alibi at 15: eight suspects, the rest are a jury that knows the facts, and they swap next case', () => {
+  const p = party(15, { speed: 1 }), r = p.room; r.host('select', 'alibi'); r.start(); const until = ph => { let i = 0; while (r.game.phase !== ph && i++ < 60) r.skip(); }; until('role'); const g = r.game, first = [...g.dock];
+  assert.equal(first.length, 8); assert.equal(g.jury.length, 7); assert.ok(first.includes(g.guilty)); assert.equal(p.view('tv').body.cast.length, 8); assert.equal(p.view('tv').body.jury.length, 7);
+  for (const [i, m] of p.me.entries()) { const y = p.view('p' + i).body.you; assert.equal(y.jury, !first.includes(m.id)); assert.equal(y.facts.length, m.id === g.guilty ? 0 : 6); }
+  until('vote'); for (let i = 0; i < 15; i++) assert.ok(p.view('p' + i).body.options.every(o => first.includes(o.v))); const j = p.me.findIndex(m => !first.includes(m.id)); r.message('p' + j, { t: 'act', a: 'vote', v: g.jury.find(x => x !== p.me[j].id) }); assert.equal(g.votes[p.me[j].id], undefined);
+  until('truth'); until('role'); assert.equal(g.dock.filter(x => !first.includes(x)).length, 7, 'last case\'s jury are this case\'s suspects'); r.close();
+});
+test('No Talent at 9 or more: pairs share the act, the points and the exit', () => {
+  const p = party(9, { speed: 1 }), r = p.room; r.host('select', 'plug'); r.start(); const until = ph => { let i = 0; while (r.game.phase !== ph && i++ < 60) r.skip(); }; until('offer'); const g = r.game, [a, b] = [g.star, g.mate], idx = id => p.me.findIndex(m => m.id === id);
+  assert.ok(b && a !== b); assert.equal(p.view('tv').body.rounds, 5); assert.equal(p.view('p' + idx(b)).body.ui, 'pick'); until('curtain'); r.skip(); assert.equal(g.phase, 'perform'); assert.equal(p.view('p' + idx(b)).body.ui, 'wait'); assert.equal(g.crowd.length, 7);
+  r.kick(a); assert.equal(g.star, b); assert.equal(g.mate, null); assert.equal(g.phase, 'perform'); r.kick(b); assert.equal(g.phase, 'offer'); assert.ok(g.star && g.mate); r.close();
+  const q = party(12, { speed: 1 }), z = q.room; z.host('select', 'plug'); z.start(); const seen = {}; let i = 0; while (z.game.phase !== 'final' && i++ < 200) { if (z.game.phase === 'offer') for (const id of z.game.acts) seen[z.game.turn + id] = id; z.skip(); } assert.deepEqual(Object.values(seen).sort(), q.me.map(m => m.id).sort(), 'everybody performs once'); z.close();
 });

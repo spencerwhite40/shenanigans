@@ -74,7 +74,7 @@ export class Lowball extends Game {
     const same = id => wins(id).length === wins(order[0]).length && total(id) === total(order[0]), top = yes.length ? order.filter(same) : [];
     for (const id of ids) this.score[id] = wins(id).length * 100 + (top.includes(id) ? 1 : 0);
     this.order = order; this.top = top;
-    S.push({ kind: 'rank', secs: 4 + ids.length * 1.1, rows: order.map(id => ({ ...w(id), wins: wins(id).length, tag: tag(id) })) });
+    S.push({ kind: 'rank', secs: 4 + Math.min(11.5, ids.length * 1.1), rows: order.map(id => ({ ...w(id), wins: wins(id).length, tag: tag(id) })) });
     S.push({ kind: 'winner', secs: 0, none: !top.length, who: { ...w(order[0]), name: top.length > 1 ? top.map(id => w(id).name).join(' + ') : w(order[0]).name }, wins: wins(order[0]).map(x => ({ job: x.job, bid: x.low })), sum: wins(order[0]).reduce((s, x) => s + x.low, 0) });
     this.slides = S;
     this.cards = Object.fromEntries(ids.map(id => {
