@@ -21,6 +21,7 @@ export class NeonBlanks extends Game {
     this.boss = this.pick(this.here);
     this.how('Fill Me In', NeonBlanks.blurb, 'topicPhase');
   }
+  welcome(id) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); this.wild[id] = 1; }
   // Shuffle the hot cards through the mild ones at a steady rate, or a big Family pile drowns them. Dealt from the end.
   stack(ok) {
     const all = upTo(CARDS, this.heat).filter(c => ok(c.text)), mild = this.shuffle(all.filter(c => !c.heat)), hot = this.shuffle(all.filter(c => c.heat)), share = [0, .4, .5, .6][this.heat], out = [];
@@ -36,7 +37,7 @@ export class NeonBlanks extends Game {
     if (this.r >= this.rounds) { // Cards nobody got to play are the first to come round again.
       const kept = new Set(Object.values(this.hands).flat()); this.room.seen.cards = [...kept, ...(this.room.seen.cards ?? []).filter(c => !kept.has(c))]; return this.finish();
     }
-    this.r++; if (!this.person(this.boss)) this.boss = this.pick(this.here);
+    this.letIn(); this.r++; if (!this.person(this.boss)) this.boss = this.pick(this.here);
     this.topic = null;
     this.go('topic', 15, 'playPhase', [this.boss]);
   }

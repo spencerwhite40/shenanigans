@@ -8,10 +8,11 @@ export class BadAlibi extends Game {
   static blurb = ['Your phone gives you a character. Everyone but the guilty one also sees what really happened that night.', 'The TV asks each of you a question. Answer out loud, in character.', 'Prove you were there, but don\'t give so much away that the guilty one can blend in. Then vote.'];
 
   start() { this.rounds = this.short ? 1 : 2; this.r = 0; this.sat = {}; const big = this.here.length > CIRCLE; this.how('Bad Alibi', big ? ['Eight of you are suspects, and one did it. The rest are the jury. Everyone but the guilty one sees what really happened.', 'The TV asks each suspect a question. Answer out loud, in character.', 'Suspects, prove you were there without giving it all away. Jury, listen for the fake. Then everybody votes.'] : BadAlibi.blurb, 'newCase'); }
+  get opens() { return this.r < this.rounds ? 'case' : ''; }
   newCase() {
     this.check('newCase');
     if (this.r >= this.rounds || this.here.length < 3) return this.finish();
-    this.r++; this.case = this.draw('cases', CASES.filter(c => (c.heat ?? 0) <= this.heat), c => c.title);
+    this.letIn(); this.r++; this.case = this.draw('cases', CASES.filter(c => (c.heat ?? 0) <= this.heat), c => c.title);
     // Don't pick the same person twice running if there's anybody else.
     // Nor anybody whose phone has wandered off, unless that leaves too few.
     const up = this.here.filter(id => this.room.isHere(id)), awake = up.length >= 3 ? up : this.here;

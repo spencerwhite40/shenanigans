@@ -63,6 +63,13 @@ export class Game {
   check(method) {
     this.cp = { method, state: this.dump() }; this.room.changed();
   }
+  // Showed up mid-game: in from the next round, level with whoever is last.
+  letIn() {
+    for (const id of this.room.waitingToPlay()) { const all = this.here.map(x => this.score[x] ?? 0); this.ids = [...this.ids, id]; this.score[id] = all.length ? Math.min(...all) : 0; this.welcome(id); }
+  }
+  welcome(_id) {}
+  // What a latecomer is waiting for, in a word. Empty when this game has no room for them any more.
+  get opens() { return this.r < this.rounds ? 'round' : ''; }
   mark(id) {
     this.done.add(id); this.room.changed(true); this.settle(); this.room.push();
   }

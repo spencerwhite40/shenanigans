@@ -134,7 +134,16 @@ const until = (r, phase) => { let n = 0; while (r.game.phase !== phase && n++ < 
 test('a phone that dozed off is still dealt in, and so is one that turns up during the rules', () => {
   const { r, t, me, view, ids } = at(4, 'blanks'); r.disconnect('p3'); t.now += 60000; r.host('start'); assert.ok(r.game.ids.includes(ids[3])); r.join('p3', { token: me[3].token }); assert.equal(view('p3').body.ui, 'ready');
   r.message('p0', { t: 'act', a: 'ready' }); r.join('p4', { name: 'Late' }); assert.equal(r.game.ids.length, 5); assert.ok(r.game.done.has(ids[0])); r.skip(); r.skip(); assert.equal(r.game.phase, 'play'); assert.equal(view('p4').body.cards.length, 7);
-  r.join('p5', { name: 'Later' }); assert.equal(view('p5').body.k, 'late'); r.close();
+  r.join('p5', { name: 'Later' }); assert.equal(view('p5').body.title, 'You\'re in from the next round'); assert.ok(!r.game.ids.includes(r.players[5].id));
+  until(r, 'topic'); assert.ok(r.game.ids.includes(r.players[5].id)); assert.equal(r.game.hands[r.players[5].id].length, 7); assert.equal(view('p5').body.cards?.length ?? view('p5').body.options.length, view('p5').body.cards ? 7 : view('p5').body.options.length); r.close();
+});
+for (const G of GAMES) for (const n of [3, 9]) test(`${G.title}: two people turn up mid-game with ${n} in, play the rest of it and finish on the board`, async () => {
+  const p = party(n), r = p.room; r.host('select', G.id); r.start(); while (r.game.phase === 'how') r.skip(); r.skip();
+  for (let i = n; i < n + 2; i++) p.me.push(r.join('p' + i, { name: 'P' + i })); assert.match(p.view('p' + n).body.title, /^You're in from the next (round|question|case|act)$/); assert.equal(r.game.ids.length, n);
+  await playOut(p); for (let i = n; i < n + 2; i++) { assert.ok(r.game.ids.includes(p.me[i].id)); assert.equal(typeof r.game.score[p.me[i].id], 'number'); assert.equal(p.view('p' + i).body.ui, 'final'); } assert.equal(new Set(r.game.ids).size, n + 2); r.close();
+});
+test('turning up in the last round means the next game, and says so', () => {
+  const { r, view } = at(4, 'photos'); r.start(); while (r.game.opens) r.skip(); r.join('p4', { name: 'Late' }); assert.equal(view('p4').body.title, 'You\'re in for the next one'); until(r, 'final'); assert.equal(r.game.ids.length, 4); r.close();
 });
 test('somebody is always the host, even if everyone dropped and the host never came back', async () => {
   const p = party(4), r = p.room; for (let i = 0; i < 4; i++) r.disconnect('p' + i); await wait(60); r.join('p2', { token: p.me[2].token }); await wait(80); assert.equal(r.hostId, p.me[2].id); r.close();

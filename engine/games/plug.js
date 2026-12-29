@@ -13,6 +13,9 @@ export class PullThePlug extends Game {
     this.secs = this.short ? 40 : 60;
     this.how('No Talent Required', this.duo ? ['Two at a time, you get a ridiculous act to perform out loud, together.', PullThePlug.blurb[1], 'Last the whole time and the room rates you both.'] : PullThePlug.blurb, 'nextUp');
   }
+  // Whoever turns up late gets a turn too, at the end of the line.
+  welcome(id) { this.order.push(id); this.score[id] = 0; }
+  get opens() { return this.phase === 'final' ? '' : 'act'; }
   makeAct() {
     const r = this.rng();
     if (r < .45) { const s = this.draw('songs', upTo(SONGS, this.heat)).text, v = this.draw('voices', upTo(VOICES, this.heat)).text; return { kind: 'Sing', text: `Sing ${s} ${v}` }; }
@@ -20,7 +23,7 @@ export class PullThePlug extends Game {
     return { kind: 'Perform', text: this.draw('bits', this.lean('bits', upTo(BITS, this.heat))).text };
   }
   nextUp() {
-    this.check('nextUp');
+    this.check('nextUp'); this.letIn();
     do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
     // Phone gone? Somebody who's here goes first, and they get their turn at the end.
     const j = this.order.findIndex((id, n) => n >= this.i && this.room.isHere(id)); if (j > this.i) this.order.push(...this.order.splice(this.i, j - this.i));

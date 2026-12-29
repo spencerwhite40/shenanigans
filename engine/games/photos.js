@@ -10,7 +10,7 @@ export class EverSeen extends Game {
   ask() {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
-    this.r++; this.sight = this.draw('sights', this.lean('sights', upTo(SIGHTS, this.heat))).text; this.pics = {}; this.room.dropPhotos?.();
+    this.letIn(); this.r++; this.sight = this.draw('sights', this.lean('sights', upTo(SIGHTS, this.heat))).text; this.pics = {}; this.room.dropPhotos?.();
     this.old = null; this.go('snap', 120, 'reel', this.here);
   }
   // Pictures only live in the server's memory, so after a restart the phones that still have theirs send them again.

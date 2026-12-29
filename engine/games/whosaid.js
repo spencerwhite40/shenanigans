@@ -11,10 +11,11 @@ export class WhoSaidThat extends Game {
   start() { this.goal = this.short ? 6 : 12; this.r = 0; this.read = {}; this.how('Sounds Like You', this.here.length > LINES ? [WhoSaidThat.blurb[0], 'Eight answers come up, one at a time. Guess who wrote each one. Left out? You\'re first in line next question.', WhoSaidThat.blurb[2]] : WhoSaidThat.blurb, 'ask'); }
   // Spaces on the track are the score.
   get pos() { return this.score; }
+  get opens() { return this.r < (this.short ? 3 : 6) ? 'question' : ''; }
   ask() {
     this.check('ask');
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
-    this.r++;
+    this.letIn(); this.r++;
     this.q = this.draw('asks', this.lean('asks', upTo(ASKS, this.heat))).text; this.said = {}; this.draft = {};
     this.go('write', 90, 'gather', this.here);
   }

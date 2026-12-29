@@ -61,6 +61,7 @@ export class Room {
 
   // ---- people ----
   player(id) { return this.players.find(p => p.id === id); }
+  waitingToPlay() { return this.players.filter(p => this.isHere(p.id) && !this.game?.ids.includes(p.id)).map(p => p.id); }
   dozing(p) { return !!p.conn || this.now() - p.leftAt < DOZE * this.speed; }
   isHere(id) { const p = this.player(id); return !!p && (!!p.conn || this.now() - p.leftAt < GRACE * this.speed); }
   get tvs() { return [...this.conns].filter(([, c]) => c.role === 'tv').map(([id]) => id); }
@@ -295,7 +296,7 @@ export class Room {
     if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final', skip: this.skipWord() };
     if (!this.game) v.body = { ui: 'lobby', k: 'lobby' };
     else if (this.paused === 'nap') v.body = { ui: 'wait', k: 'nap', title: 'Picking up where you left off', sub: 'Waiting for the TV.' };
-    else if (!this.game.ids.includes(p.id)) v.body = { ui: 'wait', k: 'late', title: 'You\'re in for the next one', sub: 'This one started without you. Throw things at the TV, or work your secret phrase into the conversation.' };
+    else if (!this.game.ids.includes(p.id)) { const next = this.game.phase === 'final' ? '' : this.game.opens; v.body = { ui: 'wait', k: 'late' + next, title: next ? `You're in from the next ${next}` : 'You\'re in for the next one', sub: `${next ? 'You came in halfway through this one' : 'This one started without you'}. Throw things at the TV, or work your secret phrase into the conversation.` }; }
     else v.body = this.game.phone(p.id);
     return v;
   }

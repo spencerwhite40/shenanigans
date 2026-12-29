@@ -13,10 +13,11 @@ export class Lowball extends Game {
     this.rounds = this.short ? 4 : 7; this.r = -1; this.log = [];
     this.how('Lowball', Lowball.blurb, 'round');
   }
+  get opens() { return this.r + 1 < this.rounds && ['bid', 'tease'].includes(this.phase) ? 'round' : ''; }
   round() {
     this.check('round');
     if (++this.r >= this.rounds) return this.recap();
-    const pool = upTo(JOBS, this.heat);
+    this.letIn(); const pool = upTo(JOBS, this.heat);
     this.job = this.draw('lowball', this.lean('lowball', pool));
     this.bids = {};
     this.go('bid', 40, 'tease', this.here);
