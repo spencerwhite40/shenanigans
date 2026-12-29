@@ -1,0 +1,76 @@
+// Base class every game extends. A game owns its phases; the room owns people, timers and sending.
+const SKIP = new Set(['room', 'done', 'need', 'next', 'cp', 'n', 'phase']);
+export class Game {
+  constructor(room, ids) {
+    this.room = room; this.ids = ids; this.score = Object.fromEntries(ids.map(id => [id, 0]));
+    this.phase = ''; this.done = new Set(); this.n = 0;
+  }
+  get rng() { return this.room.rng; }
+  get heat() { return this.room.settings.heat; }
+  get short() { return this.room.settings.length === 'short'; }
+  person(id) { return this.room.player(id); }
+  name(id) { return this.person(id)?.name ?? 'Somebody'; }
+  who(id) { const p = this.person(id); return p ? { id, name: p.name, color: p.color, critter: p.critter } : { id, name: 'Gone', color: '#888', critter: 'raccoon' }; }
+  // Players still in the room. Someone who gets removed drops out of every list.
+  get here() { return this.ids.filter(id => this.person(id)); }
+
+  shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  pick(a) { return a[Math.floor(this.rng() * a.length)]; }
+  // Draw from a deck that remembers, all night, what this room has already seen.
+  draw(deckName, list, key = x => x.text ?? x) {
+    const seen = this.room.seen[deckName] ??= [];
+    let fresh = list.filter(x => !seen.includes(key(x)));
+    if (!fresh.length) { this.room.seen[deckName] = []; fresh = list; }
+    const got = this.pick(fresh);
+    this.room.seen[deckName].push(key(got));
+    return got;
+  }
+
+  // Move to a phase. secs = 0 waits for the host. need = who has to act before the clock is cut short.
+  go(phase, secs, next, need = null) {
+    this.phase = phase; this.n++; this.done = new Set(); this.need = need; this.next = next;
+    this.room.setTimer(secs, next); this.room.push();
+  }
+  // Remember the state at the start of a round, so a restarted server can pick the game up from here.
+  check(method) {
+    const s = {};
+    for (const [k, v] of Object.entries(this)) if (!SKIP.has(k) && typeof v !== 'function' && !(v instanceof Set)) s[k] = v;
+    this.cp = { method, state: JSON.parse(JSON.stringify(s)) }; this.room.changed();
+  }
+  mark(id) {
+    this.done.add(id);
+    const waiting = (this.need ?? []).filter(x => this.person(x) && this.room.isHere(x) && !this.done.has(x));
+    if (this.need && !waiting.length) this.room.hurry(1200);
+    this.room.push();
+  }
+  unmark(id) { this.done.delete(id); this.room.push(); }
+
+  how(title, lines, next) {
+    this.howto = { title, lines };
+    this.go('how', 25, next, this.here);
+  }
+  // Views shared by all games. Subclasses fall through to these.
+  tv() {
+    const base = { game: this.constructor.id, phase: this.phase, k: this.phase + this.n, done: [...this.done], people: this.here.map(id => this.who(id)) };
+    if (this.phase === 'how') return { ...base, ...this.howto };
+    if (this.phase === 'final') return { ...base, board: this.board() };
+    return base;
+  }
+  phone(id) {
+    const k = this.phase + this.n;
+    if (this.phase === 'how') return { ui: 'ready', k, title: this.howto.title, lines: this.howto.lines, ready: this.done.has(id) };
+    if (this.phase === 'final') { const b = this.board(); const i = b.findIndex(x => x.id === id); return { ui: 'final', k, place: i + 1, of: b.length, score: b[i]?.score ?? 0, won: b[0]?.score > 0 && b[i]?.score === b[0]?.score }; }
+    return { ui: 'wait', k, title: 'Eyes on the TV' };
+  }
+  board() { return this.here.map(id => ({ ...this.who(id), score: this.score[id] })).sort((a, b) => b.score - a.score); }
+  finish() {
+    const b = this.board();
+    this.cp = null; this.room.award(b);
+    this.go('final', 0, null);
+  }
+  act(id, a, v) { if (this.phase === 'how' && a === 'ready') this.mark(id); }
+  left(_id) {}
+}
+export const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+export const money = n => n == null ? 'No deal' : n >= 1e9 ? '$' + trim(n / 1e9) + ' billion' : n >= 1e6 ? '$' + trim(n / 1e6) + ' million' : '$' + Math.round(n).toLocaleString('en-US');
+const trim = x => (x >= 100 ? x.toFixed(0) : x.toFixed(1)).replace(/\.0$/, '');

@@ -1,0 +1,34 @@
+# Shenanigans
+
+A party game for one shared screen and everybody's phones. Open `/tv` on the TV or laptop, and guests join at `/` with the four-letter code or the QR code. No accounts.
+
+| Game | What happens |
+| --- | --- |
+| Code Weird | Everyone gets a secret phrase for the day. Slip it in unnoticed, or catch somebody else's. |
+| Lowball | Name the least you'd do something awful for. Lowest number nobody else picked wins, then a recap reveals who's cheapest. |
+| Fill Me In | Answer cards are dealt to phones. Finish the sentence, then vote. |
+| Bad Alibi | One of you did it and has to fake it. Everyone else knows what happened that night. |
+| No Talent Required | Sixty seconds of a ridiculous act, unless more than half the room pulls the plug. |
+| Cursed Camera Roll | Answer the prompt with a picture from your phone, then vote. |
+| Sounds Like You | Everybody answers, the room guesses who wrote it, and right guesses move ahead. |
+
+Three to ten players (Bad Alibi needs four). The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
+
+## Run it
+
+```
+npm install
+npm start
+```
+
+Then open http://localhost:3000/tv. Phones on the same Wi-Fi use the address it prints.
+
+## How it fits together
+
+- `engine/` is the rules. It knows nothing about networks or screens. `engine/content/` is the writing. After editing a text file in `engine/content/more`, run `npm run content`, then `npm run check` for counts and duplicates.
+- `server.js` serves the pages, holds rooms in memory and talks to phones over WebSocket.
+- `public/app/` is the TV and the phone.
+- Rooms live in memory. Every phone and the TV also keep a sealed copy of the room, so a restarted server picks the round up again. `SECRET` seals those copies: keep it the same between deploys.
+- Photos stay in memory, lose their location data, and are deleted when the game ends.
+
+`npm test` plays every game start to finish with pretend phones, including dropouts and a server that dies mid-game.

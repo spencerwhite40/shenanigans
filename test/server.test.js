@@ -1,0 +1,41 @@
+// Real server, real sockets: a TV and a room full of phones, plus everything that goes wrong at a party.
+import { test, after } from 'node:test'; import assert from 'node:assert/strict'; import { spawn } from 'node:child_process';
+import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { WebSocket } from 'ws';
+import { plainJpeg } from '../server.js'; import { botMove } from '../engine/bots.js';
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), PORT = 41000 + (process.pid % 2000), base = `http://127.0.0.1:${PORT}`, wait = ms => new Promise(r => setTimeout(r, ms));
+let proc; const boot = async speed => { proc = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, PORT, SPEED: speed, SECRET: 'test-only' }, stdio: ['ignore', 'ignore', 'inherit'] }); for (let i = 0; i < 80; i++) { try { if ((await fetch(base + '/healthz')).ok) return; } catch { /* not up yet */ } await wait(50); } throw new Error('server did not start'); };
+const halt = () => new Promise(r => { proc.once('exit', r); proc.kill(); }); after(() => proc?.kill());
+function client(hello) { const ws = new WebSocket(base.replace('http', 'ws') + '/ws'), c = { ws, log: [], v: null, save: null, me: null, send: m => ws.readyState === 1 && ws.send(JSON.stringify(m)) }; ws.on('error', () => {}); ws.on('open', () => c.send(hello)); ws.on('message', d => { const m = JSON.parse(d); c.log.push(m); if (m.t === 'view') c.v = m.v; if (m.t === 'save') c.save = m.blob; if (m.t === 'joined' || m.t === 'opened') c.me = m; c.auto?.(); }); return c; }
+const until = async (f, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { const x = f(); if (x) return x; await wait(10); } throw new Error('timed out: ' + f); };
+const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+
+test('eight phones play every game over real sockets', { timeout: 60000 }, async () => {
+  await boot('.012'); const tv = client({ t: 'open' }); await until(() => tv.me); const code = tv.me.code;
+  const phones = Array.from({ length: 8 }, (_, i) => client({ t: 'join', code, name: 'Guest ' + i })); await until(() => phones.every(p => p.v)); await until(() => tv.v.people.length === 8);
+  assert.ok((await (await fetch(`${base}/qr/${code}.svg`)).text()).includes('<svg'));
+  for (const p of phones) p.auto = () => { const m = p.v && botMove(p.v); if (!m || p.busy === p.v.body.k) return; if (m.t === 'botphoto') { p.busy = p.v.body.k; if (m.v) fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': p.me.token }, body: JPG }); else p.send({ t: 'act', a: 'nope' }); } else if (p.v.body.ui !== 'plug') { p.busy = p.v.body.k; p.send(m); } };
+  const host = phones[0]; host.send({ t: 'host', a: 'length', v: 'short' });
+  for (const id of ['lowball', 'blanks', 'alibi', 'plug', 'photos', 'whosaid']) {
+    host.send({ t: 'host', a: 'select', v: id }); host.send({ t: 'host', a: 'start' }); await until(() => tv.v.screen === 'game' && tv.v.body.game === id).catch(() => { throw new Error(`${id} did not start: ${JSON.stringify([tv.v.screen, tv.v.toast, tv.v.paused, host.v.me, host.v.host?.count])}`); });
+    let img = null; const seen = new Set(); await until(() => { seen.add(tv.v.body.phase); img ??= tv.v.body.pic?.src; return tv.v.body.phase === 'final'; }, 20000);
+    assert.ok(seen.size > 2, id + ' phases: ' + [...seen]); if (id === 'photos') { assert.ok(img, 'photos reached the TV'); assert.equal((await fetch(base + img)).status, 404, 'photos are gone after the game'); }
+    host.send({ t: 'host', a: 'menu' }); await until(() => tv.v.screen === 'menu');
+  }
+  assert.equal(phones.reduce((n, p) => n + p.log.filter(m => m.t === 'err').length, 0), 0); for (const c of [tv, ...phones]) c.ws.close(); await halt();
+});
+test('a phone locks mid-game, the server restarts, and the party carries on', { timeout: 30000 }, async () => {
+  await boot('1'); const tv = client({ t: 'open' }); await until(() => tv.me); const code = tv.me.code, a = client({ t: 'join', code, name: 'Ana' }), b = client({ t: 'join', code, name: 'Bo' }), c = client({ t: 'join', code, name: 'Cy' }); await until(() => a.v && b.v && c.v);
+  a.send({ t: 'host', a: 'start' }); await until(() => tv.v.screen === 'game'); b.ws.terminate(); await until(() => tv.v.people.find(p => p.name === 'Bo')?.here === false);
+  const b2 = client({ t: 'join', code, token: b.me.token }); await until(() => b2.v); assert.equal(b2.me.id, b.me.id); assert.equal(b2.v.body.ui, 'ready');
+  b2.send({ t: 'phrase', a: 'said' }); await until(() => b2.v.phrase.used === 1); await wait(900); const phrase = b2.v.phrase.text, save = b2.save; assert.ok(save); assert.ok(!Buffer.from(save, 'base64').toString('latin1').includes(phrase.slice(0, 8)), 'the save must not be readable');
+  await halt(); await boot('1'); const b3 = client({ t: 'join', code, token: b.me.token, save }); await until(() => b3.v); assert.equal(b3.v.phrase.text, phrase); assert.equal(b3.v.phrase.used, 1);
+  const tv2 = client({ t: 'tv', code, token: tv.me.token }); await until(() => tv2.v); assert.equal(tv2.v.people.length, 3);
+  const bad = client({ t: 'join', code: 'ZZZZ', name: 'x' }); await until(() => bad.log.some(m => m.t === 'err')); const spy = client({ t: 'tv', code, token: 'guess' }); await until(() => spy.log.some(m => m.t === 'err')); assert.equal(spy.v, null);
+  const fake = client({ t: 'join', code: 'QQQQ', name: 'x', save: Buffer.from('nonsense, forged by hand, long enough').toString('base64') }); await until(() => fake.log.some(m => m.t === 'err'));
+  for (const junk of ['{', '[]', 'null', '{"t":"act"}', '{"t":"phrase","a":"call"}', '{"t":"host","a":"kick","v":{}}']) b3.ws.send(junk); await wait(100); assert.equal((await fetch(base + '/healthz')).status, 200);
+  for (const [url, want] of [['/../server.js', 404], ['/%2e%2e/server.js', 404], ['/.secret', 404], ['/package.json', 404], ['/', 200], ['/tv', 200], ['/app/style.css', 200]]) assert.equal((await fetch(base + url)).status, want, url);
+  assert.equal((await fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': 'nope' }, body: JPG })).status, 403);
+  assert.equal((await fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': b.me.token }, body: Buffer.alloc(2e6) })).status, 413);
+  assert.equal((await fetch(`${base}/photo/${code}`, { method: 'POST', headers: { 'x-token': b.me.token }, body: '<svg onload=alert(1)>' + 'x'.repeat(200) })).status, 415); proc.kill();
+});
+test('location data is cut out of a photo', () => { const gps = Buffer.from('Exif\0\0GPS 39.68,-84.16'), seg = Buffer.concat([Buffer.from([0xff, 0xe1, 0, gps.length + 2]), gps]); const out = plainJpeg(Buffer.concat([JPG.subarray(0, 2), seg, JPG.subarray(2)])); assert.ok(!out.includes('GPS')); assert.deepEqual(out, plainJpeg(JPG)); });

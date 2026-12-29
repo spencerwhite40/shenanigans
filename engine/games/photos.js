@@ -1,0 +1,47 @@
+import { Game, clean } from '../game.js';
+import { SIGHTS } from '../content/photos.js';
+import { upTo } from '../content/util.js';
+
+export class EverSeen extends Game {
+  static id = 'photos'; static title = 'Cursed Camera Roll'; static tag = 'Your camera roll is evidence'; static color = '#3cffc5'; static min = 3; static mins = '10 min';
+  static blurb = ['The TV asks if you\'ve ever seen something.', 'Answer with a picture from your camera roll. A caption helps.', 'The room votes, then finds out whose phone that came from. Photos are deleted when the game ends.'];
+
+  start() { this.rounds = this.short ? 3 : 5; this.r = 0; this.pics = {}; this.how('Cursed Camera Roll', EverSeen.blurb, () => this.ask()); }
+  ask() {
+    this.check('ask');
+    if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
+    this.r++; this.sight = this.draw('sights', upTo(SIGHTS, this.heat)).text; this.pics = {}; this.room.dropPhotos?.();
+    this.go('snap', 90, () => this.reel(), this.here);
+  }
+  // The host app calls this once a picture has been checked and stored. Phones can't pass a link of their own.
+  photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; this.pics[id] = { src, cap: this.pics[id]?.cap ?? '' }; this.mark(id); return true; }
+  reel() { this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
+  nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 25, () => this.result(), this.here); } this.go('reel', 5, () => this.nextPic()); }
+  result() {
+    this.votes ??= {}; this.tally = this.show.filter(id => this.person(id)).map(id => ({ id, n: Object.values(this.votes).filter(v => v === id).length })).sort((a, b) => b.n - a.n);
+    for (const t of this.tally) this.score[t.id] += t.n * 100;
+    this.go('result', this.tally.length ? 11 : 5, () => { this.votes = {}; this.ask(); });
+  }
+  left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
+  act(id, a, v) {
+    super.act(id, a, v);
+    if (this.phase === 'snap' && a === 'cap' && this.pics[id]) { this.pics[id].cap = clean(v, 50); this.room.push(); }
+    if (this.phase === 'snap' && a === 'nope') this.mark(id);
+    if (this.phase === 'vote' && a === 'vote') { const pid = this.show[v]; if (pid && pid !== id) { this.votes[id] = pid; this.mark(id); } }
+  }
+  tv() {
+    const b = super.tv(), c = { sight: this.sight, r: this.r, rounds: this.rounds }, P = id => this.pics[id] ?? { src: '', cap: '' };
+    if (this.phase === 'snap') return { ...b, ...c };
+    if (this.phase === 'reel') return { ...b, ...c, pic: P(this.show[this.at]), i: this.at };
+    if (this.phase === 'vote') return { ...b, ...c, pics: this.show.map(P) };
+    if (this.phase === 'result') return { ...b, ...c, pics: this.tally.map(t => ({ ...P(t.id), who: this.who(t.id), n: t.n })) };
+    return b;
+  }
+  phone(id) {
+    const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
+    if (this.phase === 'snap') return { ui: 'photo', k, sight: this.sight, src: this.pics[id]?.src ?? null, cap: this.pics[id]?.cap ?? '', passed: this.done.has(id) && !this.pics[id] };
+    if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: `Have you ever seen ${this.sight}?`, options: this.show.map((x, i) => ({ v: i, id: x, label: this.pics[x].cap || `Picture ${i + 1}`, img: this.pics[x].src })).filter(o => o.id !== id).map(({ id: _, ...o }) => o), chosen: this.votes[id] ? this.show.indexOf(this.votes[id]) : null };
+    if (this.phase === 'result') { const t = this.tally.find(x => x.id === id); return { ...b, title: !t ? 'No picture, no points' : t.n ? `${t.n} ${t.n === 1 ? 'vote' : 'votes'}` : 'Nobody was impressed', mood: t?.n ? 'good' : '' }; }
+    return b;
+  }
+}
