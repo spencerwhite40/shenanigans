@@ -38,11 +38,11 @@ export class Game {
     this.cp = { method, state: JSON.parse(JSON.stringify(s)) }; this.room.changed();
   }
   mark(id) {
-    this.done.add(id);
-    const waiting = (this.need ?? []).filter(x => this.person(x) && this.room.isHere(x) && !this.done.has(x));
-    if (this.need && !waiting.length) this.room.hurry(1200);
-    this.room.push();
+    this.done.add(id); this.settle(); this.room.push();
   }
+  // Nobody left to wait for? Cut the clock short. Also runs when somebody leaves or drops off.
+  settle() { if (this.need && !this.need.some(x => this.person(x) && this.room.isHere(x) && !this.done.has(x))) this.room.hurry(this.grace()); }
+  grace() { return 1200; }
   unmark(id) { this.done.delete(id); this.room.push(); }
 
   how(title, lines, next) {

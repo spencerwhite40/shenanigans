@@ -47,3 +47,7 @@ test('the spare connection plays a whole game without a WebSocket', { timeout: 4
   await ps[0].send({ t: 'host', a: 'length', v: 'short' }); await ps[0].send({ t: 'host', a: 'start' }); await until(() => tv.v.body?.phase === 'final', 20000);
   assert.equal((await fetch(`${base}/line/nope-not-a-line-here`)).status, 410); for (const c of [tv, ...ps]) c.dead = true; await halt();
 });
+test('the game can move to another screen with just the code, but only once the first one is off', { timeout: 20000 }, async () => {
+  await boot('1'); const tv = client({ t: 'open' }); await until(() => tv.me); const code = tv.me.code, a = client({ t: 'join', code, name: 'Ana' }); await until(() => a.v); const no = client({ t: 'tv', code }); await until(() => no.log.length); assert.equal(no.log[0].t, 'err');
+  tv.ws.terminate(); await wait(200); const two = client({ t: 'tv', code }); await until(() => two.v); assert.equal(two.v.people[0].name, 'Ana'); two.send({ t: 'host', a: 'select', v: 'plug' }); await until(() => two.v.selected === 'plug'); for (const c of [a, no, two]) c.ws.close(); await halt();
+});

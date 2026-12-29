@@ -3,13 +3,12 @@
 let spare = false; // true once this page has learned that WebSockets don't work here
 export function connect() {
   const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-  const c = { onmsg: null, onopen: null, onstate: null, up: false, dead: false, via: '' }; let link = null, tries = 0, timer, gen = 0;
+  const c = { onmsg: null, onopen: null, onstate: null, up: false, dead: false, via: '' }; let link = null, tries = 0, timer, gen = 0, heard = 0;
   const opened = (l, g) => { if (g !== gen || c.up || c.dead) return l.stop(); link = l; c.via = l.via; tries = 0; c.up = true; c.onstate?.(true); c.onopen?.(); };
   const lost = (l, g) => { if (g !== gen || (link && link !== l)) return; if (!link && !spare) return; link = null; c.up = false; c.onstate?.(false); again(); };
   const again = () => { clearTimeout(timer); if (!c.dead) timer = setTimeout(open, Math.min(4000, 250 * 2 ** tries++)); };
-  const got = m => { if (m.t !== 'pong') c.onmsg?.(m); };
   const open = () => {
-    clearTimeout(timer); if (c.dead) return; const g = ++gen; link = null;
+    clearTimeout(timer); if (c.dead) return; const g = ++gen; link = null; const got = m => { if (g !== gen) return; heard = Date.now(); if (m.t !== 'pong') c.onmsg?.(m); };
     if (spare) return void asking(l => opened(l, g), l => lost(l, g), got);
     let failed = 0; const both = l => { if (g === gen && !link && ++failed === 2) { c.onstate?.(false); again(); } };
     const a = socket(url, l => opened(l, g), l => link === l ? lost(l, g) : both(l), got);
@@ -18,9 +17,11 @@ export function connect() {
   };
   c.send = m => { if (!link || !c.up) return false; return link.send(m); };
   c.stop = () => { c.dead = true; clearTimeout(timer); link?.stop(); };
-  const wake = () => { if (document.visibilityState === 'visible' && !c.dead && !c.up) { tries = 0; open(); } };
+  // A line can die without a word when a phone sleeps or changes networks. No answer to a ping means start over.
+  const check = () => { const l = link, at = Date.now(); if (!c.up || !c.send({ t: 'ping' })) return; setTimeout(() => { if (l !== link || !c.up || c.dead || heard >= at || document.visibilityState !== 'visible') return; link = null; c.up = false; c.onstate?.(false); tries = 0; open(); l.stop(); }, 4000); };
+  const wake = () => { if (document.visibilityState === 'visible' && !c.dead) { if (c.up) return check(); tries = 0; open(); } };
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', wake);
-  setInterval(() => c.send({ t: 'ping' }), 20000);
+  setInterval(check, 15000);
   open(); return c;
 }
 export function socket(url, up, down, got) {

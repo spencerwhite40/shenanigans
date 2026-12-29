@@ -64,7 +64,7 @@ function lay(c, s, w, h, { f = 'hand', wt = '', max = 90, min = 18, lh = 1.14, f
     for (const wd of words) {
       const ww = wd.ww ??= wd.blank ? c.measureText(wd.pre).width + size * blank + c.measureText(wd.post).width : c.measureText((wd.pre ?? '') + wd.t + (wd.post ?? '')).width; if (ww > w) ok = false;
       if (x && x + sp + ww > w) { wide = Math.max(wide, x); lines.push([]); x = 0; }
-      const px = x ? x + sp : 0; lines.at(-1).push({ ...wd, x: px, w: ww }); x = px + ww; lines.at(-1).w = x;
+      const px = x ? x + sp : 0; lines[lines.length - 1].push({ ...wd, x: px, w: ww }); x = px + ww; lines[lines.length - 1].w = x;
     }
     return { size, lines, wide: Math.max(wide, x), high: lines.length * size * lh, lh, sp, ok };
   };

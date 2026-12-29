@@ -2,6 +2,7 @@ import { Game, clean } from '../game.js';
 import { ASKS } from '../content/whosaid.js';
 import { upTo } from '../content/util.js';
 
+const plain = t => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 export class WhoSaidThat extends Game {
   static id = 'whosaid'; static title = 'Sounds Like You'; static tag = 'Guess right, move ahead'; static color = '#c77dff'; static min = 3; static mins = '10 min';
   static blurb = ['Everybody answers the same question about themselves.', 'The answers come up one at a time. Guess who wrote each one.', 'Guess right and your cart rolls ahead. Fool the whole room and yours rolls two.'];
@@ -13,8 +14,8 @@ export class WhoSaidThat extends Game {
     this.check('ask');
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.r++; const pool = upTo(ASKS, this.heat), hot = pool.filter(x => x.heat >= this.heat - 1);
-    this.q = this.draw('asks', this.rng() < .6 && hot.length ? hot : pool).text; this.said = {};
-    this.go('write', 90, () => { this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
+    this.q = this.draw('asks', this.rng() < .6 && hot.length ? hot : pool).text; this.said = {}; this.draft = {};
+    this.go('write', 90, () => { for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine(); }, this.here);
   }
   nextLine() {
     if (this.here.some(id => this.pos[id] >= this.goal)) return this.finish();
@@ -22,7 +23,8 @@ export class WhoSaidThat extends Game {
     this.guess = {}; this.go('guess', 30, () => this.reveal(), this.here);
   }
   reveal() {
-    this.right = this.here.filter(id => id !== this.by && this.guess[id] === this.by);
+    // Two people with the same answer: naming either one is right.
+    const line = plain(this.said[this.by]); this.right = this.here.filter(id => id !== this.by && this.guess[id] && (this.guess[id] === this.by || (line && plain(this.said[this.guess[id]]) === line)));
     const voters = this.here.filter(id => id !== this.by && this.guess[id]);
     this.was = { ...this.pos }; this.fooled = voters.length > 0 && !this.right.length;
     for (const id of this.right) this.pos[id]++;
@@ -36,6 +38,7 @@ export class WhoSaidThat extends Game {
   act(id, a, v) {
     super.act(id, a, v);
     if (this.phase === 'write' && a === 'text') { const t = clean(v, 90); if (t) { this.said[id] = t; this.mark(id); } }
+    if (this.phase === 'write' && a === 'draft') this.draft[id] = clean(v, 90); // typed but not sent, in case time runs out
     if (this.phase === 'guess' && a === 'guess' && v !== id && this.here.includes(v)) { this.guess[id] = v; this.mark(id); }
   }
   lanes(from) { return this.here.map(id => ({ ...this.who(id), pos: Math.min(this.goal, this.pos[id]), was: Math.min(this.goal, (from ?? this.pos)[id]) })); }

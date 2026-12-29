@@ -5,15 +5,17 @@ import { mountPhone } from './phone.js';
 import { sound } from './sfx.js';
 import { faces } from './faces.js';
 
+window.playing = true; // tells old.js this browser is up to it
 const app = document.getElementById('app'), DAY = 18 * 3600e3;
 const fresh = () => { const el = document.createElement('div'); app.replaceChildren(el); return el; };
 location.pathname === '/tv' ? tv() : phone();
 
-function tv() {
+function tv(err = '') {
   const root = fresh(); let ui = null; const mine = store.get('na-tv');
   root.className = 'tv start';
-  root.innerHTML = String(h`<div class="opener"><canvas class="logo" data-logo role="img" aria-label="Shenanigans"></canvas><button class="big" data-new>Start game night</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p></div>`);
+  root.innerHTML = String(h`<div class="opener"><canvas class="logo" data-logo role="img" aria-label="Shenanigans"></canvas><button class="big" data-new>Start game night</button>${mine && Date.now() - mine.at < DAY ? h`<button class="big quiet" data-old>Back to room ${mine.code}</button>` : ''}<p>This screen is for the TV. Phones join with the code it shows.</p><form class="move"><label>Game already going on another screen? <input maxlength="4" placeholder="CODE" aria-label="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button>Move it here</button></form>${err ? h`<p class="err" role="alert">${err}</p>` : ''}</div>`);
   faces(root); root.onclick = e => { const b = e.target.closest('[data-new],[data-old]'); if (b) { sound.start(); go(b.hasAttribute('data-old') ? mine : null); } };
+  root.querySelector('form').onsubmit = e => { e.preventDefault(); const code = e.target.querySelector('input').value.toUpperCase().trim(); if (code.length === 4) { sound.start(); go({ code }); } };
   if (new URLSearchParams(location.search).has('auto')) go(null);
   function go(saved) {
     let room = saved; const conn = connect(), el = fresh(); keepAwake(); waking(el, 'The TV is waking up');
@@ -24,7 +26,7 @@ function tv() {
       else if (m.t === 'save') { room.save = m.blob; store.set('na-tv', room); }
       else if (m.t === 'view') ui?.view(m.v, m.timer);
       else if (m.t === 'emote') ui?.emote(m);
-      else if (m.t === 'err' || m.t === 'bye') { conn.stop(); if (m.gone) store.del('na-tv'); tv(); }
+      else if (m.t === 'err' || m.t === 'bye') { conn.stop(); if (m.gone) store.del('na-tv'); tv(m.err ?? m.why ?? ''); }
     };
   }
 }
@@ -50,7 +52,7 @@ function phone() {
     c.leave = () => { store.del('na-me'); me = null; c.stop(); form(); };
     c.photo = async blob => { const r = await fetch(`/photo/${me.code}`, { method: 'POST', headers: { 'x-token': me.token, 'content-type': 'image/jpeg' }, body: blob }); if (!r.ok) throw new Error('refused'); };
     c.onmsg = m => {
-      if (m.t === 'joined') { me = { ...me, id: m.id, token: m.token, at: me.at }; store.set('na-me', me); ui ??= mountPhone(fresh(), c, { onRead: t => { store.set('na-read', t); }, wasRead: t => store.get('na-read') === t }); }
+      if (m.t === 'joined') { me = { ...me, id: m.id, token: m.token, at: me.at }; store.set('na-me', me); history.replaceState(null, '', '/?r=' + me.code); ui ??= mountPhone(fresh(), c, { onRead: t => { store.set('na-read', t); }, wasRead: t => store.get('na-read') === t }); }
       else if (m.t === 'save') { me.save = m.blob; store.set('na-me', me); }
       else if (m.t === 'view') ui?.view(m.v, m.timer);
       else if (m.t === 'err') { err = m.err; c.stop(); store.del('na-me'); me = null; form(); }

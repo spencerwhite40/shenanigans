@@ -72,10 +72,12 @@ export class Lowball extends Game {
     if (deal) S.push({ kind: 'steal', secs: 8, who: w(deal.winner), bid: deal.low, job: deal.job });
 
     const order = [...ids].sort((a, b) => wins(b).length - wins(a).length || total(a) - total(b));
-    order.forEach((id, i) => { this.score[id] = wins(id).length * 100 + (i === 0 ? 1 : 0); });
-    this.order = order;
+    // Dead level on jobs and dollars shares the crown. If nobody ever named a price, nobody gets it.
+    const same = id => wins(id).length === wins(order[0]).length && total(id) === total(order[0]), top = yes.length ? order.filter(same) : [];
+    for (const id of ids) this.score[id] = wins(id).length * 100 + (top.includes(id) ? 1 : 0);
+    this.order = order; this.top = top;
     S.push({ kind: 'rank', secs: 4 + ids.length * 1.1, rows: order.map(id => ({ ...w(id), wins: wins(id).length, tag: tag(id) })) });
-    S.push({ kind: 'winner', secs: 0, who: w(order[0]), wins: wins(order[0]).map(x => ({ job: x.job, bid: x.low })), sum: wins(order[0]).reduce((s, x) => s + x.low, 0) });
+    S.push({ kind: 'winner', secs: 0, none: !top.length, who: { ...w(order[0]), name: top.length > 1 ? top.map(id => w(id).name).join(' + ') : w(order[0]).name }, wins: wins(order[0]).map(x => ({ job: x.job, bid: x.low })), sum: wins(order[0]).reduce((s, x) => s + x.low, 0) });
     this.slides = S;
     this.cards = Object.fromEntries(ids.map(id => {
       const m = mine(id).sort((a, b) => a.bid - b.bid), nos = no.filter(x => x.id === id).length;
@@ -118,7 +120,7 @@ export class Lowball extends Game {
     if (this.phase === 'tease') { const mine = this.bids[id] ?? null, won = this.log.at(-1).winner === id, clash = mine != null && this.log.at(-1).bids.filter(x => x.bid === mine).length > 1;
       return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react. Nobody knows it\'s you yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: '' }; } // same quiet look on every phone, so the one next to you can't tell
     if (this.phase === 'recap') { const c = this.cards[id]; return { ui: 'recap', k, i: this.s, card: c ? c[this.s % c.length] : null }; }
-    if (this.phase === 'final') { const place = this.order.indexOf(id) + 1; return { ...b, place, of: this.order.length, won: place === 1, score: null, line: place === 1 ? 'You\'re the cheapest person here' : `You finished ${place} of ${this.order.length}` }; }
+    if (this.phase === 'final') { const won = this.top.includes(id), place = won ? 1 : this.order.indexOf(id) + 1; return { ...b, place, of: this.order.length, won, score: null, line: !this.top.length ? 'Nobody here can be bought' : won ? 'You\'re the cheapest person here' : `You finished ${place} of ${this.order.length}` }; }
     return b;
   }
 }

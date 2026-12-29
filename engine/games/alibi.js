@@ -11,13 +11,15 @@ export class BadAlibi extends Game {
     if (this.r >= this.rounds || this.here.length < 3) return this.finish();
     this.r++; this.case = this.draw('cases', CASES.filter(c => (c.heat ?? 0) <= this.heat), c => c.title);
     // Don't pick the same person twice running if there's anybody else.
-    this.guilty = this.pick(this.here.filter(id => id !== this.guilty)); this.voided = false;
+    // Nor anybody whose phone has wandered off, unless that leaves too few.
+    const up = this.here.filter(id => this.room.isHere(id)), awake = up.length >= 3 ? up : this.here;
+    this.guilty = this.pick(awake.filter(id => id !== this.guilty)); this.voided = false;
     const parts = this.shuffle(this.case.parts); this.part = Object.fromEntries(this.here.map((id, i) => [id, parts[i % parts.length]]));
     this.facts = this.case.facts.map(f => this.pick(f.options));
     // First every fact gets asked about once, then again from the other side.
     const a = this.shuffle(this.case.facts.map((f, i) => i)), flip = this.case.facts.map(() => (this.rng() < .5 ? 0 : 1));
     this.questions = [...a.map(i => this.case.facts[i].questions[flip[i]]), ...this.shuffle(a).map(i => this.case.facts[i].questions[1 - flip[i]])];
-    const o = this.shuffle(this.here);
+    const o = this.shuffle(awake);
     // Going first with nothing to copy is a death sentence, so the guilty one never does.
     if (o[0] === this.guilty) { const j = 1 + Math.floor(this.rng() * (o.length - 1)); [o[0], o[j]] = [o[j], o[0]]; }
     // A small room gets two questions each, or there's nothing to go on.
@@ -25,7 +27,7 @@ export class BadAlibi extends Game {
     this.go('story', 17, () => this.go('role', 60, () => this.nextQuestion(), this.here));
   }
   nextQuestion() {
-    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 60 : 90, () => this.go('vote', 35, () => this.verdict(), this.here), this.here); } while (!this.person(this.order[this.q]));
+    do { if (++this.q >= this.order.length) return this.go('talk', this.short ? 60 : 90, () => this.go('vote', 35, () => this.verdict(), this.here), this.here); } while (!this.room.isHere(this.order[this.q]));
     this.up = this.order[this.q]; this.gut[this.up] ??= {};
     this.go('question', 45, () => this.nextQuestion(), [this.up]);
   }

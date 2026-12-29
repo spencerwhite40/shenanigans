@@ -75,7 +75,7 @@ export class NeonBlanks extends Game {
       this.mark(id);
     }
     if (this.phase === 'play' && a === 'undo' && this.plays[id]) { delete this.plays[id]; this.unmark(id); }
-    if (this.phase === 'vote' && a === 'vote' && v !== id && this.entries.some(e => e.id === v)) { this.votes[id] = v; this.mark(id); }
+    if (this.phase === 'vote' && a === 'vote') { const on = this.entries[v]?.id; if (on && on !== id) { this.votes[id] = on; this.mark(id); } }
   }
   tv() {
     const b = super.tv(), common = { r: this.r, rounds: this.rounds, prompt: this.prompt };
@@ -91,7 +91,7 @@ export class NeonBlanks extends Game {
       ? { ui: 'pick', k, a: 'topic', title: 'You pick the topic', options: TOPICS.map((t, i) => ({ v: i, label: label(t.name, this.heat), color: t.color })), chosen: this.topic }
       : { ui: 'hand', k, idle: `${this.name(this.boss)} is picking the topic`, cards: this.hands[id] };
     if (this.phase === 'play') return { ui: 'hand', k, prompt: this.prompt.text, need: blanksIn(this.prompt.text), cards: this.hands[id], wild: this.wild[id], played: this.plays[id]?.cards ?? null };
-    if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: this.prompt.text, sub: 'Vote for the best one. Yours isn\'t on the list.', options: this.entries.filter(e => e.id !== id).map(e => ({ v: e.id, label: e.cards.join(' / ') })), chosen: this.votes[id] ?? null };
+    if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: this.prompt.text, sub: 'Vote for the best one. Yours isn\'t on the list.', options: this.entries.map((e, i) => ({ v: i, id: e.id, label: e.cards.join(' / ') })).filter(o => o.id !== id).map(({ id: _, ...o }) => o), chosen: this.votes[id] ? this.entries.findIndex(e => e.id === this.votes[id]) : null };
     if (this.phase === 'result') { const e = this.entries.find(x => x.id === id); return { ui: 'wait', k, title: !e ? 'You sat that one out' : e.votes ? `${e.votes} ${e.votes === 1 ? 'vote' : 'votes'}` : 'Tough crowd', sub: e ? e.cards.join(' / ') : '', mood: e?.votes ? 'good' : '' }; }
     return b;
   }

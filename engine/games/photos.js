@@ -14,7 +14,9 @@ export class EverSeen extends Game {
     this.go('snap', 120, () => this.reel(), this.here);
   }
   // The host app calls this once a picture has been checked and stored. Phones can't pass a link of their own.
-  photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; this.pics[id] = { src, cap: this.pics[id]?.cap ?? '' }; this.mark(id); return true; }
+  photo(id, src) { if (this.phase !== 'snap' || !this.ids.includes(id)) return false; this.pics[id] = { src, cap: this.pics[id]?.cap ?? '', set: this.pics[id]?.set }; this.mark(id); return true; }
+  // The last picture in still gets time for its caption.
+  grace() { return this.phase === 'snap' && Object.values(this.pics).some(p => !p.set) ? 15000 : 1200; }
   reel() { this.show = this.shuffle(this.here.filter(id => this.pics[id])); this.at = -1; if (this.show.length < 2) return this.result(); this.nextPic(); }
   nextPic() { if (++this.at >= this.show.length) { this.votes = {}; return this.go('vote', 30, () => this.result(), this.here); } this.go('reel', 5, () => this.nextPic()); }
   result() {
@@ -27,12 +29,13 @@ export class EverSeen extends Game {
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
   act(id, a, v) {
     super.act(id, a, v);
-    if (this.phase === 'snap' && a === 'cap' && this.pics[id]) { this.pics[id].cap = clean(v, 50); this.room.push(); }
+    if (this.phase === 'snap' && a === 'cap' && this.pics[id]) { this.pics[id].cap = clean(v, 50); this.pics[id].set = true; this.settle(); this.room.push(); }
+    if (this.phase === 'snap' && a === 'draft' && this.pics[id] && !this.pics[id].set) this.pics[id].cap = clean(v, 50);
     if (this.phase === 'snap' && a === 'nope') this.mark(id);
     if (this.phase === 'vote' && a === 'vote') { const pid = this.show[v]; if (pid && pid !== id) { this.votes[id] = pid; this.mark(id); } }
   }
   tv() {
-    const b = super.tv(), c = { sight: this.sight, r: this.r, rounds: this.rounds }, P = id => this.pics[id] ?? { src: '', cap: '' };
+    const b = super.tv(), c = { sight: this.sight, r: this.r, rounds: this.rounds }, P = id => ({ src: this.pics[id]?.src ?? '', cap: this.pics[id]?.cap ?? '' });
     if (this.phase === 'snap') return { ...b, ...c };
     if (this.phase === 'reel') return { ...b, ...c, pic: P(this.show[this.at]), i: this.at };
     if (this.phase === 'vote') return { ...b, ...c, pics: this.show.map(P) };
@@ -41,7 +44,7 @@ export class EverSeen extends Game {
   }
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n; if (b.ui !== 'wait') return b;
-    if (this.phase === 'snap') return { ui: 'photo', k, sight: this.sight, src: this.pics[id]?.src ?? null, cap: this.pics[id]?.cap ?? '', passed: this.done.has(id) && !this.pics[id] };
+    if (this.phase === 'snap') return { ui: 'photo', k, sight: this.sight, src: this.pics[id]?.src ?? null, saved: !!this.pics[id]?.set, passed: this.done.has(id) && !this.pics[id] };
     if (this.phase === 'vote') return { ui: 'pick', k, a: 'vote', title: `Have you ever seen ${this.sight}?`, options: this.show.map((x, i) => ({ v: i, id: x, label: this.pics[x].cap || `Picture ${i + 1}`, img: this.pics[x].src })).filter(o => o.id !== id).map(({ id: _, ...o }) => o), chosen: this.votes[id] ? this.show.indexOf(this.votes[id]) : null };
     if (this.phase === 'result') { const t = this.tally.find(x => x.id === id); return { ...b, title: !t ? 'No picture, no points' : t.n ? `${t.n} ${t.n === 1 ? 'vote' : 'votes'}` : 'Nobody was impressed', mood: t?.n ? 'good' : '' }; }
     return b;

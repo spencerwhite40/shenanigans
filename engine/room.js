@@ -12,6 +12,7 @@ export const BOARD = { length: 32, steps: [6, 4, 3, 2, 1], specials: { 5: 3, 11:
 export const TOKENS = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach'];
 export const EMOTES = ['haha', 'love', 'wow', 'tomato', 'star']; // thrown at the TV from any phone, any time
 const GRACE = 8000;          // a locked phone still counts as here for this long
+const DOZE = 180000;         // and is still dealt into a new game for this long
 const SAID_COOLDOWN = 45000; // stops someone mashing "I said it"
 const token = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -32,7 +33,7 @@ export class Room {
   static restore(snap, opts) {
     const r = new Room({ ...opts, code: snap.code });
     for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ']) r[k] = snap[k];
-    r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: 0 }));
+    r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: r.now() }));
     // Mid-game when the server went down: rebuild the round and wait for the TV before starting it again.
     const G = snap.game && GAMES.find(g => g.id === snap.game.id);
     if (G) { r.game = new G(r, snap.game.ids); Object.assign(r.game, snap.game.cp.state); r.game.cp = snap.game.cp; r.paused = 'nap'; }
@@ -49,13 +50,14 @@ export class Room {
 
   // ---- people ----
   player(id) { return this.players.find(p => p.id === id); }
+  dozing(p) { return !!p.conn || this.now() - p.leftAt < DOZE * this.speed; }
   isHere(id) { const p = this.player(id); return !!p && (!!p.conn || this.now() - p.leftAt < GRACE * this.speed); }
   get tvs() { return [...this.conns].filter(([, c]) => c.role === 'tv').map(([id]) => id); }
 
   attachTV(conn, tok) {
     if (tok !== this.tvToken) return { err: 'That screen isn\'t part of this room.' };
     this.conns.set(conn, { role: 'tv' }); this.touched = this.now();
-    if (this.paused === 'nap') { this.paused = null; this.game[this.game.cp.method](); }
+    if (this.paused === 'nap') { for (const p of this.players) if (!p.conn) p.leftAt = this.now() + 12000 * this.speed; this.paused = null; this.game[this.game.cp.method](); } // phones take a moment longer than the TV to find their way back
     if (this.paused === 'tv') this.resume();
     this.push(); return { ok: true };
   }
@@ -80,6 +82,9 @@ export class Room {
     p.conn = conn; this.conns.set(conn, { role: 'phone', id: p.id });
     if (!this.player(this.hostId)) this.hostId = p.id;
     if (this.paused === 'phones') this.resume();
+    if (this.hostId !== p.id) setTimeout(() => this.afterDrop(), 20000 * this.speed); // in case the host never comes back
+    // Showed up while the rules are still on screen: deal them in and run the rules again.
+    if (this.game?.phase === 'how' && !this.game.ids.includes(p.id)) { const { done, ids, constructor: G } = this.game; this.game = new G(this, [...ids, p.id]); this.game.start(); this.game.done = done; }
     this.changed(); this.push();
     return { ok: true, id: p.id, token: p.token };
   }
@@ -108,7 +113,7 @@ export class Room {
     if (p.conn) { this.send(p.conn, { t: 'bye', why: 'The host removed you from this room.', gone: true }); this.conns.delete(p.conn); }
     this.players = this.players.filter(x => x !== p);
     if (this.hostId === id) this.hostId = (this.players.find(x => x.conn) ?? this.players[0])?.id ?? null;
-    this.game?.left(id); this.changed();
+    this.game?.left(id); this.game?.settle(); this.changed();
   }
 
   // ---- the city board ----
@@ -146,7 +151,8 @@ export class Room {
       if (t.phrase.missedBy.includes(me.id)) return this.send(conn, { t: 'called', who: t.name, already: true });
       this.send(conn, { t: 'lineup', id: t.id, who: t.name, options: t.phrase.lineup });
     } else if (a === 'call') {
-      const t = this.player(v?.id); if (!t || t === me || t.phrase.missedBy.includes(me.id) || !t.phrase.lineup.includes(v.text)) return;
+      const t = this.player(v?.id); if (!t || t === me || t.phrase.missedBy.includes(me.id) || !v?.text) return;
+      if (!t.phrase.lineup.includes(v.text)) return this.send(conn, { t: 'called', who: t.name, late: true }); // somebody else caught them a second ago
       if (v.text === t.phrase.text) {
         const used = t.phrase.used; f.catches++; if (me.pos < BOARD.length - 1) me.pos++;
         t.phrase.old.push({ text: t.phrase.text, used, by: me.name });
@@ -175,7 +181,9 @@ export class Room {
   hurry(ms) { const t = this.timer; if (!t || this.paused) return; const left = t.ends - this.now(); if (left > ms * this.speed) { clearTimeout(t.h); t.left = ms * this.speed; t.id = ++this.toastN; t.total = t.left; this.arm(); } }
   pause(why) { if (this.paused) return; this.paused = why; const t = this.timer; if (t) { clearTimeout(t.h); t.left = Math.max(300, t.ends - this.now()); } }
   resume() { if (!this.paused) return; this.paused = null; this.arm(); }
-  skip() { const t = this.timer; if (!t) return; clearTimeout(t.h); this.paused = null; this.timer = null; t.fn?.(); }
+  // How far the clock on screen has run, pauses not counted.
+  spent() { const t = this.timer; return t ? t.total - (this.paused ? t.left : t.ends - this.now()) : 0; }
+  skip() { const t = this.timer; if (!t) return; const at = this.spent(); clearTimeout(t.h); this.paused = null; this.timer = null; this.skipped = { at }; t.fn?.(); this.skipped = null; }
 
   // ---- messages ----
   message(conn, m) {
@@ -196,13 +204,13 @@ export class Room {
     else if (a === 'again' && this.game?.phase === 'final') { this.end(); return this.start(); }
     else if (a === 'menu') this.end();
     else if (a === 'pause' && this.game && this.game.phase !== 'final') this.pause('host');
-    else if (a === 'resume') this.resume();
+    else if (a === 'resume' && this.paused !== 'nap') this.resume();
     else if (a === 'skip' && this.game) this.skip();
     else if (a === 'kick') this.kick(v);
     else if (a === 'heat' && [0, 1, 2, 3].includes(v)) {
       this.settings.heat = v; this.settings.ready = true;
       // Turning the heat down swaps out any secret phrase that's now too hot, and keeps the count.
-      const ok = new Set(upTo(PHRASES, v).map(x => x.text)); for (const p of this.players) if (!ok.has(p.phrase.text)) this.dealPhrase(p);
+      const ok = new Set(upTo(PHRASES, v).map(x => x.text)); for (const p of this.players) if (!ok.has(p.phrase.text)) this.dealPhrase(p); else for (const [i, t] of p.phrase.lineup.entries()) if (!ok.has(t)) { const free = [...ok].filter(x => !this.players.some(q => q.phrase.text === x || q.phrase.lineup.includes(x))); if (free.length) p.phrase.lineup[i] = free[Math.floor(this.rng() * free.length)]; }
     }
     else if (a === 'newboard' && !this.game) { for (const p of this.players) { p.pos = 0; p.crowns = 0; } this.champ = null; this.moves = null; }
     else if (a === 'length' && ['short', 'full'].includes(v)) this.settings.length = v;
@@ -213,8 +221,8 @@ export class Room {
   }
   start() {
     const G = GAMES.find(g => g.id === this.selected);
-    const ids = this.players.filter(p => this.isHere(p.id)).map(p => p.id);
-    if (ids.length < G.min) { this.shout(`${G.title} needs ${G.min} players`, `You've got ${ids.length}.`); this.push(); return; }
+    const awake = this.players.filter(p => this.isHere(p.id)).length, ids = this.players.filter(p => this.dozing(p)).map(p => p.id);
+    if (awake < G.min) { this.shout(`${G.title} needs ${G.min} players`, `You've got ${awake}.`); this.push(); return; }
     this.report = false; this.paused = null; this.moves = null;
     this.game = new G(this, ids); this.game.start(); this.changed();
   }
@@ -259,6 +267,6 @@ export class Room {
     }
   }
   // Cooldown over: let that phone's button come back without waiting for the next event.
-  tick() { this.push(); }
+  tick() { if (!this.paused && this.players.some(p => p.conn)) this.game?.settle(); this.push(); }
   close() { this.setTimer(0); for (const conn of this.conns.keys()) this.send(conn, { t: 'bye', why: 'This room closed. Start a new one on the TV.', gone: true }); }
 }

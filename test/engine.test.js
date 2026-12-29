@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict';
 import { Room } from '../engine/room.js'; import { GAMES } from '../engine/games/index.js'; import { botMove } from '../engine/bots.js';
+import { PHRASES } from '../engine/content/phrases.js'; import { upTo } from '../engine/content/util.js';
 import { NeonBlanks, blanksIn } from '../engine/games/blanks.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function party(n, opts = {}) {
@@ -82,7 +83,7 @@ test('two-blank prompts take exactly two different cards', () => {
 test('more than half the plugs cuts the lights, and the first ten seconds are safe', () => {
   let clock = 1e6; const p = party(5, { speed: 1, now: () => clock }), r = p.room; r.host('select', 'plug'); r.start(); r.skip(); r.skip(); r.skip(); const g = r.game; assert.equal(g.phase, 'perform');
   const crowd = p.me.map((m, i) => [m.id, 'p' + i]).filter(([id]) => id !== g.star), pull = i => r.message(crowd[i][1], { t: 'act', a: 'plug' });
-  pull(0); assert.equal(g.pulled.size, 0); clock += 15000; pull(0); pull(1); assert.equal(g.phase, 'perform'); pull(1); assert.equal(g.pulled.size, 1); pull(1); pull(2); assert.equal(g.phase, 'blackout'); assert.equal(g.time, 15); r.close();
+  pull(0); assert.equal(g.pulled.size, 0); clock += 15000; pull(0); pull(1); assert.equal(g.phase, 'perform'); pull(1); assert.equal(g.pulled.size, 2, 'a double tap counts once'); clock += 600; pull(1); assert.equal(g.pulled.size, 1); clock += 600; pull(1); pull(2); assert.equal(g.phase, 'blackout'); assert.equal(g.time, 16); r.close();
 });
 test('photos: owner stays hidden until the vote is in, and everything is dropped at the end', () => {
   let drops = 0; const p = party(3, { speed: 1, dropPhotos: () => drops++ }), r = p.room; r.host('select', 'photos'); r.host('length', 'short'); r.start(); r.skip();
@@ -126,4 +127,48 @@ test('every winner screen can hand out awards, and they name people still in the
 test('a game that breaks goes back to the menu instead of freezing the night', async () => {
   const p = party(4), r = p.room, log = console.error; r.host('select', 'whosaid'); r.start(); r.game.nextLine = r.game.ask = () => { throw new Error('on purpose'); }; console.error = () => {}; r.setTimer(1, () => { throw new Error('on purpose'); });
   await wait(60); console.error = log; assert.equal(p.view('tv').screen, 'menu'); r.host('select', 'lowball'); r.start(); assert.equal(p.view('tv').screen, 'game'); r.close();
+});
+
+const at = (n, game, o = {}) => { const t = { now: 1e6 }, p = party(n, { speed: 1, now: () => t.now, ...o }); p.room.host('select', game); return { ...p, r: p.room, t, ids: p.me.map(m => m.id) }; };
+const until = (r, phase) => { let n = 0; while (r.game.phase !== phase && n++ < 200) r.skip(); assert.equal(r.game.phase, phase); };
+test('a phone that dozed off is still dealt in, and so is one that turns up during the rules', () => {
+  const { r, t, me, view, ids } = at(4, 'blanks'); r.disconnect('p3'); t.now += 60000; r.host('start'); assert.ok(r.game.ids.includes(ids[3])); r.join('p3', { token: me[3].token }); assert.equal(view('p3').body.ui, 'ready');
+  r.message('p0', { t: 'act', a: 'ready' }); r.join('p4', { name: 'Late' }); assert.equal(r.game.ids.length, 5); assert.ok(r.game.done.has(ids[0])); r.skip(); r.skip(); assert.equal(r.game.phase, 'play'); assert.equal(view('p4').body.cards.length, 7);
+  r.join('p5', { name: 'Later' }); assert.equal(view('p5').body.k, 'late'); r.close();
+});
+test('somebody is always the host, even if everyone dropped and the host never came back', async () => {
+  const p = party(4), r = p.room; for (let i = 0; i < 4; i++) r.disconnect('p' + i); await wait(60); r.join('p2', { token: p.me[2].token }); await wait(80); assert.equal(r.hostId, p.me[2].id); r.close();
+});
+test('nobody waits on a player who left', () => {
+  const { r, t, ids } = at(4, 'lowball'); r.start(); r.skip(); for (let i = 0; i < 3; i++) r.message('p' + i, { t: 'act', a: 'bid', v: 5 + i }); assert.ok(r.clock().left > 30000); r.kick(ids[3]); assert.ok(r.clock().left <= 1200); r.close();
+  const q = at(4, 'lowball'); q.r.start(); q.r.skip(); for (let i = 0; i < 3; i++) q.r.message('p' + i, { t: 'act', a: 'bid', v: 5 + i }); q.r.disconnect('p3'); q.r.tick(); assert.ok(q.r.clock().left > 20000); q.t.now += 9000; q.r.tick(); assert.ok(q.r.clock().left <= 1200); q.r.close();
+});
+test('the last picture in still gets time for a caption, typed or saved', () => {
+  const { r, view, ids } = at(3, 'photos'); r.start(); r.skip(); ids.forEach((id, i) => r.photo(id, '/p/' + i)); assert.ok(r.clock().left > 10000 && r.clock().left <= 15000);
+  r.message('p0', { t: 'act', a: 'draft', v: 'half a capt' }); assert.equal(r.game.pics[ids[0]].cap, 'half a capt'); assert.equal(view('p0').body.saved, false); r.tick(); assert.ok(r.clock().left > 10000);
+  for (const c of ['p0', 'p1', 'p2']) r.message(c, { t: 'act', a: 'cap', v: 'done' }); assert.ok(r.clock().left <= 1200); r.close();
+});
+test('Sounds Like You keeps a half-typed answer, and twins count either way', () => {
+  const { r, ids } = at(4, 'whosaid'); r.start(); r.skip(); r.message('p0', { t: 'act', a: 'text', v: 'Pizza!' }); r.message('p1', { t: 'act', a: 'draft', v: 'pizza' }); r.message('p2', { t: 'act', a: 'text', v: 'soup' }); r.skip(); const g = r.game; assert.equal(g.count, 3); while (!['pizza', 'Pizza!'].includes(g.said[g.by])) r.skip();
+  const other = g.by === ids[0] ? ids[1] : ids[0]; r.message('p3', { t: 'act', a: 'guess', v: other }); r.skip(); assert.deepEqual(g.right, [ids[3]]); r.close();
+});
+test('Bad Alibi never picks somebody who has wandered off', () => {
+  for (let i = 0; i < 40; i++) { const { r, t, ids } = at(5, 'alibi'); r.start(); r.disconnect('p4'); t.now += 60000; r.skip(); assert.notEqual(r.game.guilty, ids[4]); assert.ok(!r.game.order.includes(ids[4])); r.close(); }
+});
+test('No Talent: a skip pays for time done, a pause is not time done, and an empty stage is passed over', () => {
+  const { r, t, ids } = at(4, 'plug'); r.start(); until(r, 'perform'); t.now += 5000; r.pause('host'); t.now += 50000; r.resume(); t.now += 2000; assert.equal(r.game.lasted(), 7); const star = r.game.star; r.skip(); assert.equal(r.game.phase, 'blackout'); assert.equal(r.game.score[star], 14); assert.ok(!r.game.quick);
+  const next = r.game.order[1], i = ids.indexOf(next); r.disconnect('p' + i); t.now += 60000; r.skip(); assert.notEqual(r.game.star, next); assert.equal(r.game.order.at(-1), next); r.close();
+});
+test('Lowball: nobody is crowned if nobody named a price, and a dead heat shares it', () => {
+  const run = v => { const p = at(4, 'lowball'); p.r.host('length', 'short'); p.r.start(); p.r.skip(); while (p.r.game.phase === 'bid' || p.r.game.phase === 'tease') { if (p.r.game.phase === 'bid') for (let i = 0; i < 4; i++) p.r.message('p' + i, { t: 'act', a: 'bid', v }); p.r.skip(); } until(p.r, 'final'); p.r.close(); return p; };
+  const a = run(null); assert.ok(a.r.players.every(p => p.crowns === 0)); assert.equal(a.view('tv').body.slide.none, true); assert.equal(a.view('p0').body.won, false);
+  const b = run(50); assert.ok(b.r.players.every(p => p.crowns === 1)); assert.ok(b.view('p3').body.won);
+});
+test('turning the heat back down cleans every phrase anybody could see', () => {
+  const p = party(1, { speed: 1 }), r = p.room; r.host('heat', 3); for (let i = 1; i < 8; i++) r.join('q' + i, { name: 'Q' + i }); r.host('heat', 0);
+  const ok = new Set(upTo(PHRASES, 0).map(x => x.text)); for (const x of r.players) { assert.ok(x.phrase.lineup.every(t => ok.has(t))); assert.ok(x.phrase.lineup.includes(x.phrase.text)); assert.equal(new Set(x.phrase.lineup).size, 5); } r.close();
+});
+test('Fill Me In votes never say whose card is whose', () => {
+  const { r, view, ids } = at(4, 'blanks'); r.start(); r.skip(); r.skip(); const g = r.game; ids.forEach((id, i) => r.message('p' + i, { t: 'act', a: 'play', v: { cards: g.hands[id].slice(0, view('p' + i).body.need) } })); r.skip(); assert.equal(g.phase, 'vote');
+  const o = view('p0').body.options; assert.equal(o.length, 3); assert.ok(!ids.some(id => JSON.stringify(o).includes(id))); r.message('p0', { t: 'act', a: 'vote', v: o[0].v }); assert.equal(view('p0').body.chosen, o[0].v); assert.equal(g.votes[ids[0]], g.entries[o[0].v].id); r.close();
 });

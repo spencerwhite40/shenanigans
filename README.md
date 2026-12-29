@@ -12,6 +12,8 @@ A party game for one shared screen and everybody's phones. Open `/tv` on the TV 
 | Cursed Camera Roll | Answer the prompt with a picture from your phone, then vote. |
 | Sounds Like You | Everybody answers, the room guesses who wrote it, and right guesses move ahead. |
 
+A game already going can move to another screen: close the first one, then type the code at `/tv`.
+
 Three to ten players. The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
 
 ## Run it

@@ -21,23 +21,26 @@ export class PullThePlug extends Game {
   nextUp() {
     this.check('nextUp');
     do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
+    // Phone gone? Somebody who's here goes first, and they get their turn at the end.
+    const j = this.order.findIndex((id, n) => n >= this.i && this.room.isHere(id)); if (j > this.i) this.order.push(...this.order.splice(this.i, j - this.i));
     this.star = this.order[this.i]; this.offers = [this.makeAct(), this.makeAct()]; this.actOn = null; this.pulled = new Set(); this.rates = {};
     this.go('offer', 20, () => { this.actOn ??= this.offers[0]; this.go('curtain', 6, () => this.show()); }, [this.star]);
   }
   get crowd() { return this.here.filter(id => id !== this.star && this.room.isHere(id)); }
   get limit() { return Math.floor(this.crowd.length / 2) + 1; }
-  show() { this.began = this.room.now(); this.twist = null; this.go('perform', this.secs, () => this.rate());
+  show() { if (!this.room.isHere(this.star)) return this.nextUp(); this.twist = null; this.go('perform', this.secs, () => this.rate());
     // Halfway through, the TV makes it harder.
     const star = this.star, n = this.n; setTimeout(() => { if (this.n === n && this.star === star && this.phase === 'perform') { this.twist = this.draw('twists', upTo(TWISTS, this.heat)).text; this.room.push(); } }, this.secs * 480 * this.room.speed);
   }
-  lasted() { return Math.min(this.secs, Math.round((this.room.now() - this.began) / 1000 / this.room.speed)); }
+  lasted() { return Math.min(this.secs, Math.round((this.room.skipped?.at ?? this.room.spent()) / 1000 / this.room.speed)); }
   blackout() {
     this.time = this.lasted(); this.cut = true; this.score[this.star] += this.time * 2;
     this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
-    if (this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time };
+    if (!this.room.skipped && this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time };
     this.go('blackout', 7, () => this.nextUp());
   }
-  rate() { this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => id !== this.star)); }
+  // Skipped by the host partway: that's lights out, with points for the time they did.
+  rate() { if (this.room.skipped && this.lasted() < this.secs - 2) return this.blackout(); this.time = this.secs; this.cut = false; this.go('rate', 18, () => this.tally(), this.here.filter(id => id !== this.star)); }
   tally() {
     const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
     this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); if (this.star in this.score) this.score[this.star] += this.gain;
@@ -50,7 +53,8 @@ export class PullThePlug extends Game {
     super.act(id, a, v);
     if (this.phase === 'offer' && a === 'act' && id === this.star && this.offers[v]) { this.actOn = this.offers[v]; this.mark(id); }
     // The first ten seconds are safe, so everybody gets a chance to be bad.
-    if (this.phase === 'perform' && a === 'plug' && id !== this.star && this.lasted() >= 10) {
+    if (this.phase === 'perform' && a === 'plug' && id !== this.star && this.lasted() >= 10 && this.room.now() - (this.tapped?.[id] ?? 0) >= 500 * this.room.speed) {
+      (this.tapped ??= {})[id] = this.room.now(); // a double tap counts once
       this.pulled.has(id) ? this.pulled.delete(id) : this.pulled.add(id);
       if ([...this.pulled].filter(x => this.crowd.includes(x)).length >= this.limit) this.blackout(); else this.room.push();
     }
