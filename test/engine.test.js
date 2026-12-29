@@ -196,7 +196,7 @@ test('a used-up deck brings back what was seen longest ago, and never deals one 
   r.host('select', 'alibi'); r.start(); const d = [...'abcdefgh'], out = d.map(() => r.game.draw('letters', d)); assert.equal(new Set(out).size, 8); r.seen.letters.push('other'); assert.ok(out.slice(0, 4).includes(r.game.draw('letters', d))); assert.ok(r.seen.letters.includes('other'), 'other lists on the same deck are remembered'); r.close();
 });
 test('cards nobody played are the first to come round again', () => {
-  const { r } = at(3, 'blanks'); r.host('length', 'short'); r.start(); until(r, 'final'); const hands = Object.values(r.game.hands).flat(); assert.deepEqual(new Set(r.seen.cards.slice(0, 21)), new Set(hands)); r.close();
+  const { r, ids } = at(3, 'blanks'); r.host('length', 'short'); r.start(); until(r, 'play'); const g = r.game; g.prompt.text = 'One ____.'; const card = g.hands[ids[0]][0]; r.message('p0', { t: 'act', a: 'play', v: { cards: [card] } }); until(r, 'final'); const hands = Object.values(g.hands).flat(); assert.ok(!hands.includes(card)); assert.ok(r.seen.cards.indexOf(card) >= 21); assert.deepEqual(new Set(r.seen.cards.slice(0, 21)), new Set(hands)); r.close();
 });
 test('junk from a phone never reaches a screen or stops a game', () => {
   const { r, ids, view } = at(3, 'blanks'); r.start(); r.skip(); const g = r.game, boss = 'p' + ids.indexOf(g.boss); r.message(boss, { t: 'act', a: 'topic', v: 'length' }); assert.equal(g.topic, null); r.skip(); assert.equal(g.phase, 'play');
