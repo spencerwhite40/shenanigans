@@ -1,6 +1,8 @@
 // Turns room views into moving pictures. Feed it views, call frame() as often as you like.
 import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix } from './kit.js';
 import { menu, report, how, final, nap, toast, veil, thrown, SCENE, COLOR } from './scenes.js';
+// While there's something to read or a big reveal, thrown things keep to the edges.
+const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap']);
 export class Show {
   constructor({ ctx, now, image = () => null, sfx = () => {}, qr = '' }) { Object.assign(this, { ctx, now, image, sfx, qr }); this.bits = new Bits(); this.v = null; this.k = null; this.t0 = now(); this.kAt = 0; this.kick = 0; this.first = {}; this.cues = new Set(); this.wipe = null; this.down = false; this.clock = null; this.pan = null; this.air = []; this.born = now(); this.last = now(); }
   view(v, timer) {
@@ -10,7 +12,7 @@ export class Show {
     if (v.toast && v.toast.n !== this.toastN) { if (this.v || T - this.born > 3) { this.toast = { ...v.toast, at: T }; this.sfx('caught'); } this.toastN = v.toast.n; }
     this.v = v; this.clock = timer ? { ...timer, at: T } : null;
   }
-  emote(id, kind) { const p = this.v?.people.find(q => q.id === id); if (!p) return; const T = this.now(); this.air = this.air.filter(e => T - e.at < 3.4).slice(-26); this.air.push({ p, kind, at: T, x: this.v.screen === 'menu' ? 700 + Math.random() * 780 : 120 + Math.random() * 1360, // never over the room code
+  emote(id, kind) { const p = this.v?.people.find(q => q.id === id); if (!p) return; const T = this.now(); this.air = this.air.filter(e => T - e.at < 3.4).slice(-26); this.air.push({ p, kind, at: T, x: this.v.screen === 'menu' ? 700 + Math.random() * 780 : READING.has(this.v.body?.phase) ? (Math.random() < .5 ? 40 + Math.random() * 120 : 1440 + Math.random() * 120) : 120 + Math.random() * 1360, // never over the room code
       y: kind === 'tomato' ? 440 + Math.random() * 170 : 150 + Math.random() * 330, r: Math.random() - .5 }); }
   // Where each piece is right now, while places from the last game get walked off.
   moves(T) { const o = {}; if (!this.pan) return o; this.pan.moves.forEach((m, i) => { const t = T - this.pan.at - i * .55, d1 = Math.abs(m.mid - m.from) * .3, d2 = m.to !== m.mid ? .9 : 0; if (t < 0) o[m.id] = { pos: m.from, moving: false }; else if (t < d1) o[m.id] = { pos: lerp(m.from, m.mid, t / d1), moving: true }; else if (t < d1 + .35 + d2) o[m.id] = { pos: d2 ? lerp(m.mid, m.to, E.io(clamp((t - d1 - .35) / d2))) : m.to, moving: true, sliding: true }; }); return o; }
