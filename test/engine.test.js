@@ -190,3 +190,20 @@ test('after a restart, a newer save brings its heat, host, removals and game, no
   const x = Room.restore(old, opts); assert.ok(x.join('a', { token: p.me[3].token }).ok); x.absorb(neu); assert.equal(x.settings.heat, 0); assert.equal(x.game, null); assert.equal(x.paused, null); assert.equal(x.hostId, p.me[2].id); assert.equal(x.players.length, 3); assert.ok(x.join('a', { token: p.me[3].token }).gone);
   assert.ok(x.attachTV('tv', r.tvToken).ok); x.absorb(later); assert.equal(x.game.phase, 'bid'); assert.equal(x.paused, null); x.absorb(neu); assert.equal(x.game.phase, 'bid', 'an older save changes nothing'); x.close();
 });
+test('a used-up deck brings back what was seen longest ago, and never deals one card twice', () => {
+  const { r } = at(10, 'blanks'); r.start(); const g = r.game; assert.equal(new Set(Object.values(g.hands).flat()).size, 70); r.host('menu');
+  for (let i = 0; i < 12; i++) { const left = upTo(CARDS, 0).filter(c => !(r.seen.cards ?? []).includes(c.text)).length; r.start(); assert.equal(new Set(Object.values(r.game.hands).flat()).size, 70, `game ${i + 2} with ${left} fresh cards left`); while (r.game.phase !== 'final') r.skip(); r.host('menu'); }
+  r.host('select', 'alibi'); r.start(); const d = [...'abcdefgh'], out = d.map(() => r.game.draw('letters', d)); assert.equal(new Set(out).size, 8); r.seen.letters.push('other'); assert.ok(out.slice(0, 4).includes(r.game.draw('letters', d))); assert.ok(r.seen.letters.includes('other'), 'other lists on the same deck are remembered'); r.close();
+});
+test('cards nobody played are the first to come round again', () => {
+  const { r } = at(3, 'blanks'); r.host('length', 'short'); r.start(); until(r, 'final'); const hands = Object.values(r.game.hands).flat(); assert.deepEqual(new Set(r.seen.cards.slice(0, 21)), new Set(hands)); r.close();
+});
+test('junk from a phone never reaches a screen or stops a game', () => {
+  const { r, ids, view } = at(3, 'blanks'); r.start(); r.skip(); const g = r.game, boss = 'p' + ids.indexOf(g.boss); r.message(boss, { t: 'act', a: 'topic', v: 'length' }); assert.equal(g.topic, null); r.skip(); assert.equal(g.phase, 'play');
+  g.prompt.text = 'One ____.'; r.message('p0', { t: 'act', a: 'play', v: { wild: {} } }); assert.equal(g.plays[ids[0]], undefined); r.message('p0', { t: 'act', a: 'play', v: { wild: 'x'.repeat(59) + '🙂' } }); assert.equal(g.plays[ids[0]].cards[0], 'x'.repeat(59)); r.host('menu');
+  assert.ok(r.join('z', { name: {} }).needName); r.join('z', { name: 'a🙂🙂🙂🙂🙂🙂🙂' }); assert.equal(r.players.at(-1).name, 'a🙂🙂🙂🙂🙂');
+  r.host('select', 'plug'); r.start(); r.skip(); r.message([...r.conns].find(([, c]) => c.id === r.game.star)[0], { t: 'act', a: 'act', v: 'length' }); assert.equal(r.game.actOn, null); assert.ok(view('tv')); r.close();
+});
+test('No Talent: whoever vanishes before the curtain gets one more turn at the end', () => {
+  const { r, t, ids } = at(4, 'plug'); r.start(); until(r, 'curtain'); const star = r.game.star; r.disconnect('p' + ids.indexOf(star)); t.now += 60000; r.skip(); assert.notEqual(r.game.star, star); assert.equal(r.game.order.filter(x => x === star).length, 2); assert.equal(r.game.order.at(-1), star); until(r, 'final'); r.close();
+});

@@ -20,10 +20,16 @@ export class Game {
   draw(deckName, list, key = x => x.text ?? x) {
     const seen = this.room.seen[deckName] ??= [];
     let fresh = list.filter(x => !seen.includes(key(x)));
-    if (!fresh.length) { this.room.seen[deckName] = []; fresh = list; }
+    if (!fresh.length) { const back = new Set(this.reuse(deckName, list.map(key))); fresh = list.filter(x => back.has(key(x))); }
     const got = this.pick(fresh);
     this.room.seen[deckName].push(key(got));
     return got;
+  }
+
+  // Deck used up: bring back the half this room saw longest ago, and leave every other deck's memory alone.
+  reuse(deckName, keys) {
+    const own = new Set(keys), seen = this.room.seen[deckName] ?? [], mine = [...new Set(seen.filter(k => own.has(k)))], keep = new Set(mine.slice(Math.ceil(mine.length / 2)));
+    this.room.seen[deckName] = seen.filter(k => !own.has(k) || keep.has(k)); return keys.filter(k => !keep.has(k));
   }
 
   // Move to a phase. secs = 0 waits for the host. need = who has to act before the clock is cut short.
@@ -75,6 +81,7 @@ export class Game {
   act(id, a, v) { if (this.phase === 'how' && a === 'ready') this.mark(id); }
   left(_id) {}
 }
-export const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+// What somebody typed. Anything that isn't text is nothing, and a cut never leaves half an emoji behind.
+export const clean = (s, max) => (typeof s === 'string' || typeof s === 'number' ? String(s) : '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).replace(/[\ud800-\udbff]$/, '').trim();
 export const money = n => n == null ? 'No deal' : n >= 1e9 ? '$' + trim(n / 1e9) + ' billion' : n >= 1e6 ? '$' + trim(n / 1e6) + ' million' : '$' + Math.round(n).toLocaleString('en-US');
 const trim = x => (x >= 100 ? x.toFixed(0) : x.toFixed(1)).replace(/\.0$/, '');

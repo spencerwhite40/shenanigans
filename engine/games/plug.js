@@ -28,7 +28,10 @@ export class PullThePlug extends Game {
   }
   get crowd() { return this.here.filter(id => id !== this.star && this.room.isHere(id)); }
   get limit() { return Math.floor(this.crowd.length / 2) + 1; }
-  show() { if (!this.room.isHere(this.star)) return this.nextUp(); this.twist = null; this.go('perform', this.secs, () => this.rate());
+  show() {
+    // Vanished before the curtain: one more chance at the end of the line.
+    if (!this.room.isHere(this.star)) { if (!(this.missed ??= []).includes(this.star)) { this.missed.push(this.star); this.order.push(this.star); } return this.nextUp(); }
+    this.twist = null; this.go('perform', this.secs, () => this.rate());
     // Halfway through, the TV makes it harder.
     const star = this.star, n = this.n; setTimeout(() => { if (this.n === n && this.star === star && this.phase === 'perform') { this.twist = this.draw('twists', upTo(TWISTS, this.heat)).text; this.room.push(); } }, this.secs * 480 * this.room.speed);
   }
@@ -51,7 +54,7 @@ export class PullThePlug extends Game {
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (id === this.star && ['offer', 'curtain', 'perform', 'rate'].includes(this.phase)) this.nextUp(); }
   act(id, a, v) {
     super.act(id, a, v);
-    if (this.phase === 'offer' && a === 'act' && id === this.star && this.offers[v]) { this.actOn = this.offers[v]; this.mark(id); }
+    if (this.phase === 'offer' && a === 'act' && id === this.star && Number.isInteger(v) && this.offers[v]) { this.actOn = this.offers[v]; this.mark(id); }
     // The first ten seconds are safe, so everybody gets a chance to be bad.
     if (this.phase === 'perform' && a === 'plug' && id !== this.star && this.lasted() >= 10 && this.room.now() - (this.tapped?.[id] ?? 0) >= 500 * this.room.speed) {
       (this.tapped ??= {})[id] = this.room.now(); // a double tap counts once

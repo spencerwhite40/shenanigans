@@ -16,18 +16,20 @@ export class NeonBlanks extends Game {
   start() {
     this.rounds = this.short ? 4 : 8; this.r = 0;
     this.deck = this.shuffle(upTo(CARDS, this.heat).map(c => c.text).filter(t => !(this.room.seen.cards ?? []).includes(t)));
-    this.hands = Object.fromEntries(this.here.map(id => [id, Array.from({ length: HAND }, () => this.deal())]));
+    this.hands = {}; for (const id of this.here) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); }
     this.wild = Object.fromEntries(this.here.map(id => [id, 1]));
     this.boss = this.pick(this.here);
     this.how('Fill Me In', NeonBlanks.blurb, () => this.topicPhase());
   }
   deal() {
-    if (!this.deck.length) { this.room.seen.cards = []; const out = new Set(Object.values(this.hands ?? {}).flat()); this.deck = this.shuffle(upTo(CARDS, this.heat).map(c => c.text).filter(t => !out.has(t))); }
+    if (!this.deck.length) { const out = new Set(Object.values(this.hands).flat()); this.deck = this.shuffle(this.reuse('cards', upTo(CARDS, this.heat).map(c => c.text)).filter(t => !out.has(t))); }
     const c = this.deck.pop(); (this.room.seen.cards ??= []).push(c); return c;
   }
   topicPhase() {
     this.check('topicPhase');
-    if (this.r >= this.rounds) return this.finish();
+    if (this.r >= this.rounds) { // Cards nobody got to play are the first to come round again.
+      const kept = new Set(Object.values(this.hands).flat()); this.room.seen.cards = [...kept, ...(this.room.seen.cards ?? []).filter(c => !kept.has(c))]; return this.finish();
+    }
     this.r++; if (!this.person(this.boss)) this.boss = this.pick(this.here);
     this.topic = null;
     this.go('topic', 15, () => this.playPhase(), [this.boss]);
@@ -61,7 +63,7 @@ export class NeonBlanks extends Game {
 
   act(id, a, v) {
     super.act(id, a, v);
-    if (this.phase === 'topic' && a === 'topic' && id === this.boss && TOPICS[v]) { this.topic = v; this.mark(id); }
+    if (this.phase === 'topic' && a === 'topic' && id === this.boss && Number.isInteger(v) && TOPICS[v]) { this.topic = v; this.mark(id); }
     if (this.phase === 'play' && a === 'play') {
       const need = blanksIn(this.prompt.text);
       if (v?.wild != null) {
@@ -75,7 +77,7 @@ export class NeonBlanks extends Game {
       this.mark(id);
     }
     if (this.phase === 'play' && a === 'undo' && this.plays[id]) { delete this.plays[id]; this.unmark(id); }
-    if (this.phase === 'vote' && a === 'vote') { const on = this.entries[v]?.id; if (on && on !== id) { this.votes[id] = on; this.mark(id); } }
+    if (this.phase === 'vote' && a === 'vote') { const on = Number.isInteger(v) && this.entries[v]?.id; if (on && on !== id) { this.votes[id] = on; this.mark(id); } }
   }
   tv() {
     const b = super.tv(), common = { r: this.r, rounds: this.rounds, prompt: this.prompt };
