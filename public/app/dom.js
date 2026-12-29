@@ -18,7 +18,7 @@ function kids(a, b) {
     else if (o.nodeType === 1) {
       const own = o.hasAttribute('data-own');
       for (const { name, value } of [...n.attributes]) if (o.getAttribute(name) !== value && !(own && name === 'style')) o.setAttribute(name, value);
-      for (const { name } of [...o.attributes]) if (!n.hasAttribute(name) && !(own && name === 'style')) o.removeAttribute(name);
+      for (const { name } of [...o.attributes]) if (!n.hasAttribute(name) && !(o.nodeName === 'CANVAS' && (name === 'width' || name === 'height')) && !(own && name === 'style')) o.removeAttribute(name);
       if (!own && !/^(INPUT|TEXTAREA)$/.test(o.nodeName)) kids(o, n);
     }
   });
