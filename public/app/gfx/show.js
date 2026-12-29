@@ -25,6 +25,6 @@ export class Show {
     this.bits.step(dt); this.bits.draw(c);
     if (this.toast) { const n = T - this.toast.at; if (n > 7) this.toast = null; else toast(c, this.toast, n, T, B); }
     if (this.down) veil(c, 'Hang on', 'Waking the game back up. Your spot is saved.', T, B); else if (v.paused && v.paused !== 'nap') veil(c, 'Paused', v.paused === 'phones' ? 'Waiting for a phone to come back.' : 'The host can start it again from their phone.', T, B);
-    if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.arc(800, 450, 1150 * E.io(n) + 1, 0, 7, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
+    if (this.wipe) { const n = (T - this.wipe.at) / .7; if (n >= 1) this.wipe = null; else { c.save(); c.beginPath(); c.rect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.moveTo(800 + 1150 * E.io(n) + 1, 450); c.arc(800, 450, 1150 * E.io(n) + 1, 0, Math.PI * 2, true); c.fillStyle = this.wipe.col; c.fill('evenodd'); circ(c, 800, 450, 1150 * E.io(n) + 14); c.strokeStyle = INK; c.lineWidth = 30; c.stroke(); c.restore(); } }
   }
 }

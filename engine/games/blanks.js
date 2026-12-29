@@ -53,7 +53,7 @@ export class NeonBlanks extends Game {
     const top = this.entries.filter(e => e.votes && e.votes === this.entries[0].votes && this.person(e.id));
     if (top.length) this.boss = this.pick(top).id;
     for (const [by, on] of Object.entries(this.votes)) if (top.some(e => e.id === on)) this.bump('taste', by);
-    if (top.length && top[0].votes > (this.star?.votes ?? 0)) { let i = 0; const c = top[0].cards, p = this.prompt.text; this.star = { id: top[0].id, votes: top[0].votes, text: /_{3,}/.test(p) ? p.replace(/_{3,}/g, () => c[i++] ?? '') : `${p} ${c.join(', ').replace(/^./, x => x.toUpperCase())}` }; }
+    if (top.length && top[0].votes > (this.star?.votes ?? 0)) { let i = 0; const c = top[0].cards, p = this.prompt.text; this.star = { id: top[0].id, votes: top[0].votes, text: /_{3,}/.test(p) ? p.replace(/_{3,}/g, () => c[i++] ?? '') : `${p} ${c.join(', ').replace(/^./, x => x.toUpperCase())}` }; this.star.text = this.star.text.replace(/\.\.(?!\.)/g, '.'); }
     this.go('result', this.entries.length ? 10 : 5, () => this.topicPhase());
   }
   awards() { const t = this.most('taste', 2); return [this.star && { id: this.star.id, title: 'Card of the game', text: this.star.text }, t && { id: t.id, title: 'Best taste', text: `Voted for the winner ${t.n} times` }]; }
