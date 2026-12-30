@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict';
 import { Room } from '../engine/room.js'; import { GAMES } from '../engine/games/index.js'; import { botMove } from '../engine/bots.js';
 import { PHRASES } from '../engine/content/phrases.js'; import { upTo } from '../engine/content/util.js';
-import { CARDS } from '../engine/content/cards.js'; import { NeonBlanks, blanksIn } from '../engine/games/blanks.js';
+import { CARDS } from '../engine/content/cards.js'; import { ACTS, TYPES } from '../engine/content/acts.js'; import { KIDS, grown } from '../engine/content/util.js'; import { NeonBlanks, blanksIn } from '../engine/games/blanks.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function party(n, opts = {}) {
   const box = {}, room = new Room({ code: 'TEST', speed: .002, send: (c, m) => (box[c] ??= []).push(m), ...opts });
@@ -35,7 +35,7 @@ test('lowest number that nobody else picked wins the job', () => {
   const bid = (i, v) => r.message('p' + i, { t: 'act', a: 'bid', v }); bid(0, 5); bid(1, 5); bid(2, 40); bid(3, null); r.skip();
   assert.equal(r.game.log[0].winner, p.me[2].id); assert.deepEqual(r.game.result.clash, [{ bid: 5, n: 2 }]);
   assert.ok(!JSON.stringify(p.view('tv')).includes('"winner"'), 'the TV must not learn who won before the recap');
-  r.skip(); for (const bad of [0, -4, 1e12, 'abc', NaN, {}, undefined]) bid(0, bad); assert.equal(r.game.bids[p.me[0].id], undefined); r.close();
+  r.skip(); assert.equal(r.game.phase, 'debate'); assert.deepEqual(p.view('tv').body.sides.map(x => x.bid), [40, null]); r.skip(); for (const bad of [0, -4, 1e12, 'abc', NaN, {}, undefined]) bid(0, bad); assert.equal(r.game.bids[p.me[0].id], undefined); r.close();
 });
 test('nobody sees another phone\'s secrets', () => {
   const p = party(5, { speed: 1 }), r = p.room; r.host('select', 'alibi'); r.start(); r.skip(); r.skip();
@@ -74,14 +74,14 @@ test('losing the TV pauses the game, and it picks up where it was', async () => 
   const p = party(4, { speed: 1 }), r = p.room; r.host('select', 'lowball'); r.start(); r.disconnect('tv'); assert.equal(r.paused, 'tv'); r.attachTV('tv', r.tvToken); assert.equal(r.paused, null); assert.ok(r.timer.left > 20000); r.close();
 });
 test('two-blank prompts take exactly two different cards', () => {
-  const p = party(3, { speed: 1 }), r = p.room; r.host('select', 'blanks'); r.start(); r.skip(); r.skip(); const g = r.game, id = p.me[0].id, h = g.hands[id];
-  g.prompt.text = 'Less ____, more ____.'; assert.equal(blanksIn(g.prompt.text), 2); const play = v => r.message('p0', { t: 'act', a: 'play', v });
+  const p = party(3, { speed: 1 }), r = p.room; r.host('select', 'blanks'); r.start(); r.skip(); r.skip(); const g = r.game, i = p.me.findIndex(m => m.id !== g.judge), id = p.me[i].id, h = g.hands[id];
+  g.prompt.text = 'Less ____, more ____.'; assert.equal(blanksIn(g.prompt.text), 2); const play = v => r.message('p' + i, { t: 'act', a: 'play', v });
   play({ cards: [h[0]] }); assert.equal(g.plays[id], undefined); play({ cards: [h[0], h[0]] }); assert.equal(g.plays[id], undefined); play({ cards: [h[0], 'not mine'] }); assert.equal(g.plays[id], undefined);
   play({ cards: [h[0], h[1]] }); assert.equal(g.plays[id].cards.length, 2); r.close();
 });
 
 test('more than half the plugs cuts the lights, and the first ten seconds are safe', () => {
-  let clock = 1e6; const p = party(5, { speed: 1, now: () => clock }), r = p.room; r.host('select', 'plug'); r.start(); r.skip(); r.skip(); r.skip(); const g = r.game; assert.equal(g.phase, 'perform');
+  let clock = 1e6; const p = party(5, { speed: 1, now: () => clock }), r = p.room; r.host('select', 'plug'); r.start(); until(r, 'perform'); const g = r.game; g.pal = null; g.actOn = { ...g.actOn, other: null };
   const crowd = p.me.map((m, i) => [m.id, 'p' + i]).filter(([id]) => id !== g.star), pull = i => r.message(crowd[i][1], { t: 'act', a: 'plug' });
   pull(0); assert.equal(g.pulled.size, 0); clock += 15000; pull(0); pull(1); assert.equal(g.phase, 'perform'); pull(1); assert.equal(g.pulled.size, 2, 'a double tap counts once'); clock += 600; pull(1); assert.equal(g.pulled.size, 1); clock += 600; pull(1); pull(2); assert.equal(g.phase, 'blackout'); assert.equal(g.time, 16); r.close();
 });
@@ -169,7 +169,7 @@ test('No Talent: a skip pays for time done, a pause is not time done, and an emp
   const next = r.game.order[1], i = ids.indexOf(next); r.disconnect('p' + i); t.now += 60000; r.skip(); assert.notEqual(r.game.star, next); assert.equal(r.game.order.at(-1), next); r.close();
 });
 test('Lowball: nobody is crowned if nobody named a price, and a dead heat shares it', () => {
-  const run = v => { const p = at(4, 'lowball'); p.r.host('length', 'short'); p.r.start(); p.r.skip(); while (p.r.game.phase === 'bid' || p.r.game.phase === 'tease') { if (p.r.game.phase === 'bid') for (let i = 0; i < 4; i++) p.r.message('p' + i, { t: 'act', a: 'bid', v }); p.r.skip(); } until(p.r, 'final'); p.r.close(); return p; };
+  const run = v => { const p = at(4, 'lowball'); p.r.host('length', 'short'); p.r.start(); p.r.skip(); while (['bid', 'tease', 'debate'].includes(p.r.game.phase)) { if (p.r.game.phase === 'bid') for (let i = 0; i < 4; i++) p.r.message('p' + i, { t: 'act', a: 'bid', v }); p.r.skip(); } until(p.r, 'final'); p.r.close(); return p; };
   const a = run(null); assert.ok(a.r.players.every(p => p.crowns === 0)); assert.equal(a.view('tv').body.slide.none, true); assert.equal(a.view('p0').body.won, false);
   const b = run(50); assert.ok(b.r.players.every(p => p.crowns === 1)); assert.ok(b.view('p3').body.won);
 });
@@ -177,9 +177,34 @@ test('turning the heat back down cleans every phrase anybody could see', () => {
   const p = party(1, { speed: 1 }), r = p.room; r.host('heat', 3); for (let i = 1; i < 8; i++) r.join('q' + i, { name: 'Q' + i }); r.host('heat', 0);
   const ok = new Set(upTo(PHRASES, 0).map(x => x.text)); for (const x of r.players) { assert.ok(x.phrase.lineup.every(t => ok.has(t))); assert.ok(x.phrase.lineup.includes(x.phrase.text)); assert.equal(new Set(x.phrase.lineup).size, 5); } r.close();
 });
-test('Fill Me In votes never say whose card is whose', () => {
-  const { r, view, ids } = at(4, 'blanks'); r.start(); r.skip(); r.skip(); const g = r.game; ids.forEach((id, i) => r.message('p' + i, { t: 'act', a: 'play', v: { cards: g.hands[id].slice(0, view('p' + i).body.need) } })); r.skip(); assert.equal(g.phase, 'vote');
-  const o = view('p0').body.options; assert.equal(o.length, 3); assert.ok(!ids.some(id => JSON.stringify(o).includes(id))); r.message('p0', { t: 'act', a: 'vote', v: o[0].v }); assert.equal(view('p0').body.chosen, o[0].v); assert.equal(g.votes[ids[0]], g.entries[o[0].v].id); r.close();
+test('Fill Me In: the judge shows the answers one at a time, picks the winner, and nobody learns whose card is whose before that', () => {
+  const { r, view, ids } = at(4, 'blanks'); r.start(); r.skip(); const g = r.game, J = 'p' + ids.indexOf(g.judge), others = ids.filter(id => id !== g.judge), tvE = () => view('tv').body.entries; r.skip(); assert.equal(g.phase, 'play');
+  assert.ok(!view(J).body.cards, 'the judge plays no card'); r.message(J, { t: 'act', a: 'play', v: { cards: g.hands[g.judge].slice(0, 1) } }); assert.equal(g.plays[g.judge], undefined);
+  for (const id of others) { const c = 'p' + ids.indexOf(id); r.message(c, { t: 'act', a: 'play', v: { cards: g.hands[id].slice(0, view(c).body.need) } }); } if (g.phase === 'play') r.skip(); assert.equal(g.phase, 'read');
+  const secret = () => { const s = JSON.stringify([tvE(), ...ids.map((_, i) => ({ ...view('p' + i).body, you: 0 }))]); for (const id of ids) assert.ok(!s.includes(id)); };
+  for (let n = 0; n < 3; n++) { assert.equal(g.phase, 'read'); assert.equal(tvE().filter(Boolean).length, n, 'only what has been read is on the TV'); for (const id of others) assert.ok(!JSON.stringify(view('p' + ids.indexOf(id)).body).includes(g.entries[n].cards[0]) || g.plays[id].cards[0] === g.entries[n].cards[0]); assert.ok(JSON.stringify(view(J).body).includes(JSON.stringify(g.entries[n].cards[0]).slice(1, -1))); secret(); const k = g.n; r.message('p' + ids.indexOf(others[0]), { t: 'act', a: 'said' }); assert.equal(g.n, k, 'only the judge turns cards'); r.message(J, { t: 'act', a: 'said' }); if (g.n === k) r.skip(); }
+  assert.equal(g.phase, 'pick'); secret(); assert.equal(tvE().filter(Boolean).length, 3); r.message('p' + ids.indexOf(others[0]), { t: 'act', a: 'win', v: 0 }); assert.equal(g.phase, 'pick'); const won = g.entries[1].id; r.message(J, { t: 'act', a: 'win', v: 1 }); if (g.phase === 'pick') r.skip();
+  assert.equal(g.phase, 'result'); assert.equal(g.score[won], 100); assert.equal(Object.values(g.score).reduce((a, b) => a + b, 0), 100); assert.equal(view('tv').body.entries[0].won, true); assert.equal(view('tv').body.entries[0].who.name, r.player(won).name); const was = g.judge; until(r, 'topic'); assert.notEqual(g.judge, was, 'somebody else judges next'); r.close();
+});
+test('Fill Me In: if the judge leaves or never picks, the room decides', () => {
+  for (const how of ['kick', 'sleep']) { const { r, ids, view } = at(5, 'blanks'); r.start(); until(r, 'play'); const g = r.game; ids.forEach((id, i) => { if (id !== g.judge) r.message('p' + i, { t: 'act', a: 'play', v: { cards: g.hands[id].slice(0, view('p' + i).body.need) } }); }); until(r, 'pick'); how === 'kick' ? r.kick(g.judge) : r.skip(); assert.equal(g.phase, 'vote', how); until(r, 'result'); until(r, 'final'); r.close(); }
+});
+test('Lowball: the cheapest and the priciest debate, a refusal stands in for the top, and a room that agrees has nothing to argue about', () => {
+  const sides = bids => { const p = at(bids.length, 'lowball'), r = p.r; r.start(); until(r, 'bid'); bids.forEach((v, i) => r.message('p' + i, { t: 'act', a: 'bid', v })); until(r, 'tease'); r.skip(); const out = r.game.phase === 'debate' ? r.game.sides.map(s => p.ids.indexOf(s.id)) : r.game.phase, view = p.view; if (r.game.phase === 'debate') { assert.equal(view('tv').body.sides.length, 2); r.message('p' + out[0], { t: 'act', a: 'said' }); assert.equal(r.game.done.size, 1); r.message('p' + ((out[0] + 1 + (out[1] === (out[0] + 1) % bids.length)) % bids.length), { t: 'act', a: 'said' }); assert.equal(r.game.done.size, 1, 'only the two of them can end it'); r.message('p' + out[1], { t: 'act', a: 'said' }); assert.equal(r.game.done.size, 2); } r.close(); return out; };
+  assert.deepEqual(sides([5, 900, 40]), [0, 1]); assert.deepEqual(sides([5, 5, 40, 90]), [2, 3], 'the winner speaks for the low side'); assert.deepEqual(sides([30, null, null]).slice(0, 1), [0]); assert.equal(sides([null, null, null]), 'bid'); assert.equal(sides([50, 50, 50]), 'bid');
+});
+test('No Talent: every kind has acts at every heat, alone and in pairs, and nothing with children in it once it is raunchy', () => {
+  for (const heat of [0, 1, 2, 3]) for (const duo of [false, true]) for (const T of TYPES) assert.ok(grown(upTo(ACTS, heat).filter(a => a.type === T.id && a.duo === duo), heat > 1 ? 1 : 0).length >= 8, `${T.id} ${heat} ${duo}`);
+  assert.ok(!grown(upTo(ACTS, 3), 1).some(a => KIDS.test(a.text))); assert.ok(!grown(upTo(CARDS, 3), 1).some(a => KIDS.test(a.text)));
+});
+test('No Talent: pick a kind, swap a song you do not know, a DJ plays it, or sit it out', () => {
+  const { r, ids, view } = at(5, 'plug'); r.start(); until(r, 'type'); const g = r.game, me = 'p' + ids.indexOf(g.star), first = g.star; assert.equal(view(me).body.options.at(-1).label, 'Surprise me'); r.message(me, { t: 'act', a: 'type', v: 'karaoke' }); if (g.phase === 'type') r.skip(); assert.equal(g.phase, 'offer'); assert.ok(g.offers.every(o => o.type === 'karaoke' && o.song));
+  const songs = g.offers.map(o => o.song.title).join(); r.message(me, { t: 'act', a: 'swap' }); assert.notEqual(g.offers.map(o => o.song.title).join(), songs); for (let i = 0; i < 5; i++) r.message(me, { t: 'act', a: 'swap' }); assert.equal(g.swaps, 0); assert.equal(view(me).body.more, null);
+  r.message(me, { t: 'act', a: 'act', v: 1 }); if (g.phase === 'offer') r.skip(); assert.equal(g.phase, 'intro'); assert.ok(g.mic && g.mic !== first); const intro = 'p' + ids.indexOf(g.mic); r.message(intro, { t: 'act', a: 'pass' }); assert.ok(g.phase === 'intro' && g.mic !== ids[Number(intro[1])] && g.mic !== first, 'the introduction can be handed on'); until(r, 'curtain'); assert.ok(g.dj && g.dj !== first); const dj = 'p' + ids.indexOf(g.dj); assert.equal(view(dj).body.ui, 'dj'); assert.ok(view('tv').body.act.song.title && view('tv').body.dj.name); r.message(dj, { t: 'act', a: 'ready' }); if (g.phase === 'curtain') r.skip(); assert.equal(g.phase, 'perform');
+  until(r, 'type'); const next = g.star; r.message('p' + ids.indexOf(next), { t: 'act', a: 'type', v: 'pass' }); if (g.phase === 'type' && g.star === next) r.skip(); assert.equal(g.phase, 'type'); assert.notEqual(g.star, next); r.close();
+});
+test('somebody who asked not to be called on is left alone, unless nobody else can', () => {
+  const { r, ids } = at(4, 'lowball'); r.message('p1', { t: 'quiet', v: true }); r.start(); assert.ok(r.player(ids[1]).quiet); for (let i = 0; i < 30; i++) assert.notEqual(r.game.call(), ids[1]); assert.equal(r.game.call(ids.filter(id => id !== ids[1])) ?? null, null); r.message('p1', { t: 'quiet', v: false }); assert.ok(!r.player(ids[1]).quiet); r.close();
 });
 test('a router blip: the clock waits until the TV and a phone are both back', () => {
   const { r, me } = at(3, 'lowball'); r.start(); r.skip(); const off = () => { for (const c of ['p0', 'p1', 'p2']) r.disconnect(c); }, on = () => me.forEach((m, i) => r.join('p' + i, { token: m.token }));
@@ -205,13 +230,13 @@ test('a used-up deck brings back what was seen longest ago, and never deals one 
   r.host('select', 'alibi'); r.start(); const d = [...'abcdefgh'], out = d.map(() => r.game.draw('letters', d)); assert.equal(new Set(out).size, 8); r.seen.letters.push('other'); assert.ok(out.slice(0, 4).includes(r.game.draw('letters', d))); assert.ok(r.seen.letters.includes('other'), 'other lists on the same deck are remembered'); r.close();
 });
 test('cards nobody played are the first to come round again', () => {
-  const { r, ids } = at(3, 'blanks'); r.host('length', 'short'); r.start(); until(r, 'play'); const g = r.game; g.prompt.text = 'One ____.'; const card = g.hands[ids[0]][0]; r.message('p0', { t: 'act', a: 'play', v: { cards: [card] } }); until(r, 'final'); const hands = Object.values(g.hands).flat(); assert.ok(!hands.includes(card)); assert.ok(r.seen.cards.indexOf(card) >= 21); assert.deepEqual(new Set(r.seen.cards.slice(0, 21)), new Set(hands)); r.close();
+  const { r, ids } = at(3, 'blanks'); r.host('length', 'short'); r.start(); until(r, 'play'); const g = r.game; g.prompt.text = 'One ____.'; const i = ids.findIndex(id => id !== g.judge), card = g.hands[ids[i]][0]; r.message('p' + i, { t: 'act', a: 'play', v: { cards: [card] } }); until(r, 'final'); const hands = Object.values(g.hands).flat(); assert.ok(!hands.includes(card)); assert.ok(r.seen.cards.indexOf(card) >= 21); assert.deepEqual(new Set(r.seen.cards.slice(0, 21)), new Set(hands)); r.close();
 });
 test('junk from a phone never reaches a screen or stops a game', () => {
   const { r, ids, view } = at(3, 'blanks'); r.start(); r.skip(); const g = r.game, boss = 'p' + ids.indexOf(g.boss); r.message(boss, { t: 'act', a: 'topic', v: 'length' }); assert.equal(g.topic, null); r.skip(); assert.equal(g.phase, 'play');
-  g.prompt.text = 'One ____.'; r.message('p0', { t: 'act', a: 'play', v: { wild: {} } }); assert.equal(g.plays[ids[0]], undefined); r.message('p0', { t: 'act', a: 'play', v: { wild: 'x'.repeat(59) + '🙂' } }); assert.equal(g.plays[ids[0]].cards[0], 'x'.repeat(59)); r.host('menu');
+  g.prompt.text = 'One ____.'; const i = ids.findIndex(id => id !== g.judge), w = 'p' + i; r.message(w, { t: 'act', a: 'play', v: { wild: {} } }); assert.equal(g.plays[ids[i]], undefined); r.message(w, { t: 'act', a: 'play', v: { wild: 'x'.repeat(59) + '🙂' } }); assert.equal(g.plays[ids[i]].cards[0], 'x'.repeat(59)); r.host('menu');
   assert.ok(r.join('z', { name: {} }).needName); r.join('z', { name: 'a🙂🙂🙂🙂🙂🙂🙂' }); assert.equal(r.players.at(-1).name, 'a🙂🙂🙂🙂🙂');
-  r.host('select', 'plug'); r.start(); r.skip(); r.message([...r.conns].find(([, c]) => c.id === r.game.star)[0], { t: 'act', a: 'act', v: 'length' }); assert.equal(r.game.actOn, null); assert.ok(view('tv')); r.close();
+  r.host('select', 'plug'); r.start(); r.skip(); const up = [...r.conns].find(([, c]) => c.id === r.game.star)[0]; for (const v of ['length', '__proto__', {}, null, 3]) r.message(up, { t: 'act', a: 'type', v }); assert.equal(r.game.type, null); r.skip(); r.message(up, { t: 'act', a: 'act', v: 'length' }); assert.equal(r.game.actOn, null); assert.ok(view('tv')); r.close();
 });
 test('No Talent: whoever vanishes before the curtain gets one more turn at the end', () => {
   const { r, t, ids } = at(4, 'plug'); r.start(); until(r, 'curtain'); const star = r.game.star; r.disconnect('p' + ids.indexOf(star)); t.now += 60000; r.skip(); assert.notEqual(r.game.star, star); assert.equal(r.game.order.filter(x => x === star).length, 2); assert.equal(r.game.order.at(-1), star); until(r, 'final'); r.close();
@@ -248,8 +273,8 @@ test('Bad Alibi at 15: eight suspects, the rest are a jury that knows the facts,
 });
 test('No Talent at 9 or more: pairs share the act, the points and the exit', () => {
   const p = party(9, { speed: 1 }), r = p.room; r.host('select', 'plug'); r.start(); const until = ph => { let i = 0; while (r.game.phase !== ph && i++ < 60) r.skip(); }; until('offer'); const g = r.game, [a, b] = [g.star, g.mate], idx = id => p.me.findIndex(m => m.id === id);
-  assert.ok(b && a !== b); assert.equal(p.view('tv').body.rounds, 5); assert.equal(p.view('p' + idx(b)).body.ui, 'pick'); until('curtain'); r.skip(); assert.equal(g.phase, 'perform'); assert.equal(p.view('p' + idx(b)).body.ui, 'wait'); assert.equal(g.crowd.length, 7);
-  r.kick(a); assert.equal(g.star, b); assert.equal(g.mate, null); assert.equal(g.phase, 'perform'); r.kick(b); assert.equal(g.phase, 'offer'); assert.ok(g.star && g.mate); r.close();
+  g.offers.forEach(o => { o.other = null; }); g.pal = null; assert.ok(b && a !== b); assert.equal(p.view('tv').body.rounds, 5); assert.equal(p.view('p' + idx(b)).body.ui, 'pick'); until('curtain'); r.skip(); assert.equal(g.phase, 'perform'); assert.equal(p.view('p' + idx(b)).body.ui, 'wait'); assert.equal(g.crowd.length, 7);
+  r.kick(a); assert.equal(g.star, b); assert.equal(g.mate, null); assert.equal(g.phase, 'perform'); r.kick(b); assert.equal(g.phase, 'type'); assert.ok(g.star && g.mate); r.close();
   const q = party(12, { speed: 1 }), z = q.room; z.host('select', 'plug'); z.start(); const seen = {}; let i = 0; while (z.game.phase !== 'final' && i++ < 200) { if (z.game.phase === 'offer') for (const id of z.game.acts) seen[z.game.turn + id] = id; z.skip(); } assert.deepEqual(Object.values(seen).sort(), q.me.map(m => m.id).sort(), 'everybody performs once'); z.close();
 });
 test('a restarted server comes back to the very same screen with the answers already in', () => {

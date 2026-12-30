@@ -1,5 +1,5 @@
 // Base class every game extends. A game owns its phases; the room owns people, timers and sending.
-const SKIP = new Set(['room', 'done', 'need', 'next', 'cp', 'n', 'phase']);
+const SKIP = new Set(['room', 'done', 'need', 'next', 'cp', 'n', 'phase', 'args', 'nextMic', 'nextHand']);
 export class Game {
   constructor(room, ids) {
     this.room = room; this.ids = ids; this.score = Object.fromEntries(ids.map(id => [id, 0]));
@@ -44,10 +44,31 @@ export class Game {
   // A plain function there means this screen can't be rebuilt, and the last saved step stands.
   go(phase, secs, next, need = null, done = []) {
     const fn = typeof next === 'string' ? () => this[next]() : next;
-    if (typeof next === 'string' || phase === 'final') this.cp = { go: { phase, secs, next, need } }; else if (this.cp?.go && !this.cp.state) this.cp = this.save();
+    this.mic = this.nextMic ?? null; this.hand = !!this.mic && this.nextHand !== false; this.nextMic = null; this.args = { phase, secs, next };
+    if (typeof next === 'string' || phase === 'final') this.cp = { go: { phase, secs, next, need, mic: this.mic, hand: this.hand } }; else if (this.cp?.go && !this.cp.state) this.cp = this.save();
     this.phase = phase; this.n++; this.done = new Set(done); this.need = need; this.next = fn;
     this.room.setTimer(secs, fn); this.room.changed(true); this.room.push();
   }
+  // ---- the microphone: one named person says something out loud, and the TV waits for them ----
+  // Whoever has had it least tonight goes next. Phones that wandered off are skipped, and so is anybody who asked not to be called on.
+  call(not = []) {
+    const M = this.room.mic ??= {}, had = Object.values(M), up = this.here.filter(id => !not.includes(id) && this.room.isHere(id) && !this.person(id).quiet); if (!up.length) return null;
+    for (const id of up) M[id] ??= had.length ? Math.min(...had) : 0;
+    const low = Math.min(...up.map(id => M[id])); return this.give(this.pick(up.filter(id => M[id] === low)));
+  }
+  give(id) { const M = this.room.mic ??= {}; M[id] = (M[id] ?? 0) + 1; return id; }
+  shy(id) { return !this.person(id) || !!this.person(id).quiet || !this.room.isHere(id); }
+  // hand = they may pass it on. Someone telling their own story can only be done with it.
+  speak(phase, secs, next, who, hand = true) { this.nextMic = who; this.nextHand = hand; this.passed = []; this.go(phase, secs, next, [who]); }
+  passMic(id) {
+    const gone = [...(this.passed ?? []), id], to = this.call([...gone, ...this.sits()]); if (!to) return this.mark(id);
+    const { phase, secs, next } = this.args; this.speak(phase, secs, next, to); this.passed = gone;
+  }
+  // Who can't take the microphone right now, because it's about them.
+  sits() { return []; }
+  get spoken() { return !this.mic || this.done.has(this.mic); }
+  micView(id, o) { return { ui: 'mic', k: this.phase + this.n, done: 'I said it', hand: this.hand, said: this.done.has(id), ...o }; }
+  listen(title, sub = '') { return { ui: 'wait', k: this.phase + this.n, title: title ?? `${this.name(this.mic)} has the mic`, sub }; }
   dump() {
     const s = {}; for (const [k, v] of Object.entries(this)) if (!SKIP.has(k) && typeof v !== 'function' && !(v instanceof Set)) s[k] = v;
     return JSON.parse(JSON.stringify(s));
@@ -57,7 +78,7 @@ export class Game {
   load(cp) { Object.assign(this, cp.state); this.cp = cp.go ? { go: cp.go } : cp; this.n = cp.n ?? 0; this.done = new Set(cp.done ?? []); }
   carryOn() {
     const { go, method } = this.cp; if (method) return this[method]();
-    this.n--; this.go(go.phase, go.secs, go.next, go.need, [...this.done]);
+    this.nextMic = go.mic ?? null; this.nextHand = go.hand; this.n--; this.go(go.phase, go.secs, go.next, go.need, [...this.done]);
   }
   // Remember the state at the start of a round, so a restarted server can pick the game up from here.
   check(method) {
@@ -86,7 +107,7 @@ export class Game {
   }
   // Views shared by all games. Subclasses fall through to these.
   tv() {
-    const base = { game: this.constructor.id, phase: this.phase, k: this.phase + this.n, done: [...this.done], people: this.here.map(id => this.who(id)) };
+    const base = { game: this.constructor.id, phase: this.phase, k: this.phase + this.n, done: [...this.done], people: this.here.map(id => this.who(id)), ...(this.mic ? { mic: this.who(this.mic), said: this.spoken } : {}) };
     if (this.phase === 'how') return { ...base, ...this.howto };
     if (this.phase === 'final') return { ...base, board: this.board(), awards: this.awards().filter(a => a && this.person(a.id)).slice(0, 2).map(({ id, ...a }) => ({ ...a, who: this.who(id) })) };
     return base;
@@ -107,7 +128,10 @@ export class Game {
     this.cp = null; this.room.award(b);
     this.go('final', 0, null);
   }
-  act(id, a, v) { if (this.phase === 'how' && a === 'ready') this.mark(id); }
+  act(id, a, v) {
+    if (this.phase === 'how' && a === 'ready') this.mark(id);
+    if (this.mic && id === this.mic && !this.done.has(id)) { if (a === 'said') this.mark(id); else if (a === 'pass') this.hand ? this.passMic(id) : this.mark(id); }
+  }
   left(_id) {}
 }
 // What somebody typed. Anything that isn't text is nothing, and a cut never leaves half an emoji behind.

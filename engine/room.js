@@ -22,17 +22,17 @@ export class Room {
     this.tvToken = token(); this.players = []; this.hostId = null; this.conns = new Map(); this.banned = [];
     this.settings = { heat: 0, length: 'full', ready: false }; this.selected = GAMES[0].id; this.game = null;
     this.seen = {}; this.timer = null; this.paused = null; this.toast = null; this.toastN = 0; this.seq = 0;
-    this.born = this.touched = now(); this.report = false; this.moves = null; this.champ = null; this.last = new Map();
+    this.born = this.touched = now(); this.report = false; this.moves = null; this.champ = null; this.mic = {}; this.last = new Map();
   }
 
   // ---- save and restore, so a restarted server doesn't end the party ----
   snapshot() {
-    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, moves: this.moves, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.save() } : null,
-      players: this.players.map(({ id, token, name, color, critter, crowns, pos, phrase }) => ({ id, token, name, color, critter, crowns, pos, phrase })) };
+    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, moves: this.moves, mic: this.mic, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.save() } : null,
+      players: this.players.map(({ id, token, name, color, critter, crowns, pos, phrase, quiet }) => ({ id, token, name, color, critter, crowns, pos, phrase, quiet })) };
   }
   static restore(snap, opts) {
     const r = new Room({ ...opts, code: snap.code });
-    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ', 'moves']) r[k] = snap[k] ?? r[k];
+    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ', 'moves', 'mic']) r[k] = snap[k] ?? r[k];
     r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: r.now() }));
     r.nap(snap); r.restoredAt = snap.seq; r.restored = snap.players.map(p => p.id); return r;
   }
@@ -49,10 +49,10 @@ export class Room {
   absorb(snap) {
     if (snap.born !== this.born || (this.game && this.paused !== 'nap') || this.restoredAt == null || snap.seq <= this.restoredAt) return;
     this.restoredAt = snap.seq; this.seq = Math.max(this.seq, snap.seq);
-    for (const k of ['hostId', 'settings', 'selected', 'seen', 'banned', 'champ']) this[k] = snap[k];
+    for (const k of ['hostId', 'settings', 'selected', 'seen', 'banned', 'champ', 'mic']) this[k] = snap[k] ?? this[k];
     for (const id of this.restored) if (!snap.players.some(s => s.id === id)) this.drop(this.player(id));
     this.restored = snap.players.map(p => p.id);
-    for (const s of snap.players) { const p = this.players.find(x => x.id === s.id); if (p) Object.assign(p, { phrase: s.phrase, crowns: s.crowns, pos: s.pos, critter: s.critter, token: s.token }); else if (this.players.length < MAX_PLAYERS) this.players.push({ ...s, conn: null, leftAt: 0 }); }
+    for (const s of snap.players) { const p = this.players.find(x => x.id === s.id); if (p) Object.assign(p, { phrase: s.phrase, crowns: s.crowns, pos: s.pos, critter: s.critter, token: s.token, quiet: s.quiet }); else if (this.players.length < MAX_PLAYERS) this.players.push({ ...s, conn: null, leftAt: 0 }); }
     if (!this.player(this.hostId)) this.hostId = this.players[0]?.id ?? null;
     this.nap(snap); if (this.game && this.tvs.length) this.wake(); this.push();
   }
@@ -228,6 +228,7 @@ export class Room {
     else if (m.t === 'phrase') this.phraseAct(conn, me, m.a, m.v);
     else if (m.t === 'emote') { if (EMOTES.includes(m.v) && this.now() - (me.emoted ?? 0) >= 450 * this.speed) { me.emoted = this.now(); for (const id of this.tvs) this.send(id, { t: 'emote', id: me.id, v: m.v }); } }
     else if (m.t === 'rename') this.rename(conn, me, m.v);
+    else if (m.t === 'quiet') { me.quiet = !!m.v; this.changed(); this.push(); }
     else if (m.t === 'leave') this.leave(me.id);
     else if (m.t === 'critter') { if (TOKENS.includes(m.v) && !this.players.some(x => x.critter === m.v && x !== me)) { me.critter = m.v; this.changed(); this.push(); } }
     else if (m.t === 'act' && this.game && !this.paused && this.game.ids.includes(me.id)) this.game.act(me.id, m.a, m.v);
@@ -237,7 +238,7 @@ export class Room {
   // What the host's skip button would do right now, in plain words.
   skipWord() {
     const g = this.game, w = g?.waiting() ?? []; if (!this.live) return '';
-    if (g.phase === 'how') return 'Skip the rules'; if (['offer', 'curtain', 'perform', 'rate'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
+    if (g.phase === 'how') return 'Skip the rules'; if (['type', 'offer', 'curtain', 'perform'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
     return w.length === 1 && w[0] !== this.player(this.hostId)?.name ? `Go on without ${w[0]}` : 'Skip ahead';
   }
   host(a, v) {
@@ -290,7 +291,7 @@ export class Room {
   }
   phoneView(p) {
     const f = p.phrase, host = p.id === this.hostId;
-    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, heat: this.settings.heat, code: this.code, paused: this.paused, hostName: this.player(this.hostId)?.name ?? '', rules: this.live ? this.game.howto ?? null : null, waiting: this.game?.waiting() ?? null,
+    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host, quiet: !!p.quiet }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, heat: this.settings.heat, code: this.code, paused: this.paused, hostName: this.player(this.hostId)?.name ?? '', rules: this.live ? this.game.howto ?? null : null, waiting: this.game?.waiting() ?? null,
       phrase: { text: f.text, used: f.used, total: f.total, catches: f.catches, wait: Math.max(0, f.last + SAID_COOLDOWN * this.speed - this.now()) > 0, last: f.last },
       others: this.players.filter(x => x !== p).map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter, here: this.isHere(x.id) })) };
     if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final', skip: this.skipWord() };

@@ -7,7 +7,11 @@ export function botMove(v, rng = Math.random) {
   if (['ready', 'role', 'talk'].includes(b.ui)) return b.ready ? null : act('ready');
   if (b.ui === 'bid') return b.sent ? null : act('bid', rng() < .15 ? null : Math.max(1, Math.round(10 ** (rng() * 5.5) / 5) * (rng() < .5 ? 5 : 1)));
   if (b.ui === 'hand' && b.prompt) { if (b.played) return null; if (b.wild && b.need === 1 && rng() < .06) return act('play', { wild: 'my own two hands' }); const c = [...b.cards].sort(() => rng() - .5); return act('play', { cards: c.slice(0, b.need) }); }
+  if (b.ui === 'pick' && b.chosen == null && b.more && rng() < .2) return act(b.more.a);
+  if (b.ui === 'pick' && b.chosen == null && b.out && rng() < .05) return act(b.out.a, b.out.v);
   if (b.ui === 'pick') return b.chosen != null ? null : act(b.a, pick(b.options, rng).v);
+  if (b.ui === 'mic') return !b.done || b.said || rng() < .5 ? null : act(b.hand && rng() < .1 ? 'pass' : 'said');
+  if (b.ui === 'dj') return b.soon || b.ready ? null : act('ready');
   if (b.ui === 'plug') return !b.pulled && rng() < .004 ? act('plug') : null;
   if (b.ui === 'photo') return b.src || b.passed ? null : { t: 'botphoto', v: rng() < .9 };
   if (b.ui === 'write') return b.sent ? null : act(b.a, pick(LINES, rng));

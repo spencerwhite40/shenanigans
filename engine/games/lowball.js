@@ -1,4 +1,4 @@
-import { Game } from '../game.js';
+import { Game, money } from '../game.js';
 import { JOBS } from '../content/lowball.js';
 import { upTo } from '../content/util.js';
 
@@ -6,14 +6,14 @@ const MAX = 999_999_999;
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length % 2 ? s[s.length >> 1] : Math.sqrt(s[s.length / 2 - 1] * s[s.length / 2]); };
 
 export class Lowball extends Game {
-  static id = 'lowball'; static title = 'Lowball'; static tag = 'Everybody\'s got a price'; static color = '#ffd23c'; static min = 3; static mins = '8 to 12 min';
-  static blurb = ['Something awful goes up on the TV.', 'Type the least money you\'d do it for. Lowest number gets the job.', 'Same number as somebody else? You cancel each other out.'];
+  static id = 'lowball'; static title = 'Lowball'; static tag = 'Everybody\'s got a price'; static color = '#ffd23c'; static min = 3; static mins = '10 to 13 min';
+  static blurb = ['Something awful goes up on the TV.', 'Type the least money you\'d do it for. Lowest number gets the job, but match somebody and you\'re both out.', 'Then the highest and the lowest have to stand up and debate it.'];
 
   start() {
     this.rounds = this.short ? 4 : 7; this.r = -1; this.log = [];
     this.how('Lowball', Lowball.blurb, 'round');
   }
-  get opens() { return this.r + 1 < this.rounds && ['bid', 'tease'].includes(this.phase) ? 'round' : ''; }
+  get opens() { return this.r + 1 < this.rounds && ['bid', 'tease', 'debate'].includes(this.phase) ? 'round' : ''; }
   round() {
     this.check('round');
     if (++this.r >= this.rounds) return this.recap();
@@ -31,7 +31,13 @@ export class Lowball extends Game {
     const clash = Object.keys(count).filter(k => count[k] > 1).map(Number).sort((a, b) => a - b).filter(k => !low || k < low.bid);
     this.log.push({ job: this.job.text, bids, winner: low?.id ?? null, low: low?.bid ?? null });
     this.result = { low: low?.bid ?? null, clash: clash.map(k => ({ bid: k, n: count[k] })), refused: bids.length - real.length, high: real.length ? Math.max(...real.map(b => b.bid)) : null };
-    this.go('tease', 7 + clash.length * 1.5, 'round');
+    this.go('tease', 6 + clash.length * 1.5, 'debate');
+  }
+  // The cheapest and the priciest have it out in front of everybody. "Not for any money" counts as the priciest when nobody named a higher number.
+  debate() {
+    const L = this.log.at(-1), ok = this.shuffle(L.bids.filter(b => !this.shy(b.id))), named = ok.filter(b => b.bid != null).sort((a, b) => a.bid - b.bid);
+    const lo = named.find(b => b.id === L.winner) ?? named[0], top = named.at(-1), hi = top && top.bid > lo.bid ? top : ok.find(b => b.bid == null); if (!lo || !hi) return this.round();
+    this.sides = [lo, hi]; this.go('debate', 45, 'round', [lo.id, hi.id]);
   }
 
   // The ending plays as a slideshow about the room, then the winner.
@@ -100,6 +106,7 @@ export class Lowball extends Game {
 
   act(id, a, v) {
     super.act(id, a, v);
+    if (this.phase === 'debate' && a === 'said' && this.need.includes(id)) this.mark(id);
     if (this.phase !== 'bid' || a !== 'bid') return;
     if (v === null) this.bids[id] = null;
     else { const n = Math.floor(Number(v)); if (!(n >= 1 && n <= MAX)) return; this.bids[id] = n; }
@@ -109,6 +116,7 @@ export class Lowball extends Game {
     const b = super.tv();
     if (this.phase === 'bid') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds };
     if (this.phase === 'tease') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds, ...this.result };
+    if (this.phase === 'debate') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds, sides: this.sides.map(s => ({ ...this.who(s.id), bid: s.bid })) };
     if (this.phase === 'recap') return { ...b, slide: this.slides[this.s], i: this.s, count: this.slides.length };
     if (this.phase === 'final') return { ...b, slide: this.slides.at(-1), i: this.s, count: this.slides.length };
     return b;
@@ -117,7 +125,10 @@ export class Lowball extends Game {
     const b = super.phone(id), k = this.phase + this.n;
     if (this.phase === 'bid') return { ui: 'bid', k, job: this.job.text, r: this.r + 1, rounds: this.rounds, sent: this.done.has(id), bid: this.bids[id] ?? null, max: MAX };
     if (this.phase === 'tease') { const mine = this.bids[id] ?? null, won = this.log.at(-1).winner === id, clash = mine != null && this.log.at(-1).bids.filter(x => x.bid === mine).length > 1;
-      return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react. Nobody knows it\'s you yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: '' }; } // same quiet look on every phone, so the one next to you can't tell
+      return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: '' }; } // same quiet look on every phone, so the one next to you can't tell
+    if (this.phase === 'debate') { const [lo, hi] = this.sides, at = this.sides.findIndex(s => s.id === id), foe = this.name(this.sides[1 - at]?.id);
+      if (at < 0) return this.listen(`${this.name(hi.id)} against ${this.name(lo.id)}`, 'Pick a side. Be loud about it.');
+      return { ui: 'mic', k, title: `Stand up. It's you against ${foe}`, text: at ? hi.bid == null ? 'You said not for any money. Tell the room why.' : `You wanted ${money(hi.bid)}. Tell the room why.` : `You'd do it for ${money(lo.bid)}. Tell the room why ${foe} is wrong.`, note: this.job.text, done: 'I\'ve made my point', said: this.done.has(id) }; }
     if (this.phase === 'recap') { const c = this.cards[id]; return { ui: 'recap', k, i: this.s, card: c ? c[this.s % c.length] : null }; }
     if (this.phase === 'final') { const won = this.top.includes(id), place = won ? 1 : this.order.indexOf(id) + 1; return { ...b, place, of: this.order.length, won, score: null, line: !this.top.length ? 'Nobody here can be bought' : won ? 'You\'re the cheapest person here' : `You finished ${place} of ${this.order.length}` }; }
     return b;

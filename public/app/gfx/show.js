@@ -3,7 +3,7 @@ import { alias } from '../names.js';
 import { W, H, INK, env, clamp, lerp, E, at, Bits, circ, fill, forget, mix, rr, text, font } from './kit.js';
 import { menu, report, how, final, nap, toast, veil, thrown, wanted, dossier, SCENE, COLOR } from './scenes.js';
 // While there's something to read or a big reveal, thrown things keep to the edges.
-const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap']);
+const READING = new Set(['how', 'topic', 'bid', 'play', 'vote', 'write', 'guess', 'snap', 'story', 'role', 'question', 'tease', 'reel', 'reveal', 'verdict', 'recap', 'read', 'pick', 'curtain']);
 export class Show {
   constructor({ ctx, now, image = () => null, sfx = () => {}, qr = '' }) { Object.assign(this, { ctx, now, image, sfx, qr }); this.bits = new Bits(); this.v = null; this.k = null; this.t0 = now(); this.kAt = 0; this.kick = 0; this.first = {}; this.cues = new Set(); this.wipe = null; this.down = false; this.clock = null; this.pan = null; this.air = []; this.born = now(); this.last = now(); }
   view(v, timer) {
