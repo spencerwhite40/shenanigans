@@ -17,7 +17,7 @@ export class PullThePlug extends Game {
   welcome(id) { this.order.push(id); this.score[id] = 0; }
   get opens() { return this.phase === 'final' ? '' : 'act'; }
 
-  song(not = []) { return this.draw('songs', this.lean('songs', grown(upTo(SONGS, this.heat), this.heat > 1 ? 1 : 0, s => s.kids ? 'kids' : s.text)).filter(s => !not.includes(s.text))); }
+  song(not = []) { return this.draw('songs', this.lean('songs', grown(upTo(SONGS, this.heat), this.heat, s => s.kids ? 'kids' : s.text)).filter(s => !not.includes(s.text))); }
   // An idea with a hole in it: the song and the other person get filled in here.
   dress(x, song = null) {
     const s = x.text.includes('{song}') ? song ?? this.song() : null, needs = x.text.includes('{other}'); if (needs) this.pal ??= this.call([this.star, this.mate]);
@@ -28,7 +28,7 @@ export class PullThePlug extends Game {
       if (!this.mate && this.rng() < .1) return this.dress(this.draw('impressions', upTo(IMPRESSIONS, this.heat)));
       const kinds = [...new Set(ACTS.filter(a => a.duo === !!this.mate && a.type !== not).map(a => a.type))]; type = this.pick(kinds);
     }
-    const pool = grown(upTo(ACTS, this.heat).filter(a => a.type === type && a.duo === !!this.mate), this.heat > 1 ? 1 : 0); return this.dress(this.draw('acts', this.lean('acts', pool)));
+    const pool = grown(upTo(ACTS, this.heat).filter(a => a.type === type && a.duo === !!this.mate), this.heat); return this.dress(this.draw('acts', this.lean('acts', pool)));
   }
   nextUp() {
     this.check('nextUp'); this.letIn();

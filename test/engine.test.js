@@ -194,7 +194,7 @@ test('Lowball: the cheapest and the priciest debate, a refusal stands in for the
   assert.deepEqual(sides([5, 900, 40]), [0, 1]); assert.deepEqual(sides([5, 5, 40, 90]), [2, 3], 'the winner speaks for the low side'); assert.deepEqual(sides([30, null, null]).slice(0, 1), [0]); assert.equal(sides([null, null, null]), 'bid'); assert.equal(sides([50, 50, 50]), 'bid');
 });
 test('No Talent: every kind has acts at every heat, alone and in pairs, and nothing with children in it once it is raunchy', () => {
-  for (const heat of [0, 1, 2, 3]) for (const duo of [false, true]) for (const T of TYPES) assert.ok(grown(upTo(ACTS, heat).filter(a => a.type === T.id && a.duo === duo), heat > 1 ? 1 : 0).length >= 8, `${T.id} ${heat} ${duo}`);
+  for (const heat of [0, 1, 2, 3]) for (const duo of [false, true]) for (const T of TYPES) assert.ok(grown(upTo(ACTS, heat).filter(a => a.type === T.id && a.duo === duo), heat).length >= 8, `${T.id} ${heat} ${duo}`);
   assert.ok(!grown(upTo(ACTS, 3), 1).some(a => KIDS.test(a.text))); assert.ok(!grown(upTo(CARDS, 3), 1).some(a => KIDS.test(a.text)));
 });
 test('No Talent: pick a kind, swap a song you do not know, a DJ plays it, or sit it out', () => {

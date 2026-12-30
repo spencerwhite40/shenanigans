@@ -6,7 +6,7 @@ A party game for one shared screen and everybody's phones. Open `/tv` on the TV 
 | --- | --- |
 | Code Weird | Everyone gets a secret phrase for the day. Slip it in unnoticed, or catch somebody else's. |
 | Lowball | Name the least you'd do something awful for. Lowest number nobody else picked wins, then a recap reveals who's cheapest. |
-| Fill Me In | Answer cards are dealt to phones. Finish the sentence, then vote. |
+| Fill Me In | Answer cards are dealt to phones. Finish the sentence. A different judge each round reads them out and picks. |
 | Bad Alibi | One of you did it and has to fake it. Everyone else knows what happened that night. |
 | No Talent Required | Sixty seconds of a ridiculous act, unless more than half the room pulls the plug. |
 | Cursed Camera Roll | Answer the prompt with a picture from your phone, then vote. |

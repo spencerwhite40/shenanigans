@@ -1,467 +1,234 @@
-Karaoke | Karaoke {song} as a duet. You broke up an hour ago
-Karaoke | Karaoke {song} together. One of you knows the words. One is following
-Karaoke | Karaoke {song} as a duet with one mic. Neither of you is good at sharing
-Karaoke | Karaoke {song}. One sings. One is the hype person who believes too much
-Karaoke | Karaoke {song} to each other like it's the first dance at your wedding
 Karaoke | Karaoke {song} as a duet, and mean every word
-Karaoke | Karaoke {song} as two siblings forced to perform for the relatives
-Karaoke | Karaoke {song}. One of you sings. The other acts out every word
-Karaoke | Karaoke {song} back to back. Never look at each other
-Karaoke | Karaoke {song}. Take turns, one word each
-Karaoke | Karaoke {song} as a duet. Each of you thinks you're the lead
-Karaoke | Karaoke {song} as a parent and a teenager on a long drive
-Karaoke | Karaoke {song} together as a thank you to whoever cooked tonight
-Karaoke | Karaoke {song}. One sings. One is the proud parent filming the whole thing
-Karaoke | Karaoke {song}. One of you sings it happy. One sings it crushed
-Karaoke | Karaoke {song} as two people who each think the song is about them
-Karaoke | Karaoke {song}. One is the star. One is the backup singer taking it too far
 Karaoke | Karaoke {song} together. Just sing it, loud
-Interpretive dance | Interpretive dance to {song}. One of you is a dog. One delivers the mail
-Interpretive dance | Interpretive dance to {song}. One is the parent. One is the toddler in a store
-Interpretive dance | Interpretive dance to {song} together. It's moving a couch up the stairs
-Interpretive dance | Interpretive dance to {song}. One leads. One copies a second late
-Interpretive dance | Interpretive dance to {song}. One of you is asleep. One is the alarm clock
-Interpretive dance | Interpretive dance to {song}. One of you is teaching the other to drive
-Interpretive dance | Interpretive dance to {song}. Just feel it, together
-Interpretive dance | Interpretive dance to {song}. One is a cat. One is a glass on the edge of a table
-Interpretive dance | Interpretive dance to {song}. You both want the same parking spot
-Interpretive dance | Interpretive dance to {song}. Stay exactly one step apart the whole time
-Interpretive dance | Interpretive dance to {song}. It's the two of you folding a fitted sheet
-Interpretive dance | Interpretive dance to {song}. One is the rain. One just washed the car
-Interpretive dance | Interpretive dance to {song}. It's how you two met. Make it better
-Interpretive dance | Interpretive dance to {song}. One pushes. One is a cart with a bad wheel
-Lip sync | Lip sync {song}. One of you is the singer. One is every instrument
-Lip sync | Lip sync {song} to each other across the room like nobody else is here
-Lip sync | Lip sync {song}. One sings. One holds the spotlight and keeps losing them
-Lip sync | Lip sync {song} as two friends in a car. One is driving
-Lip sync | Lip sync {song} as a duet. One of you was told to smile more
-Lip sync | Lip sync {song} as a band of two who can't stand each other
-Lip sync | Lip sync {song} face to face. First one to laugh loses. Keep going
-Music video | Shoot the video for {song}. One is the star. One is the director who's never happy
-Music video | Star in the video for {song} together. One of you is always walking away
-Music video | Star in the video for {song}. One is the singer. One is the wind machine
-Music video | In the video for {song}, you run toward each other in slow motion. Use the whole song
-Music video | Shoot the video for {song}. One is the star. One is every extra
-Music video | Star in the video for {song} with matching moves you clearly learned today
-Slow dance | Slow dance to {song} with a foot of air between you. It's a first dance and you're both terrified
-Slow dance | Slow dance to {song}, fingertips only. Both of you are trying to lead
-Musical | It's a musical about a family dinner. {song} is when somebody brings up money
-Dramatic reading | Say the words of {song} as two anchors reading the evening news
-Slow dance | Slow dance to {song} at arm's length. Somebody's grandma is watching
-Slow dance | Slow dance to {song} from a safe distance. You're exes at a friend's wedding
-Slow dance | Slow dance to {song} without touching. You're fighting in whispers and smiling for photos
-Air band | Air band {song}. One on guitar. One on drums. Only one gets the solo
-Air band | Air band {song}. One plays. One is the roadie fixing things mid song
-Air band | Air band {song}. You have to share one air guitar
-Air band | Air band {song}. One is the whole band. One is the only fan who came
-Air band | Play {song} as an air piano duet. One of you keeps drifting onto the other's keys
-Air band | Air band {song}. One of you keeps changing instruments. The other has to keep up
-Dramatic reading | Say the words of {song} as a couple in counseling. Take turns
-Dramatic reading | Say the words of {song} as a parent and a kid fighting about bedtime
-Dramatic reading | Say the words of {song} as a cop and a driver at a traffic stop
-Dramatic reading | Say the words of {song} as an angry customer and the manager
-Dramatic reading | Say the words of {song} line by line, as vows to each other
-Dramatic reading | Say the words of {song} as two neighbors arguing over a fence
-Musical | {song} is the duet where you each pretend to be happy for the other one
-Musical | It's a musical about roommates. {song} is the fight over the bathroom
-Musical | {song} is the big love duet. You two met four minutes ago
-Musical | It's a musical about a road trip. {song} is where you run out of gas
+Karaoke | Sing {song}, one line each. Don't help each other
+Karaoke | Karaoke {song} back to back. Never look at each other
+Karaoke | Karaoke {song} quietly. Somebody's asleep in the next room
+Karaoke | Karaoke {song} with one mic. Neither of you is good at sharing
+Karaoke | Karaoke {song} as two siblings made to perform for the relatives
+Karaoke | Karaoke {song}. Each of you thinks you're the lead
+Karaoke | Karaoke {song} as a parent and a teenager, four hours into the drive
+Karaoke | Karaoke {song}. Only one of you knows the words. The other is half a beat behind
+Karaoke | Sing {song} as two friends who promised each other they'd do this and both regret it
+Karaoke | Karaoke {song} as the star and a backup singer who's taking it too far
+Karaoke | Karaoke {song} in the car. It's the driver's favorite song. The passenger can't stand it
 Musical | {song} is the number where one of you leaves and the other blocks the door
-Musical | It's a musical about two coworkers. {song} is the fight over the last donut
-*Karaoke | Karaoke {song} as a duet. You hooked up once and never talked about it
-*Karaoke | Karaoke {song} to each other. It's last call and you've both run out of options
-*Karaoke | Karaoke {song} as two drunk bridesmaids who took the mic
+Musical | It's a musical about a family dinner. {song} is when somebody brings up money
+Musical | {song} is the big love duet. You two met four minutes ago
+*Karaoke | Karaoke {song} as a couple who fought in the car on the way here
 *Karaoke | Karaoke {song} as exes. One of you is over it
-*Karaoke | Karaoke {song}. One sings. One is the wingman talking them up to the room
-*Karaoke | Karaoke {song} as a couple who had a big fight in the car on the way here
-*Karaoke | Karaoke {song} as two strangers who just matched and already regret it
+*Karaoke | Karaoke {song} as two bridesmaids who found the mic after the open bar
+*Karaoke | Karaoke {song} on a first date. You both said you could sing
+*Karaoke | Karaoke {song}. It's last call, and you're each other's only option left
+**Karaoke | Karaoke {song} loud enough to cover the couple going at it in the next room
+**Karaoke | Sing {song} as the jingle for the sex shop you two just opened
+**Karaoke | Karaoke {song} as a phone sex worker and a caller who only wants to talk
+**Karaoke | Karaoke {song} as two neighbors who just spotted each other at a swingers party
+**Karaoke | Karaoke {song} as roommates. Each of you heard the other one having sex last night
+***Karaoke | Karaoke {song}. Trade lines. Sing each one like it's what you scream when you come
+***Karaoke | Karaoke {song}. Between lines, take turns admitting where you've been caught jerking off
+***Karaoke | Karaoke {song}. Trade lines. Swap one word in every line for dick
+Interpretive dance | Interpretive dance to {song}. Just feel it, together
+Interpretive dance | Interpretive dance to {song}. One of you leads. The other copies a second late
+Interpretive dance | Interpretive dance to {song}. Stay exactly one step apart the whole time
+Interpretive dance | Dance to {song} from opposite ends of the room. End up side by side
+Interpretive dance | Interpretive dance to {song}. It's how you two met. Make it better
+Interpretive dance | Interpretive dance to {song}. You meet in a hallway and both step the same way
+Interpretive dance | Interpretive dance to {song}. Somebody's leaving for a long time, and you're at the airport
+Interpretive dance | Interpretive dance to {song}. It's two people sharing one small blanket
+Interpretive dance | Interpretive dance to {song}. One of you is learning to ride a bike. The other has to let go
+Interpretive dance | Interpretive dance to {song}. You had a fight this morning. This is the making up
+Interpretive dance | Interpretive dance to {song}. It's 7 a.m. and somebody will not get out of bed
+Slow dance | Slow dance to {song} a foot apart. It's your first school dance and you're both terrified
+Slow dance | Slow dance to {song} at arm's length. Somebody's grandma is watching
+Slow dance | Slow dance to {song}, fingertips only. Both of you are trying to lead
 *Interpretive dance | Interpretive dance to {song}. It's a first date and one of you is way more into it
-*Interpretive dance | Interpretive dance to {song}. One is the bartender. One is trying to order one more
 *Interpretive dance | Interpretive dance to {song}. You're flirting and neither of you is good at it
-*Interpretive dance | Interpretive dance to {song}. It's the walk home the morning after, and you run into each other
-*Interpretive dance | Interpretive dance to {song}. One is the bouncer. One is not on the list
+*Interpretive dance | Interpretive dance to {song}. One of you is leaving the party. The other is not ready to go
+*Slow dance | Slow dance to {song} from a safe distance. You're exes at a friend's wedding
+*Slow dance | Slow dance to {song} without touching. You're fighting in whispers and smiling for photos
+**Interpretive dance | Interpretive dance to {song}. One sperm makes it. One took a wrong turn
+**Interpretive dance | Interpretive dance to {song}. You're coworkers who just spotted each other at the nude beach
+**Interpretive dance | Interpretive dance to {song}. You're roommates with thin walls. One has company. One has work at six
+**Interpretive dance | Interpretive dance to {song}. You're two strippers on a slow Tuesday. One of you is new
+***Interpretive dance | Interpretive dance to {song}. One of you is a dick that won't get hard. The other owns it
+***Interpretive dance | Interpretive dance to {song}. Each of you dances how you get yourself off. No eye contact
+***Interpretive dance | Interpretive dance to {song}. You're the camera crew on a porn shoot. Follow the action
+Lip sync | Lip sync {song} together like you rehearsed it all week
+Lip sync | Lip sync {song}. Trade off every line. Never both at once
+Lip sync | Lip sync {song} into the same hairbrush
+Lip sync | Lip sync {song} face to face. First one to laugh loses. Keep going
+Lip sync | Lip sync {song} as two friends in a car. One is driving
+Lip sync | Lip sync {song} as a band of two who can't stand each other
+Lip sync | Lip sync {song} as two backup singers. The star never showed up
+Lip sync | Lip sync {song} sharing one pair of earbuds on a bus
+Lip sync | Lip sync {song} while you clean the house. Company's coming in ten minutes
+Lip sync | Lip sync {song} as the singer and the one fan up front who knows every word
+Music video | Star in the video for {song} with matching moves you clearly learned today
+Music video | In the video for {song}, you run toward each other in slow motion. Use the whole song
+Music video | Shoot the video for {song} with a star and a director who's never happy
+Air band | Air band {song}. Guitar and drums. Only one of you gets the solo
+Air band | Air band {song}. You have to share one air guitar
 *Lip sync | Lip sync {song} to each other like the rest of us should leave
-*Lip sync | Lip sync {song} as two drunk friends in the back of a cab
-*Lip sync | Lip sync {song}. One of you is being seductive. One is trying to eat dinner
-*Music video | Star in the video for {song}. You're the hot couple. Lots of almost kissing
-*Music video | In the video for {song}, one washes the car. One watches with a drink
-*Slow dance | Slow dance to {song} from two feet apart. You both swore this would not happen again
-*Dramatic reading | Say the words of {song} as a couple fighting quietly at brunch
-*Slow dance | Slow dance to {song}, barely touching. You're both married to other people and it's getting weird
-*Musical | It's a musical about a wedding. {song} is the best man and the maid of honor at 1 a.m.
-*Air band | Air band {song}. You're both trying to impress the same person here. Pick them
-*Dramatic reading | Say the words of {song} as a breakup. One line each
-*Dramatic reading | Say the words of {song} as bad pickup lines. Trade off
-*Musical | It's a musical about a bad date. {song} is when the check comes
-**Karaoke | Karaoke {song}. You two just had sex and only one of you thought it was great
-**Karaoke | Karaoke {song} as a duet between somebody and their booty call
-**Karaoke | Karaoke {song} as dirty talk. Trade lines. Keep eye contact
-**Karaoke | Karaoke {song}. One sings. One is the stripper who came with the song
-**Interpretive dance | Interpretive dance to {song}. It's a quickie before the in-laws arrive. No touching
-**Interpretive dance | Interpretive dance to {song}. It's a sex position you saw in a magazine. Stay apart
-**Interpretive dance | Interpretive dance to {song}. One of you is a bra. One can't get it open
-**Lip sync | Lip sync {song}. One gives the other a lap dance from three feet away
-**Lip sync | Lip sync {song} as two porn stars on their lunch break
-**Music video | Star in the video for {song}. Grind on each other from across the room
-**Slow dance | Slow dance to {song} a step apart. You're both naked and nobody's mentioning it
-**Slow dance | Slow dance to {song} a foot apart. One of you has a boner and you're both being adults about it
-**Air band | Air band {song}. One plays guitar. One is the groupie sitting on the amp
-**Dramatic reading | Say the words of {song} as phone sex. One of you is at work
-**Dramatic reading | Say the words of {song} as a couple deciding what's allowed tonight
-***Karaoke | Karaoke {song}. One of you sings. One of you is the orgasm, building
-***Karaoke | Karaoke {song} as two people mid sixty-nine. Come up for air on your lines
-***Interpretive dance | Interpretive dance to {song}. One is a dick. One is a condom that's too small
-***Interpretive dance | Interpretive dance to {song}. It's pegging night and nobody read the directions
-***Interpretive dance | Interpretive dance to {song}. You're the last two at an orgy making small talk
-***Lip sync | Lip sync {song} as two people fucking in an airplane bathroom. No touching
-***Music video | The video for {song} is a sex tape. One of you keeps checking the camera
-***Slow dance | Slow dance to {song}. You're both trying to finish before the song does
-***Air band | Air band {song}. One plays. One is the guitar, three feet away, loving it
-***Dramatic reading | Say the words of {song} as filthy talk. One of you keeps saying ow
-Sell it | Sell us the couch. One is the salesperson. One is the last owner, still mad
-Sell it | Sell us each other. Take turns
-Sell it | One of you sells a car. One of you is the car
-Sell it | Sell us a house together. You're a married couple who should not work together
-Sell it | Sell us a vacation. One of you has been there and hated it
-Sell it | One of you sells cookies door to door. One really does not want cookies
-Sell it | Pitch us your new restaurant. You disagree about what kind it is
-Explain it | Explain how you two know each other. You remember it differently
-Explain it | One of you explains how to change a tire. One acts it out wrong
-Explain it | Explain the dent to the owner of the car. One talks. One nods too much
-Explain it | Explain why you two are late. You didn't agree on a story first
-Explain it | One of you explains the rules of a game you made up. One has questions
-Explain it | One gives directions. One is the driver who won't listen
-Explain it | Explain where the leftovers went. Blame each other
-Explain it | One of you is a tour guide. One is the tourist who keeps touching things
-Speech | Give a wedding toast together. You each brought a different speech
-Speech | Give the end of season speech as coaches of a team that lost every game
-Speech | Accept an award together. One of you did all the work
-Speech | One of you gives a speech. One says what they really mean
-Speech | Announce the winner together. You opened different envelopes
-Speech | One of you gives a eulogy. One keeps correcting the facts
-Confess | Confess one thing each about your own cooking. React like it's serious
-Confess | One of you confesses to breaking something. One is the parent who already knew
-Confess | Confess together to the room. You two did something to this house
-Confess | One of you confesses. One is the detective, and bored
-Confess | You're both confessing to the same crime to protect each other
-Confess | One of you ate the other's lunch out of the office fridge. Confess
-Scene | You're two people building furniture with one instruction sheet
-Scene | You're two people fighting to pay the check. Neither of you can afford it
-Scene | One of you is the barber. One just said just a trim
-Scene | You're two strangers who grabbed the last one on the shelf
-Scene | One of you is returning a thing. One is the clerk who watched you break it
-Scene | You're a parent and a teenager. The teenager wants the car tonight
-Scene | One of you is a waiter. One has sent it back three times
-Scene | You're roommates. It's about the dishes. It has always been about the dishes
-Scene | One of you is the dentist asking questions. One has a mouth full of tools
-Scene | One of you is checking in to a hotel. One is the clerk who can't find the booking
-Scene | You're two coworkers stuck in an elevator. One of you has to pee
-Scene | One is the doctor. One has been looking things up online
-Scene | You're neighbors. One wants to borrow something for the fourth time
-Scene | It's a job interview. Neither of you knows who's interviewing who
-Scene | One of you is driving the other to the airport. The flight was yesterday
-Scene | You're a customer and a cashier. The coupon expired in 2019
-Scene | You're two grandparents trying to start a video call
-Show us | Show us how the two of you would catch a spider in this room
-Show us | Show us a secret handshake you just invented. Make it long
-Show us | Show us the two of you leaving a party. It takes four goodbyes
-Show us | One of you is a mirror. Show us the morning routine
-Show us | Show us the two of you taking a photo together. Six tries
-Show us | Show us a magic trick. One is the magician. One knows it won't work
-Show us | Show us how the two of you would sneak in late without waking the house
-Show us | Show us a trust fall. Spend the whole time talking about it. Never fall
-Argue | Argue about where to eat. Neither of you cares and neither will pick
-Argue | Argue about whose turn it is. Never say for what
-Argue | Argue about the thermostat. One is freezing. One pays the bill
-Argue | Argue over the armrest. It's a five hour flight and this is minute two
-Argue | Argue about directions. You're already there
-Argue | Argue over who's the better driver. Use real examples
-Argue | Argue about how to load the dishwasher. One of you is wrong
-Argue | One of you got the wrong order. Argue about whether to say something
-*Sell it | Sell us each other as a date. Mention the red flags
-*Sell it | One of you sells shots. The other has work in the morning
-*Explain it | Explain to the room how last night went. You remember it differently
-*Explain it | Explain to the bartender why you two should get one more
-*Speech | Give a toast together at your ex's wedding. You both dated them
-*Speech | One gives the best man speech. One is the groom mouthing the word stop
-*Confess | Confess one bad date each. The other guesses if it's true
-*Scene | You're a couple at a dinner party. One of you is telling the story wrong
-*Scene | You're on a blind date. You've matched before and it went badly
-*Scene | One of you is breaking up with the other in a restaurant. The food just came
-*Scene | You're exes at the same small party. Be so happy for each other
-*Scene | One of you is drunk. One is the rideshare driver with nice seats
-*Scene | One wants the other's number. The other keeps giving fake ones
-*Scene | You're speed dating each other. Start over every ten seconds
-*Show us | Show us how you two would flirt with each other if you had to
-*Show us | Show us the worst first kiss. Stop one inch apart
-*Show us | Show us a couple getting the perfect vacation photo while fighting
-*Argue | Argue about who was more drunk last time. Use evidence
-*Argue | Argue about whose ex was worse
-*Argue | Argue over who pays for the date. You both want to lose
-**Sell it | Sell us a sex toy for couples. One of you demonstrates on the air
-**Sell it | One of you sells the other on a threesome. They have questions
-**Explain it | Explain to the room what you two were doing in the bathroom
-**Explain it | One of you explains a sex position. One acts it out alone
-**Speech | Toast your friends with benefits deal together. List the benefits
-**Confess | Confess one thing each that you've faked. React honestly
-**Scene | The hotel maid just walked in on you two. Explain
-**Scene | One of you is the sex therapist. One brought a list
-**Scene | You two just had terrible sex. Have the talk
-**Scene | One of you talks dirty. One keeps fixing the grammar
-**Scene | You're having quiet sex at your in-laws' house. Stay three feet apart. Mime only
-**Scene | One is the doctor. One has to explain where the rash is
-**Show us | Show us two people undressing each other sexy, from six feet apart. It goes wrong
-**Argue | Argue about who finished first and whether that's fair
-**Argue | Argue about whether last night counted as sex
-***Sell it | Sell us a sex swing. One of you is the swing
-***Scene | One is the ER nurse. One has to explain what's stuck up there
-***Explain it | Explain to the room how to eat ass politely. One talks. One has follow-up questions
-***Speech | Give the welcome toast at a swingers party. There's a new couple
-***Confess | Confess to each other about the chlamydia. Work out who gave it to who
-***Scene | You're mid sex. One of you wants to try a finger. Negotiate out loud
-***Scene | You're two porn actors and one of you can't get it up. Stay professional
-***Scene | One of you gives the air the worst handjob in history. One gives notes
-***Show us | Show us reverse cowgirl from six feet apart. One of you gives directions
-***Argue | Argue about who sleeps in the wet spot
-Stand-up | One of you does stand-up about your morning. The other was there and keeps correcting it
+*Lip sync | Lip sync {song} as two friends in the back of a cab at 2 a.m.
+*Lip sync | Lip sync {song} as a couple at karaoke who are about to break up over this
+*Lip sync | Lip sync {song} getting ready to go out. One of you has been ready for an hour
+*Lip sync | Lip sync {song} seductively at one person in this room. Both of you. Don't let up
+**Lip sync | Lip sync {song} like every word of it is filthy
+**Lip sync | Lip sync {song} as two strippers who have to dance to this song every single night
+**Lip sync | Lip sync {song} as roommates. One of you just walked in on the other. Finish the song
+**Lip sync | Lip sync {song} in the waiting room at the STD clinic. You two know each other from work
+***Lip sync | Lip sync {song}. One of you sings. The other comes every time the chorus hits
+***Lip sync | Lip sync {song} like you've each got a dick in your mouth
+***Lip sync | Lip sync {song} down at your own crotch. It's an apology
 Stand-up | Do stand-up about each other's phones. Take turns. Use real examples
-Stand-up | One tells jokes about work. The other explains each joke after
-Stand-up | One does stand-up about family dinner. The other is the drummer hitting the cymbal too early
-Stand-up | One does stand-up about their car. The other laughs way too hard at everything
-Stand-up | One does stand-up about their job. The other holds up a finger for every lie
-Stand-up | Trade complaints about grocery stores. Each one has to top the last
-Stand-up | One does stand-up about their house. The other is the realtor keeping it positive
-Stand-up | Roast each other. Only compliments allowed. Make them sting
-Stand-up | One does stand-up about airports. The other is their mom in the front row
-Stand-up | Do stand-up about the host of this party. One says a nice thing, one says a true thing, repeat
-Stand-up | One does stand-up about being tired. The other keeps stepping in front to take the mic
-Stand-up | One tells a long story about a bad haircut. The other keeps giving away the ending
 Stand-up | Trade complaints about your own parents. One each until somebody wins
-Stand-up | One does stand-up about their pet. The other gives the pet's side
-Stand-up | One does stand-up about the weather. The other is the weather
-Stand-up | You're a married comedy team who had a fight in the car. Do stand-up about vacations
-Stand-up | One does stand-up about their neighbor. The other is that neighbor, sitting right here
-Stand-up | Take turns. One names a small annoying thing. The other makes it a huge deal
-Stand-up | One does stand-up about their first job. The other was the boss and remembers it differently
-Stand-up | One does stand-up about their age. The other keeps saying older
-Stand-up | Do stand-up about each other's outfits tonight. Be gentle. Then don't
-Stand-up | One does stand-up about waiting rooms. The other is the next comic and wants them off
+Stand-up | Roast each other. Only compliments allowed. Make them sting
+Stand-up | Do stand-up about your job while the other one holds up a finger for every lie
 Stand-up | Do stand-up about siblings. One speaks for the oldest kids, one for the youngest
-Stand-up | One does stand-up about their own cooking. The other has eaten it and has notes
-*Stand-up | One does stand-up about dating. The other is their ex in the front row
+Stand-up | Take turns. One names a small annoying thing. The other makes it a huge deal
+Stand-up | Do stand-up about each other's outfits tonight. Be gentle. Then don't
+Stand-up | Do stand-up about your own cooking. Then the other one gives the review
+Stand-up | Tell jokes about work. After each one, the other explains it to us
+Stand-up | Do stand-up about the host of this party. One says a nice thing, one says a true thing, repeat
+Stand-up | Do stand-up about your pet while the other one gives the pet's side
+Stand-up | Complain about how the other one drives. If you've never seen it, guess
+Stand-up | Do stand-up about your family at Thanksgiving. Take turns, one relative each
+Stand-up | Tell us the last thing you bought and regret. The other one heckles
 *Stand-up | Trade bad date stories. Each one has to be worse than the last. Lie if you have to
-*Stand-up | One does stand-up about being single. The other keeps saying we know why
-*Stand-up | Roast each other's taste in people. No names
-*Stand-up | One does stand-up about their drinking. The other was there and remembers it
-*Stand-up | Do stand-up as a couple. One tells the cute story. One tells what really happened
-*Stand-up | One does stand-up about marriage. The other is the spouse, holding the coats
-*Stand-up | Trade the worst pickup lines you can make up. Keep going after somebody laughs
-*Stand-up | One does stand-up about hangovers. The other is the hangover
-*Stand-up | One does stand-up about their wedding. The other tended bar that night and saw it all
+*Stand-up | One of you does stand-up about being single. The other keeps saying "we know why"
 *Stand-up | Do stand-up about each other's exes. You've never met them. Guess
-*Stand-up | One does stand-up about dating apps. The other swipes left on every joke, out loud
-**Stand-up | One does stand-up about their sex life. The other is the partner, correcting the numbers
+*Stand-up | Roast each other's taste in people. No names
+*Stand-up | Do stand-up about your worst hangover while the other one acts it out behind you
 **Stand-up | Trade complaints about sex. One each. Get more specific every round
-**Stand-up | One brags about being great in bed. The other just says no after every line
-**Stand-up | One does stand-up about one night stands. The other is the one from last night
-**Stand-up | Roast each other's moves in bed. You're guessing. Show them on the air
-**Stand-up | One does stand-up about dirty talk. The other gives examples in a flat voice
-**Stand-up | One does stand-up about their own body. The other is the mirror, and it's honest
-**Stand-up | One tells the story of their best night ever. The other says what really happened
-**Stand-up | Do stand-up as a couple about how often you have sex. You don't agree on the number
-**Stand-up | One does stand-up about condoms. The other is the cashier who rang them up
-***Stand-up | One does stand-up about their own dick or pussy. The other speaks as it and has complaints
+**Stand-up | Brag about how good you are in bed. The other one just says "no" after every line
+**Stand-up | Do stand-up about dirty talk. The other one gives the examples in a flat voice
+**Stand-up | Do stand-up about buying condoms. The other one is the cashier, taking their time
+**Stand-up | Trade jokes about your own naked body. Whoever's kinder to themselves loses
 ***Stand-up | Trade the worst things to say right as you come. Go until one of you breaks
-***Stand-up | One does stand-up about anal. The other is the ass, and nobody asked it
-***Stand-up | One describes their best orgasm. The other does the sound effects, wrong
-***Stand-up | Roast each other's blowjob skills. You're guessing. Use the mic to show us
-***Stand-up | One does stand-up about jerking off. The other is the sock
-Acting | One of you is robbing the bank. One is the teller on their last day who doesn't care
+***Stand-up | Do stand-up about jerking off. The other one is the sock
+***Stand-up | Roast each other's blowjob skills. You're guessing
+***Stand-up | One of you does stand-up about your own dick or pussy. The other speaks as it and has complaints
+Acting | One of you quits. The other won't let you
 Acting | You're two burglars and you just realized this is the wrong house
-Acting | One is a kid selling lemonade. One is the health inspector
 Acting | You're two parents hiding in the bathroom from your own kids
-Acting | One is the locksmith. One is locked out and won't say how it happened
-Acting | One is the wedding photographer. One is getting married and will not smile
-Acting | You're two wedding guests and neither of you knows the couple
-Acting | One is the new neighbor with a pie. One does not want to be friends
-Acting | You're two surgeons and each of you thought the other was in charge
-Acting | One is the pilot. One is the copilot who just noticed something
-Acting | One delivers the pizza. One ordered it an hour ago and has opinions
-Acting | You're a couple packing the car for vacation. Nothing fits
-Acting | One is selling the house. One is the buyer who found the weird room
-Acting | You're two coworkers and one of you just replied all
-Acting | One is the personal trainer. One only came for the free smoothie
-Acting | You're two kids in the back seat. Somebody is on somebody's side
-Acting | One is the teacher. One is the parent who clearly did the science project
-Acting | One is the lifeguard. One is not drowning and wants to be left alone
-Acting | One is the new hire. One is training them and making it all up
-Acting | One is the vet. One is sure their dog can talk
-Acting | One of you is lost in the store. One works there and is also lost
+Acting | Two wedding guests. Neither of you knows the bride or the groom
 Acting | You're old friends at a reunion. Neither of you remembers the other's name
-*Acting | You're on a first date. One of you keeps texting a friend for advice, out loud
-*Acting | One is the bartender. One is trying to pay with a story
+Acting | Pack the car for vacation. Nothing fits, and it's somebody's fault
+Acting | Two kids in the back seat. Somebody is on somebody's side
+Acting | Parent-teacher night. The parent clearly did the science project
+Acting | One of you backed into the other one's car. Tell them
+Acting | A teenager wants the car tonight. A parent has questions
+Acting | First day on the job. Whoever's doing the training is making it all up
+Acting | The haircut is done. It was supposed to be a trim
+Scene | You both reach for the check. Neither of you can afford it
+Scene | Roommates. It's about the dishes
+Scene | You're two grandparents trying to start a video call
+Scene | There's one slice of pizza left. Stay polite
 *Acting | You two woke up married in a hotel room. Compare what you remember
-*Acting | One is the best man. One is the groom. The ring is in a lake
-*Acting | You're a couple building a bed at midnight. It's your anniversary
-*Acting | One is the bouncer. One is fifty and thrilled to be asked for ID
-*Acting | One of you is getting a name tattooed tonight. One is the friend who has met this person
 *Acting | You're exes splitting up your stuff. You both want the blender
-**Acting | You're a couple trying to have sex before the pizza gets here. Talk only. Stay apart
-**Acting | One works at the sex shop. One is buying a gift for their boss
-**Acting | You're two actors in a love scene. One of you ate garlic. Stay three feet apart
-**Acting | One is the nude model. One is the painter who can't stop apologizing
-**Acting | You're a couple in a tent at a packed campground. Negotiate in whispers
-**Acting | One of you is on a work call. One is trying to seduce them from across the room
-**Acting | You matched for a hookup and you turn out to be coworkers. Decide what happens now
-**Acting | One of you wants to role play. One keeps breaking character to ask questions
-***Acting | You're mid sex and one of you just said the wrong name. Stay apart. Talk it out
-***Acting | One is directing the porno. One is the actor who keeps finishing in rehearsal
-***Acting | One is the dog that just found the dildo. One is the host, and the guests are here
-***Acting | One is the sperm. One is the egg. The sperm is very late and has excuses
-***Acting | You're a couple returning a strap-on to the store. Explain together what went wrong
-***Acting | You two just had a threesome and the third one went home. Give each other honest notes
-Improv | Ask the room for a place. You two are stuck there. One of you loves it
+*Acting | One of you is about to get a name tattooed. The other has met this person
+*Scene | You're exes at the same small party. Be so happy for each other
+*Scene | One of you is breaking up with the other in a restaurant. The food just came
+**Acting | Behind the counter at the sex shop. The customer needs a gift for their boss
+**Acting | You're roommates. One of you borrowed the other one's vibrator. Bring it up
+**Acting | Your mom or dad is dating again. You're 40. Sit them down for the safe sex talk
+**Acting | One of you sent a nude to the whole office. The other one is HR
+**Acting | You're siblings clearing out your parents' bedroom. One of you just opened the drawer
+***Acting | One of you is returning a strap-on. The clerk needs to know exactly what went wrong
+***Acting | One of you is a porn actor who can't get it up. The other is the director, and it's getting late
+***Scene | The ER. Something's stuck up there, and the nurse needs the whole story
 Improv | Tell a story together, one word each. The room picks the title
-Improv | Ask for something to sell. One gives the pitch. One is the demonstration going wrong
-Improv | One of you is an expert who only speaks gibberish. One translates. The room asks questions
-Improv | Ask the room for a place. Do a scene there. Every line has to be a question
-Improv | Ask the room for a hobby. One of you loves it. One got dragged along
-Improv | Ask for something broken. You're the repair team. Three words each at a time
-Improv | Ask the room for a sport that doesn't exist. You're the two announcers
+Improv | Ask the room for a place. You two are stuck there. One of you loves it
+Improv | The room gives you a hobby. One of you lives for it. The other got dragged along
+Improv | Somebody name a sport that doesn't exist. You're the two announcers
 Improv | Ask for a pair, like boss and intern. Do a scene. Swap parts when the room yells switch
 Improv | Ask the room for an object. Argue over who gets it in the will
-Improv | Ask for an activity. Do it together in slow motion and narrate each other
-Improv | Ask the room for a food. You host a cooking show. One of you has never cooked
 Improv | One of you covers your ears. The room picks a job. The other acts it out until you guess
-Improv | Ask the room for a headline. You're two news anchors who heard it differently
-Improv | Ask for a word. Neither of you may say it. Do a scene about exactly that thing
-Improv | Ask the room for a year. One of you is from then. The other explains phones
-Improv | Ask for an animal. One is the zookeeper. One is that animal and wants out
-Improv | Ask the room for a chore. You're the two people in the TV ad for it
 Improv | You two are one person. Talk at the same time. The room interviews you
-Improv | Ask for a place. You're both giving the same tour and you don't agree on the facts
-Improv | Ask for a kind of store. One works there. One keeps asking for things it doesn't sell
-Improv | Ask the room for a gift. One gives it. One has to act thrilled and say why
+Improv | Get a gift idea from the room. Give it. Whoever opens it has to act thrilled and say why
+Improv | Ask for a kind of store. One of you works there. The other keeps asking for things it doesn't sell
+Improv | Somebody name a food. You host a cooking show, and one of you has never cooked
+Improv | The room names something that got broken. You both did it. Get your story straight in front of us
+Improv | Ask the room for a year. One of you is from then. The other explains phones
+Improv | The room picks which of you is right. Then argue about anything
 *Improv | Ask the room for a bad place for a date. You're on it. Make it work
 *Improv | Ask for a dealbreaker. One of you has it. The other is too polite to leave
 *Improv | Ask the room for something small. That's what your whole breakup is about
-*Improv | Ask for a drink. One tends bar. One orders it like a cry for help
-*Improv | You're on a first date. When the room yells new topic, change the subject at once
-*Improv | Ask for a job. You're on a date and both of you are pretending to have it
-*Improv | Ask for a word. It's your secret code as a couple at parties. Show us what it means
-*Improv | Ask the room for a place. One of you flirts. The other only answers with questions
-*Improv | Ask for an excuse. You both use it to end this date. First one out the door wins
+*Improv | Get an excuse from the room. You both use it to leave this date. First one out the door wins
+*Improv | Ask for a job. You're at dinner and both of you are pretending to have it
 **Improv | Ask the room for an object. Argue about whether it belongs in the bedroom
-**Improv | Ask for a job. You both have it, in a porno. Keep stalling before the plot
-**Improv | Ask for a made up sex move. Teach it as two instructors who learned it differently
 **Improv | Ask for a safe word. Have a normal chat. One of you keeps saying it by accident
-**Improv | Ask for a place. You're a couple who wants to do it there. Plan it like a heist
-**Improv | Ask the room for a kink. One confesses it. One tries very hard to be supportive
-**Improv | Talk dirty to each other one word at a time, taking turns. Make full sentences
-**Improv | Ask for a chore. Do the scene where it turns one of you on
+**Improv | Ask for a made up sex move. Teach it as two instructors who learned it differently
+**Improv | The room picks a kink. One of you confesses it. The other tries very hard to be supportive
+**Improv | Ask for a job. It's a porno about that job, and neither of you will stop doing the actual work
 ***Improv | Ask the room for the filthiest act they can name. You're two sportscasters. Call it live
-***Improv | Ask for a number. That many people are coming to the orgy. Do the seating chart together
-***Improv | Ask for a sex act. One of you has never heard of it. The other explains with a pillow
-***Improv | Ask for a flavor. You're two wine judges describing how each other tastes down there
 ***Improv | Tell the story of the nastiest sex ever had, one word each. The room picks the place
-Sell it | Sell us a used boat. One of you has to bail the whole time
-Sell it | Sell us a mattress. One talks. One lies on the floor to demonstrate
-Sell it | One of you sells a vacuum. One of you is the vacuum
+***Improv | Ask for a sex act. One of you has never heard of it. The other explains with a pillow
+Sell it | Sell us each other. Take turns
+Sell it | Sell us this couch. One of you used to own it and is still mad
+Sell it | Sell us a house together. You're a married couple who should not work together
+Sell it | Sell us a vacation. One of you has been there and hated it
+Sell it | Pitch us your new restaurant. You disagree about what kind it is
 Sell it | Sell us your garage sale. You're siblings and you don't agree on the prices
-Sell it | Sell us this room as an apartment. One points. One lies about the size
-Sell it | Sell us a puppy. One of you is the puppy and has bad habits
-Sell it | Sell us a bicycle built for two. You have clearly never ridden one together
-Sell it | One sells a gym membership. One is the before and the after
-Sell it | Sell us a home alarm. One sells. One is a burglar giving the review
+Sell it | Sell us this room as an apartment. One of you points. The other lies about the size
+Sell it | Sell us a mattress. Somebody has to lie on the floor and demonstrate
+Sell it | Sell us a blender on TV. One of you sells. The other is the whole studio audience
+Sell it | Sell us your used car. Each of you knows one thing that's wrong with it
 Sell it | Sell us a cruise. One of you gets seasick just describing it
-Sell it | Sell us a blender on TV. One sells. One is the whole excited studio crowd
-Sell it | Sell us insurance. One explains it. One acts out every accident
-Sell it | Sell us a family photo package. One shoots. One poses as the whole family
-Sell it | Sell us one umbrella. It's raining and you're both under it
-*Sell it | Sell us a couples vacation. You're the couple in the ad and you fought the whole trip
-*Sell it | One sells a dating service. One is their best success story, and it shows
+Sell it | Sell us the nearest thing in the room. After every sentence, the other adds "and that's not all"
+Sell it | Sell us a puppy. One of you is the puppy and has bad habits
+Sell it | Go door to door with cookies. Whoever answers really does not want cookies
+*Sell it | Sell us each other as a date. Mention the red flags
 *Sell it | Sell us a wedding package. One of you is twice divorced and keeps bringing it up
-*Sell it | Sell us a bar. One owns it. One is the regular who never leaves
-*Sell it | One sells the other as a date while they stand right there. They may only nod
-*Sell it | Sell us a hangover cure. One sells. One is the hangover, live
-*Sell it | Sell us the honeymoon suite. One describes it. One keeps testing the bed and frowning
-**Sell it | Sell us a king size bed. One sells. One explains what it's really for
-**Sell it | Sell us the sex tape you two made. You don't agree on who's the star
-**Sell it | One sells lingerie. One models it over their clothes with no confidence
-**Sell it | Sell us your couples sex workshop. You run it and you clearly haven't done it in months
-**Sell it | One of you sells a vibrator. One is the vibrator, on all three settings
-**Sell it | Sell us a nude calendar of the two of you. Describe the months
-***Sell it | One sells blowjob lessons. One is the before and the after
-***Sell it | Sell us a threesome with you two. Cover the schedule, the snacks and the rules
-***Sell it | One sells lube. One is the happy customer, with far too much detail
-***Sell it | One of you sells a dildo. One is the dildo, and has seen things
-***Sell it | Sell us your porn site. One pitches. One acts out the free preview alone
+*Sell it | Sell us a round of shots. One of you has work in the morning
+*Sell it | Sell us a hangover cure. One of you is hungover right now
+*Sell it | Sell us a bar. One of you owns it. The other is the regular who never leaves
+**Sell it | Sell us a king size bed. Only one of you will say what it's really for
+**Sell it | Sell us your sex workshop. You're the two instructors, and neither of you has had any in a year
+**Sell it | Sell us a vibrator. One of you is the vibrator, on all three settings
+**Sell it | Sell us lube. One of you is the happy customer, with far too much detail
+**Sell it | Sell us lingerie. One of you models it over your clothes with no confidence
+***Sell it | Sell us blowjob lessons. One of you is the before and the after
+***Sell it | Sell us your porn site. Somebody has to act out the free preview, alone
+***Sell it | Sell a butt plug to a room that's never tried one. Take our questions honestly
+Speech | Give a wedding toast together. You each brought a different speech
+Speech | Accept an award together. One of you did all the work
+Speech | Give the end of season speech as coaches of a team that lost every game
+Speech | One of you gives a speech. The other says what they really mean
+Speech | Give a eulogy together. Keep correcting each other's facts
 Speech | Give a retirement speech for someone here. You each think they had a different job
-Speech | Welcome everyone to the family reunion. One names people. One says what they did
-Speech | One gives a speech. One holds up fingers for the minutes left. Time is going fast
-Speech | Give the pregame speech as coach and assistant. The assistant repeats the last three words
-Speech | Open a new grocery store together. There's one ribbon and one pair of scissors
-Speech | Give a graduation speech together. One gives the advice. One says how it worked out for them
-Speech | You're hosting an awards show and the script is gone. Give awards to people in this room
-Speech | One toasts the other. The other keeps adding things that should be in it
-Speech | Announce the family trip. One has the good news. One has the budget
-Speech | Give a campaign speech. One is running. One is the bodyguard taking it too seriously
 Speech | Thank the host together, one sentence each. One of you is still mad about something
 Speech | Your business is closing today. Give the speech together and blame each other politely
-*Speech | Give your wedding toasts to each other. One wrote a page. One wrote nothing
+Speech | Announce the family trip. One has the good news. One has the budget
+Speech | Give a graduation speech together. One gives the advice. The other says how it worked out for them
+Speech | You're hosting an awards show and the script is gone. Give awards to people in this room
+Speech | Welcome everyone to the family reunion. One names people. The other says what they did
+Confess | You're both confessing to the same crime to protect each other
+Confess | Confess together to the room. You two did something to this house
+Confess | One of you ate the other's lunch out of the office fridge. Confess
+*Speech | Read your wedding vows to each other. One of you wrote a page. The other wrote nothing
 *Speech | Announce your engagement. One of you just found out
 *Speech | Give the maid of honor and best man speech. You two hooked up last night and it shows
-*Speech | Give the toast at your own divorce party, together. Keep it friendly. Almost
-*Speech | Pick a word. One gives a toast. The other drinks from an empty cup every time they say it
+*Speech | Give the toast at your own divorce party, together. Keep it friendly
 *Speech | Renew your vows in front of us. Each of you adds one new condition
-**Speech | Give a joint statement to the neighbors about the noise last night
+**Speech | You're two neighbors. Read the couple next door your complaint about last night. Be specific
 **Speech | Tell your parents you two are opening a sex shop. Take questions
-**Speech | Give each other an award for something in bed. Present it properly
-**Speech | Explain the rules of your open relationship to the room. You don't agree on them
-**Speech | One toasts a couple's sex life. The other plays the couple, both of them, reacting
 **Speech | Welcome everyone to the nudist resort. One of you is new and can't look up
-***Speech | Open the county fucking championships. Introduce the events
-***Speech | Give a eulogy together for the vibrator you shared. Trade memories
+**Speech | Give this room the sex talk. Take turns. Correct each other
+**Confess | Confess one thing each that you've faked. React honestly
 ***Speech | Give the toast at your porn wrap party. Thank everybody by what they did
-***Speech | Give each other the award for nastiest thing ever done in a car. Say what it was
-Lip sync | Lip sync {song}. One sings. One is the fan up front who knows every word
-Lip sync | Lip sync {song} as two backup singers. The star never showed up
-Lip sync | Lip sync {song}. One is the star. One is the understudy who knows it better
-Lip sync | Lip sync {song} as two people cleaning the house before company comes
-Lip sync | Lip sync {song}. One sings at the other, who is trying to read a book
-Lip sync | Lip sync {song} as a pop group of two with one dance move between you
-Lip sync | Lip sync {song}. Trade off every line. Never both at once
-Lip sync | Lip sync {song} as two people sharing one pair of earbuds on a bus
-Lip sync | Lip sync {song} as coworkers at the office party. One of you is far too into it
-Lip sync | Lip sync {song}. One sings. One is the bodyguard holding back the crowd
-*Lip sync | Lip sync {song} as a couple at karaoke who are about to break up over this
-*Lip sync | Lip sync {song}. One sings it at the other, who is on a date with somebody else
-*Lip sync | Lip sync {song} as two people flirting across a bar. Neither will walk over
-*Lip sync | Lip sync {song} as newlyweds on the dance floor. One of you has had enough champagne
-*Lip sync | Lip sync {song} as two people getting ready to go out. One has been ready for an hour
-**Lip sync | Lip sync {song} as a couple having sex with the lights on for the first time. Stay apart
-**Lip sync | Lip sync {song}. One strips for the other, who keeps checking the time. Clothes stay on
-**Lip sync | Lip sync {song} as two people sexting each other from across the room
-**Lip sync | Lip sync {song} like it's dirty talk. One of you is into it. One is confused
-***Lip sync | Lip sync {song}. One is going down on the air. One is the air, and it's working
-***Lip sync | Lip sync {song} as two people fucking who both hate this song. Stay apart
-***Lip sync | Lip sync {song}. One sings. The other comes every time the chorus hits
-*Karaoke | Karaoke {song} as two people on a first date who both said they could sing
-*Karaoke | Karaoke {song} to each other like you're both hoping to leave together
-**Karaoke | Karaoke {song} as a couple trying to set the mood. One of you is trying too hard
-**Karaoke | Karaoke {song}. One sings. One says what they'd rather be doing, loud enough to hear
-**Karaoke | Karaoke {song} as two people who had sex in the bathroom ten minutes ago
-***Karaoke | Karaoke {song}. One sings. One is fucking them from three feet away, in time
-***Karaoke | Karaoke {song} as a duet. Each of you is trying to make the other one come first
-***Karaoke | Karaoke {song}. Trade lines. Sing each one like it's what you scream when you come
-Interpretive dance | Interpretive dance to {song}. One is the kite. One is holding the string on a windy day
-Interpretive dance | Interpretive dance to {song}. It's two people sharing one small blanket
-Interpretive dance | Interpretive dance to {song}. One is a balloon. One is slowly letting the air out
-Interpretive dance | Interpretive dance to {song}. You meet in a hallway and both step the same way
-*Interpretive dance | Interpretive dance to {song}. One of you is leaving the party. One is not ready to go
-*Interpretive dance | Interpretive dance to {song}. One is the last drink of the night. One should not have it
-**Interpretive dance | Interpretive dance to {song}. It's shower sex and it's not working. No touching
-**Interpretive dance | Interpretive dance to {song}. One of you is a zipper. One is in a hurry
-**Interpretive dance | Interpretive dance to {song}. One is the bed. One is the couple. The bed is tired
-***Interpretive dance | Interpretive dance to {song}. One is a tongue. One is the clit it can't find. Stay apart
-***Interpretive dance | Interpretive dance to {song}. One is the ass. One is the finger asking first. Stay apart
+***Speech | You tied for best blowjob in the state. Accept the award. Thank the people who got you here
+***Confess | You both got chlamydia from the same person. Leave them one voicemail, together
+Argue | Argue about whose turn it is. Never say for what
+Argue | Argue about where to eat. Neither of you cares and neither will pick
+Argue | Argue about directions. You're already there
+Argue | Argue about how to load the dishwasher. One of you is wrong
+Argue | Argue about the thermostat. One of you is freezing. The other pays the bill
+Explain it | Explain why you two are late. You didn't agree on a story first
+Explain it | Explain how you two know each other. You remember it differently
+Show us | Show us the two of you leaving a party. It takes four goodbyes
+Show us | Show us the two of you taking a photo together. Six tries
+Show us | Show us a trust fall. Spend the whole time talking about it. Never fall
+*Argue | Argue about whose ex was worse
+**Argue | Argue about what counts as sex. Use examples
+***Argue | Argue about whether anal is worth the trouble. One for, one against

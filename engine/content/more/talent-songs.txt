@@ -28,11 +28,9 @@ Eye of the Tiger | Survivor
 Africa | Toto
 Jessie's Girl | Rick Springfield
 Footloose | Kenny Loggins
-Danger Zone | Kenny Loggins
 Love Shack | The B-52's
 What's Love Got to Do with It | Tina Turner
 Proud Mary | Creedence Clearwater Revival
-In the Air Tonight | Phil Collins
 Sweet Dreams (Are Made of This) | Eurythmics
 Wake Me Up Before You Go-Go | Wham!
 Careless Whisper | George Michael
@@ -42,7 +40,6 @@ The Gambler | Kenny Rogers
 Jolene | Dolly Parton
 Come On Eileen | Dexys Midnight Runners
 All Night Long (All Night) | Lionel Richie
-The Final Countdown | Europe
 Respect | Aretha Franklin
 My Girl | The Temptations
 I Will Survive | Gloria Gaynor
@@ -54,20 +51,16 @@ Uptown Girl | Billy Joel
 We Didn't Start the Fire | Billy Joel
 Tiny Dancer | Elton John
 Rocket Man | Elton John
-I'm Still Standing | Elton John
 Can You Feel the Love Tonight | Elton John
-Free Bird | Lynyrd Skynyrd
 Sweet Home Alabama | Lynyrd Skynyrd
 Brown Eyed Girl | Van Morrison
 Twist and Shout | The Beatles
 Hey Jude | The Beatles
 Let It Be | The Beatles
 Yellow Submarine | The Beatles
-I Want to Hold Your Hand | The Beatles
 Y.M.C.A. | Village People
 Dreams | Fleetwood Mac
 Ring of Fire | Johnny Cash
-Folsom Prison Blues | Johnny Cash
 Stand by Me | Ben E. King
 Ain't No Mountain High Enough | Marvin Gaye and Tammi Terrell
 Superstition | Stevie Wonder
@@ -84,7 +77,6 @@ Fly Me to the Moon | Frank Sinatra
 That's Amore | Dean Martin
 Lean on Me | Bill Withers
 Build Me Up Buttercup | The Foundations
-At Last | Etta James
 The Lion Sleeps Tonight | The Tokens
 These Boots Are Made for Walkin' | Nancy Sinatra
 Unchained Melody | The Righteous Brothers
@@ -96,7 +88,6 @@ Waterfalls | TLC
 Ice Ice Baby | Vanilla Ice
 U Can't Touch This | MC Hammer
 Achy Breaky Heart | Billy Ray Cyrus
-Macarena | Los del Río
 Livin' la Vida Loca | Ricky Martin
 MMMBop | Hanson
 Iris | Goo Goo Dolls
@@ -112,7 +103,6 @@ Man! I Feel Like a Woman! | Shania Twain
 You're Still the One | Shania Twain
 Boot Scootin' Boogie | Brooks & Dunn
 Who Let the Dogs Out | Baha Men
-Mambo No. 5 (A Little Bit of...) | Lou Bega
 Crazy in Love | Beyoncé
 Single Ladies (Put a Ring on It) | Beyoncé
 Say My Name | Destiny's Child
@@ -138,7 +128,6 @@ Somebody That I Used to Know | Gotye
 All of Me | John Legend
 Hello | Adele
 Rolling in the Deep | Adele
-Someone Like You | Adele
 Flowers | Miley Cyrus
 Party in the U.S.A. | Miley Cyrus
 Wrecking Ball | Miley Cyrus
@@ -161,7 +150,6 @@ Surfin' U.S.A. | The Beach Boys
 What a Wonderful World | Louis Armstrong
 Oh, Pretty Woman | Roy Orbison
 Stop! In the Name of Love | The Supremes
-The Twist | Chubby Checker
 La Bamba | Ritchie Valens
 I Got You Babe | Sonny & Cher
 On the Road Again | Willie Nelson
@@ -172,15 +160,12 @@ Walking on Sunshine | Katrina and the Waves
 Ghostbusters | Ray Parker Jr.
 I'm Gonna Be (500 Miles) | The Proclaimers
 Born in the U.S.A. | Bruce Springsteen
-Dancing in the Dark | Bruce Springsteen
 Summer of '69 | Bryan Adams
-Walk Like an Egyptian | The Bangles
 Don't You (Forget About Me) | Simple Minds
 Hit Me with Your Best Shot | Pat Benatar
 (I've Had) The Time of My Life | Bill Medley and Jennifer Warnes
 I Love Rock 'n' Roll | Joan Jett & the Blackhearts
 Purple Rain | Prince
-Hips Don't Lie | Shakira
 Tennessee Whiskey | Chris Stapleton
 You're the One That I Want | John Travolta and Olivia Newton-John
 Summer Nights | John Travolta and Olivia Newton-John
@@ -188,6 +173,21 @@ Don't Go Breaking My Heart | Elton John and Kiki Dee
 Shout | The Isley Brothers
 Old Time Rock and Roll | Bob Seger
 Sweet Child o' Mine | Guns N' Roses
+Just a Friend | Biz Markie
+Whoomp! (There It Is) | Tag Team
+Bust a Move | Young MC
+No One | Alicia Keys
+Irreplaceable | Beyoncé
+Let's Stay Together | Al Green
+(Sittin' On) The Dock of the Bay | Otis Redding
+I Heard It Through the Grapevine | Marvin Gaye
+Chattahoochee | Alan Jackson
+Fast Car | Tracy Chapman
+Levitating | Dua Lipa
+Blinding Lights | The Weeknd
+Anti-Hero | Taylor Swift
+As It Was | Harry Styles
+good 4 u | Olivia Rodrigo
 *Before He Cheats | Carrie Underwood
 *Baby Got Back | Sir Mix-a-Lot
 *Thong Song | Sisqó
@@ -199,7 +199,6 @@ Sweet Child o' Mine | Guns N' Roses
 *Genie in a Bottle | Christina Aguilera
 *I'll Make Love to You | Boyz II Men
 *Tubthumping | Chumbawamba
-*In da Club | 50 Cent
 *Yeah! | Usher
 *My Humps | The Black Eyed Peas
 *Redneck Woman | Gretchen Wilson
@@ -223,28 +222,20 @@ Sweet Child o' Mine | Guns N' Roses
 *A Bar Song (Tipsy) | Shaboozey
 *Lose Yourself | Eminem
 *Escape (The Piña Colada Song) | Rupert Holmes
-*Hot in Herre | Nelly
 *Physical | Olivia Newton-John
 *Bootylicious | Destiny's Child
-*Wild Thing | Tone Lōc
-*Honky Tonk Badonkadonk | Trace Adkins
-**WAP | Cardi B and Megan Thee Stallion
-**Get Low | Lil Jon & the East Side Boyz
-**Candy Shop | 50 Cent
+*It's Five O'Clock Somewhere | Alan Jackson and Jimmy Buffett
+*Goodbye Earl | The Chicks
+*(You Gotta) Fight for Your Right (To Party!) | Beastie Boys
+*Espresso | Sabrina Carpenter
 **The Bad Touch | Bloodhound Gang
-**My Neck, My Back (Lick It) | Khia
 **S&M | Rihanna
-**Lollipop | Lil Wayne
 **I Touch Myself | Divinyls
 **Let's Talk About Sex | Salt-N-Pepa
 **Sexual Healing | Marvin Gaye
 **Closer | Nine Inch Nails
 **I Wanna Sex You Up | Color Me Badd
-**Anaconda | Nicki Minaj
-**Work It | Missy Elliott
 **Rude Boy | Rihanna
 **Sex on Fire | Kings of Leon
-**Gin and Juice | Snoop Dogg
 **You Oughta Know | Alanis Morissette
 **Pony | Ginuwine
-**Me So Horny | 2 Live Crew

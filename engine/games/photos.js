@@ -1,6 +1,6 @@
 import { Game, clean } from '../game.js';
 import { SIGHTS } from '../content/photos.js';
-import { upTo } from '../content/util.js';
+import { upTo, grown } from '../content/util.js';
 
 export class EverSeen extends Game {
   static id = 'photos'; static title = 'Cursed Camera Roll'; static tag = 'Your camera roll is evidence'; static color = '#3cffc5'; static min = 3; static mins = '10 min';
@@ -10,7 +10,7 @@ export class EverSeen extends Game {
   ask() {
     this.check('ask');
     if (this.r >= this.rounds) { this.pics = {}; this.room.dropPhotos?.(); return this.finish(); }
-    this.letIn(); this.r++; this.sight = this.draw('sights', this.lean('sights', upTo(SIGHTS, this.heat))).text; this.pics = {}; this.room.dropPhotos?.();
+    this.letIn(); this.r++; this.sight = this.draw('sights', this.lean('sights', grown(upTo(SIGHTS, this.heat), this.heat > 1 ? 1 : 0))).text; this.pics = {}; this.room.dropPhotos?.();
     this.old = null; this.go('snap', 120, 'reel', this.here);
   }
   // Pictures only live in the server's memory, so after a restart the phones that still have theirs send them again.

@@ -1,6 +1,6 @@
 import { Game, clean } from '../game.js';
 import { ASKS } from '../content/whosaid.js';
-import { upTo } from '../content/util.js';
+import { upTo, grown } from '../content/util.js';
 
 const plain = t => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const LINES = 8; // a bigger room than this hears eight answers a question, or it drags
@@ -16,7 +16,7 @@ export class WhoSaidThat extends Game {
     this.check('ask');
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.letIn(); this.r++;
-    this.q = this.draw('asks', this.lean('asks', upTo(ASKS, this.heat))).text; this.said = {}; this.draft = {};
+    this.q = this.draw('asks', this.lean('asks', grown(upTo(ASKS, this.heat), this.heat > 1 ? 1 : 0))).text; this.said = {}; this.draft = {};
     this.go('write', 90, 'gather', this.here);
   }
   gather() {
