@@ -180,7 +180,7 @@ const gavel = g => { put(g, 4, -40, q => { rr(q, -5, -6, 10, 56, 5); fill(q, '#c
 const back = (c, X, Y, w, h, col, rot) => put(c, X, Y, g => { rr(g, -w / 2 + 8, -h / 2 + 11, w, h, 18); fill(g, 'rgba(15,3,25,.55)'); rr(g, -w / 2, -h / 2, w, h, 18); fill(g, dark(col, .45), INK, 7); rr(g, -w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 12); g.strokeStyle = rgba(light(col, .3), .7); g.lineWidth = 4; g.stroke(); text(g, '?', 0, Math.min(h, w) * .2, { f: 'sign', size: Math.min(h, w) * .55, color: light(col, .3) }); }, { rot });
 function table(c, x, mode) {
   const { b, t, T, B } = x, n = b.entries.length, [cols] = grid(n), rows = Math.ceil(n / cols), many = n > 10, J = b.judge; world(c, 'blanks', T, B); dim(c, B, .3); billboard(c, x, b.prompt.text, 176, 1100, 164, b.prompt.color, { max: 54, legs: false });
-  const top = many ? 276 : 296, hh = (many ? 530 : 400) / rows, w = Math.min(430, 1480 / cols), first = mode === 'read' && b.at === 0;
+  const top = many ? 288 : 296, hh = (many ? 518 : 400) / rows, w = Math.min(430, 1480 / cols), first = mode === 'read' && b.at === 0;
   b.entries.forEach((e, i) => { const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - cols * r : cols, X = 800 + (i % cols - (inRow - 1) / 2) * w, Y = top + hh * (r + .5), rot = (hash(i, 4) - .5) * .05, now = mode === 'read' && i === b.at, q = first ? at(t, .15 + i * Math.min(.12, 1 / n), .45, E.back) : 1;
     if (!e) return back(c, X, lerp(1100, Y + (now ? Math.sin(T * 7) * 5 : 0), q), w - 26, hh - 26, b.prompt.color, rot + (now ? Math.sin(T * 9) * .012 : 0));
     const k = now ? E.boing(clamp(x.since('card' + i, true) / .6)) : 1; if (now) x.cue(t - .01, 'flip' + i, () => { x.sfx('card'); x.shake(6); x.bits.burst(X, Y, 26, { v: 620 }); }); acard(c, e, X, Y, w - 26, hh - 26, { rot: rot + (1 - k) * .3, k: .6 + .4 * k }); });
@@ -213,7 +213,7 @@ const stars = b => b.mate ? [b.star, b.mate] : [b.star];
 const cast2 = (c, b, X, Y, gap, fn) => stars(b).forEach((p, i, a) => critter(c, p.critter, p.color, X + (i - (a.length - 1) / 2) * gap, Y, { seed: i + 1, ...fn(p, i), hold: fn(p, i).hold }));
 const tags2 = (c, b, X, Y, gap, o) => stars(b).forEach((p, i, a) => tag(c, p.name, p.color, X + (i - (a.length - 1) / 2) * gap, Y, o));
 const offstage = (b, L) => L.filter(q => q.id !== b.star.id && q.id !== b.mate?.id);
-const songLine = (c, b, y, size = 34) => b.act?.song && text(c, `"${b.act.song.title}" by ${b.act.song.artist}`, 800, y, { size, w: 800, color: '#ffe9a8', out: INK, ow: 9, max: 1200 });
+const songLine = (c, b, y, size = 34) => b.act?.song && text(c, `${b.act.text.includes(b.act.song.title) ? '' : `"${b.act.song.title}" `}by ${b.act.song.artist}`, 800, y, { size, w: 800, color: '#ffe9a8', out: INK, ow: 9, max: 1200 });
 export const plug = {
   type(c, x) { plug.offer(c, x); },
   // Somebody else brings them on.
