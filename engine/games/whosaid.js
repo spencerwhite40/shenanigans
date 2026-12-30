@@ -1,6 +1,6 @@
 import { Game, clean } from '../game.js';
 import { ASKS } from '../content/whosaid.js';
-import { upTo, grown } from '../content/util.js';
+import { upTo, grown } from '../content/util.js'; import { thanks } from '../night.js';
 
 const plain = t => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const LINES = 8; // a bigger room than this hears eight answers a question, or it drags
@@ -16,9 +16,10 @@ export class WhoSaidThat extends Game {
     this.check('ask');
     if (this.r >= (this.short ? 3 : 6)) return this.finish();
     this.letIn(); this.r++;
-    this.q = this.draw('asks', this.lean('asks', grown(upTo(ASKS, this.heat), this.heat > 1 ? 1 : 0))).text; this.said = {}; this.draft = {};
+    const us = this.room.night.maybe('asks', .26, { max: 120 }); this.ours = us ? { raw: us.raw, note: thanks(us) } : null; this.q = us?.text ?? this.draw('asks', this.lean('asks', grown(upTo(ASKS, this.heat), this.heat > 1 ? 1 : 0))).text; this.said = {}; this.draft = {};
     this.go('write', 90, 'gather', this.here);
   }
+  onScreen() { return this.q && ['write', 'guess', 'reveal'].includes(this.phase) ? { deck: this.ours ? 'sounds like you, about the room' : 'sounds like you', text: this.ours?.raw ?? this.q } : null; }
   gather() {
     for (const id of this.here) if (!this.said[id] && this.draft[id]?.length > 2) this.said[id] = this.draft[id]; this.queue = this.shuffle(this.here.filter(id => this.said[id])).sort((a, b) => (this.read[a] ?? 0) - (this.read[b] ?? 0)).slice(0, LINES); for (const id of this.queue) this.read[id] = (this.read[id] ?? 0) + 1; this.queue = this.shuffle(this.queue); this.count = this.queue.length; this.at = 0; this.queue.length < 2 ? this.ask() : this.nextLine();
   }
@@ -34,7 +35,8 @@ export class WhoSaidThat extends Game {
     this.was = { ...this.pos }; this.fooled = voters.length > 0 && !this.right.length;
     for (const id of this.right) this.pos[id]++;
     if (this.fooled && this.person(this.by)) this.pos[this.by] += 2;
-    for (const id of this.right) this.bump('knows', id);
+    const N = this.room.night; for (const id of this.right) { this.bump('knows', id); N.stat(id, 'nose'); }
+    const said = this.said[this.by] ?? ''; if (!this.ours && this.person(this.by) && said.length > 2 && said.length < 70 && this.q.length < 90 && (this.fooled || !this.kept?.[this.by])) { this.bump('kept', this.by); N.note('line', this.by, { ask: this.q, line: said, n: voters.length - this.right.length }); }
     if (this.fooled && voters.length > (this.ghost?.n ?? 0)) this.ghost = { id: this.by, n: voters.length, line: this.said[this.by] };
     this.go('reveal', 8, 'nextLine');
   }
@@ -48,7 +50,7 @@ export class WhoSaidThat extends Game {
   }
   lanes(from) { return this.here.map(id => ({ ...this.who(id), pos: Math.min(this.goal, this.pos[id]), was: Math.min(this.goal, (from ?? this.pos)[id]) })); }
   tv() {
-    const b = super.tv(), c = { r: this.r, ask: this.q, goal: this.goal };
+    const b = super.tv(), c = { r: this.r, ask: this.q, note: this.ours?.note, goal: this.goal };
     if (this.phase === 'write') return { ...b, ...c, lanes: this.lanes() };
     if (this.phase === 'guess') return { ...b, ...c, line: this.said[this.by], at: this.at, of: this.count, lanes: this.lanes() };
     if (this.phase === 'reveal') return { ...b, ...c, line: this.said[this.by], by: this.who(this.by), right: this.right.map(id => this.who(id)), fooled: this.fooled, lanes: this.lanes(this.was) };

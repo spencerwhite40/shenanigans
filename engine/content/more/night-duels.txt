@@ -1,0 +1,98 @@
+topic | any | things in everybody's junk drawer
+topic | any | things grandma keeps in her purse
+topic | any | things you yell at the TV during a game
+topic | any | excuses for being late
+topic | any | things a dad says on a road trip
+topic | any | things living under the couch cushions
+topic | any | lies parents tell their kids
+topic | any | reasons a kid gets sent to the principal
+topic | any | gifts you have to pretend to like
+topic | any | foods that are better cold
+topic | any | dishes somebody always brings to a potluck
+topic | any | things you should never put in a microwave
+topic | any | things at the bottom of a kid's backpack
+topic | any | things mom says right before company shows up
+topic | any | things you do when nobody else is home
+topic | any | gas station foods nobody should trust
+topic | any | things people do at a red light
+topic | any | things a toddler will put in their mouth
+topic | any | places you've fallen asleep that aren't a bed
+topic | any | things the dog should not have eaten
+topic | any | ways to get off the phone
+topic | any | things in the garage nobody's touched in ten years
+topic | any | things a coach yells
+topic | any | things rolling around in a minivan
+topic | any | chores you'd pay somebody else to do
+topic | any | things grandpa falls asleep during
+topic | any | things kids beg for at the checkout
+topic | any | bad places to sneeze
+topic | any | the worst things to step on barefoot
+topic | any | things people keep "just in case"
+topic | any | things you hear at Thanksgiving dinner
+topic | any | bad names for a dog
+topic | any | ways a kid stalls at bedtime
+topic | any | things a teacher says every single day
+topic | any | sounds an old man makes getting off the couch
+topic | any | things an uncle brings up every holiday
+*topic | any | excuses to get out of a date
+*topic | any | reasons you got pulled over
+*topic | any | red flags on a first date
+*topic | any | lies people tell on a dating profile
+*topic | any | things in a bachelor's apartment
+*topic | any | things you bought at 1am and regret
+*topic | any | the worst things to say meeting your date's parents
+*topic | any | things you only do after three drinks
+*topic | any | things you don't want to hear from your dentist
+*topic | any | things you blame on the dog
+*topic | any | reasons the group chat went dead quiet
+*topic | any | texts you should not send your ex
+**topic | any | things you shouldn't yell in bed
+**topic | any | bad names for a strip club
+**topic | any | things that kill the mood
+**topic | any | the worst places to get caught doing it
+**topic | any | things you don't say right after sex
+**topic | any | pet names for your privates
+**topic | any | excuses for your search history
+**topic | any | the worst songs to put on in the bedroom
+***topic | any | things you should never moan
+***topic | any | bad things to say during a threesome
+***topic | any | words that ruin a dirty movie title
+***topic | any | things for sale at the worst sex shop in town
+death | any | You laughed too hard at your own joke
+death | any | You stepped on a LEGO in the dark
+death | any | Brain freeze from one big slushie gulp
+death | any | You tried to pet a swan
+death | any | Grandma hugged you too hard
+death | any | Your tongue got stuck to a frozen pole
+death | any | A wedgie that went too far
+death | any | You walked into a spider web, face first
+death | any | You smelled your own shoe
+death | any | Tickled by a toddler with no mercy
+death | any | A pigeon picked a fight and won
+death | any | You lost a staring contest with a cat
+death | any | You tried the splits to prove a point
+death | any | Mom used your full name
+death | any | You opened a soda somebody shook
+death | any | A squirrel got in your shirt
+death | any | Too many spins in the office chair
+death | any | You drank milk that was way past the date
+death | any | The piñata hit back
+death | any | A bee flew up your shorts
+death | any | You got stuck in a sweater that was too small
+death | any | You thought it was chocolate chip. It was raisin
+death | any | You tried to carry all the groceries in one trip
+death | any | One whiff of the teenager's bedroom
+death | any | You stepped on a rake, twice
+death | any | You did a cartwheel at your age
+death | any | Your foot fell asleep and took the rest of you
+death | any | A seagull wanted your fries
+death | any | You did the worm and never got back up
+*death | any | One shot of whatever your uncle makes in his garage
+*death | any | You read your own texts from last night
+*death | any | You looked at the bar tab
+*death | any | Your ex walked in looking great
+*death | any | The mechanical bull, after four beers
+*death | any | Your mother-in-law said she's staying a month
+**death | any | Your first bikini wax, strip one
+**death | any | Grandma opened your nightstand drawer
+**death | any | You threw your back out in bed, showing off

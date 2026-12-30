@@ -1,0 +1,189 @@
+lowball | proud | Tell {name} the honest truth about their {x} | Hear the honest truth about your {x} from everybody here
+lowball | proud | Sit through a one hour slideshow of {name}'s {x} | Never bring up your {x} again
+lowball | proud | Post a rave review of {name}'s {x} under your real name | Post a one star review of your own {x} under your real name
+lowball | waste | Tell {name}'s family what {name} has really spent on {x} | Tell your family what you've really spent on {x}
+lowball | waste | Spend as much on {x} as {name} has | Give up {x} for good
+lowball | waste | Hold {name}'s credit card till Christmas so none of it goes to {x} | Hand your credit card to this room till Christmas
+lowball | food | Eat nothing but {x} for a week to prove {name} wrong | Eat nothing but {x} for a week
+lowball | food | Hide {x} in {name}'s dinner and tell them after | Eat a dinner knowing somebody here hid {x} in it
+lowball | food | Feed {name} one bite of {x}, airplane style | Take one bite of {x}, fed to you airplane style
+lowball | incident | Tell {name}'s boss the whole story of the {x} incident | Tell your boss the whole story of the {x} incident
+lowball | incident | Take the blame for the {x} incident in front of {name}'s family | Let somebody here tell your family their version of the {x} incident
+lowball | incident | Do the {x} incident all over again, this time with {name} | Do the {x} incident all over again, start to finish
+lowball | place | Move into {x} with {name} for a month | Move into {x} for a month, and everybody here comes too
+lowball | place | Get {name} banned for life from {x} | Never set foot in {x} again
+lowball | place | Spend every holiday this year with {name} in {x} | Host every holiday this year in {x}
+lowball | fear | Hold {name}'s hand through one full hour of {x} | Do one full hour of {x} with nobody's hand to hold
+lowball | fear | Deal with {x} for {name} for the rest of their life | Deal with {x} every day for a year
+lowball | topic | Be {name}'s only passenger for eight hours of {x} | Ride eight hours with somebody and never once bring up {x}
+lowball | topic | Tell {name} they're wrong about {x} and stay for the answer | Hear "you're wrong about {x}" and let it go
+lowball | topic | Sit next to {name} at a wedding, right after somebody mentions {x} | Get through a whole wedding without one word about {x}
+*lowball | topic | Take a shot every time {name} brings up {x} tonight | Take a shot every time you bring up {x} tonight
+lowball | skill | Put a month's pay on {name} winning at {x} | Put a month's pay on yourself winning at {x}
+lowball | skill | Let {name} coach you at {x} every Saturday until they say you're ready | Coach everybody here at {x} every Saturday until they're good
+lowball | skill | Lose to {name} at {x} on purpose and listen to them gloat | Lose at {x} on purpose and shake hands like you mean it
+lowball | quit | Be {name}'s sponsor for quitting {x}, phone on all night | Call somebody here every single time you're tempted by {x}
+lowball | quit | Tell {name} to their face they're never quitting {x} | Admit you're never going to quit {x}
+lowball | junk | Clean out {name}'s car by hand. They admit to "{x}" | Let this room go through your car and hold up what they find
+lowball | junk | Pick up a first date in {name}'s car as is. {name} says you'll find "{x}" | Pick up a first date in your car exactly as it is right now
+lowball | junk | Trade cars with {name} for a year. Theirs comes with "{x}" | Trade cars for a year with whoever here wants yours
+lowball | driver | Let {name} teach your kid to drive | Teach somebody else's teenager to drive
+lowball | driver | Ride shotgun with {name} for an hour and say nothing | Drive for an hour with everybody here telling you how
+lowball | late | Count on {name} for a ride to the airport, early flight | Get everybody here to the airport three hours early
+lowball | late | Hold dinner until {name} gets there, every holiday | Show up an hour early to everything for a year
+lowball | cook | Eat whatever {name} cooks for a week and ask for seconds | Cook every meal for this room for a week
+lowball | cook | Let {name} cook Thanksgiving for your whole family | Cook Thanksgiving for everybody here, no help
+lowball | phone | Keep {name}'s phone in your pocket for a whole weekend | Hand your phone to somebody here for a whole weekend
+lowball | phone | Go on a week of vacation with {name} and no wifi | Go a full week with no wifi and no signal
+lowball | cry | Watch a sad dog movie sitting next to {name} | Watch a sad dog movie with everybody watching your face
+lowball | cry | Make {name} cry right now using only nice words | Cry real tears right now in front of everybody
+lowball | cheap | Borrow twenty dollars from {name} and hear about it forever | Lend everybody here twenty dollars and never bring it up
+lowball | cheap | Go on vacation at whatever hotel {name} books | Pay for everybody here to stay at the nice hotel
+lowball | lost | Follow {name}'s directions on a road trip, no map, no phone | Get this room somewhere new with no map and no phone
+lowball | lost | Hike into the woods behind {name}, who knows a shortcut | Lead everybody here into the woods and back out by dark
+lowball | loud | Sit next to {name} through a quiet movie | Whisper for one whole week
+lowball | loud | Shush {name} every time they get loud, starting tonight | Use your inside voice for a year, with this room keeping score
+lowball | boss | Do whatever {name} says for 24 hours, starting now | Go 24 hours without telling anybody what to do
+lowball | boss | Put a dresser together with {name} holding the instructions | Build a dresser with somebody here and let them hold the instructions
+lowball | secret | Whisper your biggest secret to {name} right now | Keep one secret about everybody here for a full year
+lowball | secret | Plan a surprise party with {name} helping | Keep a surprise party quiet for a whole month
+lowball | sleep | Be {name}'s pillow for a whole movie | Stay awake through a whole movie, last one up
+lowball | sleep | Split an all night drive with {name} | Drive all night with no naps and no coffee
+lowball | sore | Beat {name} at a board game, then ride home with them | Lose to everybody here and say "good game" every time
+lowball | sore | Say "it's just a game" to {name} right after they lose | Lose the next game tonight without one excuse
+lowball | horror | Check on a noise in the basement with {name} as your backup | Check on a noise in the basement alone, in the dark
+lowball | horror | Spend a night in a cabin in the woods with {name} in charge | Spend a night alone in a cabin in the woods, no phone
+lowball | story | Hear {name}'s story one more time and laugh like it's new | Go a full year without telling your story once
+lowball | story | Tell {name}'s story for them and get it wrong on purpose | Sit quiet while somebody else tells your story wrong
+*lowball | tab | Leave your card open at the bar and add {name} to the tab | Put your card down for this whole room's drinks tonight
+*lowball | tab | Match {name} drink for drink until closing | Stay sober all night and drive everybody home
+*lowball | arrest | Be {name}'s one phone call, any hour, for life | Be the one phone call for everybody in this room, for life
+*lowball | arrest | Drive getaway for whatever {name} does next | Drive getaway for anybody here, no questions
+*lowball | text | Let {name} write your next text to your ex | Read this room the last text you regret, word for word
+*lowball | text | Hand {name} your unlocked phone after their third drink | Hand your unlocked phone to the drunkest person here
+lowball | bid | Let {name} negotiate your next raise, after they took {bid} to "{job}" | Negotiate a raise for everybody here
+lowball | high | Ask {name} for a small favor, knowing they wanted {bid} to "{job}" | Do everybody here one favor for free
+lowball | high | Be {name}'s boss at raise time. They wanted {bid} to "{job}" | Ask your real boss for {bid} with a straight face
+lowball | line | Explain to {name}'s mom why {name} wrote "{line}" | Explain to your mom why you wrote "{line}"
+lowball | line | Wear a shirt to work that says "{line}" with {name}'s name under it | Wear a shirt to work that says "{line}"
+lowball | pic | Send out {name}'s picture of "{sight}" as your Christmas card | Send out your picture of "{sight}" as your Christmas card
+lowball | pic | Hang {name}'s picture of "{sight}" over your couch, framed | Hang your picture of "{sight}" over your own couch, framed
+lowball | duel | Call {name} "champ" for a year for beating {foe} | Call {foe} "champ" for a year
+lowball | duel | Hear {name} tell how they beat {foe}, every day for a month | Never bring up beating {foe} again
+acts | proud | Sell it | Sell us tickets to see {name}'s {x}
+acts | proud | Speech | Speak as {name}'s {x}. Tell us what you put up with
+acts | proud | Acting | Be {name} working their {x} into a talk about something else
+acts | waste | Speech | Thank {name} on behalf of {x}. They've been very generous
+acts | waste | Acting | Play {name} explaining a new charge on the card. It's {x} again
+acts | waste | Sell it | {name} has spent too much on {x}. Sell them more
+acts | food | Acting | Read {name} tonight's specials. Every one of them has {x} in it
+acts | food | Interpretive dance | Interpretive dance. It's {name} being polite about a plate of {x}
+acts | food | Stand-up | {name} won't touch {x}. Tell us what they will eat
+acts | incident | Improv | Report live from the scene of the {x} incident. {name} has no comment
+acts | incident | Acting | Act out the {x} incident the way you picture it. {name} can't help
+acts | place | Sell it | Show {name} around their new home, {x}. You're the realtor and you need this sale
+acts | place | Speech | Give the toast at {name}'s housewarming. They finally moved into {x}
+acts | place | Stand-up | Walk us through {name}'s morning now that they live in {x}
+acts | fear | Speech | Give {name} the locker room pep talk. Today they face {x}
+acts | fear | Acting | Show us {name} being brave about {x}
+acts | fear | Interpretive dance | Interpretive dance. It's {name} versus {x}, all three rounds
+acts | topic | Stand-up | Do a minute on {x}, as {name}. Nobody else gets a word in
+acts | topic | Speech | Introduce tonight's speaker, {name}, here to talk about {x} until we leave
+acts | topic | Acting | You said "{x}" near {name} by accident. Try to get away politely
+acts | skill | Improv | {name} is going for the title in {x}. Call the last minute, play by play
+acts | skill | Acting | Lose to {name} at {x} in slow motion
+acts | skill | Stand-up | Trash talk {name} before your big {x} match. They're sitting right there
+acts | quit | Speech | Run the support group. Welcome back {name}, who is quitting {x} again
+acts | quit | Acting | {name} quit {x} one hour ago. Show us how it's going
+acts | quit | Sell it | Talk {name} back into {x}. They quit this morning
+acts | junk | Acting | You pulled {name} over. They say you'll find "{x}" in the car. Ask more questions
+acts | junk | Sell it | Sell us {name}'s car as is. It comes with "{x}"
+acts | driver | Acting | Give {name} a driving test from the passenger seat. Stay calm
+acts | late | Speech | {name} is late to their own party. Stall the crowd
+acts | late | Acting | It's ten minutes after {name} texted "on my way". Show us {name}
+acts | cook | Speech | Say grace over a dinner {name} cooked. Be thorough
+acts | phone | Acting | Be {name} at one percent battery, no charger in sight
+acts | cry | Sell it | Sell us paper towels and make {name} cry doing it
+acts | cry | Speech | Give a toast so sweet that {name} loses it. Look right at them
+acts | cheap | Acting | Wait on {name}, who is going over the check line by line
+acts | cheap | Sell it | Sell {name} anything in this room at full price
+acts | lost | Improv | You're {name}'s GPS, and {name} is not listening
+acts | lost | Speech | Organize the search party. {name} only went to the bathroom
+acts | loud | Acting | Do {name} whispering during a movie
+acts | boss | Speech | Hand out chores to everybody in this room, as {name}
+acts | boss | Acting | Supervise somebody loading the dishwasher, the way {name} would
+acts | secret | Acting | {name} has known a secret for five minutes. Show us minute six
+acts | sleep | Acting | It's 8:30 and {name} swears they're awake. Play {name}
+acts | sleep | Speech | Tell {name} a bedtime story about tonight. Keep it soft
+acts | sore | Speech | {name} just lost. Give their concession speech for them
+acts | horror | Acting | {name} is in a horror movie. Show us their first five minutes
+acts | story | Stand-up | Tell {name}'s story. You know the one. {name} fixes it after
+acts | story | Acting | Be this room when {name} starts the story again
+*acts | tab | Stand-up | Read us {name}'s bar tab from memory, top to bottom
+*acts | tab | Acting | It's last call and you're the bartender. {name} has other plans
+*acts | arrest | Acting | Take {name}'s one phone call at 3 a.m. We only hear your side
+*acts | arrest | Speech | Be the character witness for {name}. Stick to what you've seen
+*acts | text | Acting | It's the morning after. Play {name} reading what they sent
+*acts | text | Speech | Read us the text {name} is about to send. Do the typos
+acts | bid | Acting | Play {name}'s agent, finding out they took {bid} to "{job}"
+acts | bid | Sell it | Rent {name} out to us for other jobs. They took {bid} to "{job}"
+acts | cut | Acting | Finish what {name} started and beat {secs} seconds: "{act}"
+acts | cut | Speech | Say a few kind words about {name}'s act. It lasted {secs} seconds
+acts | line | Speech | Defend {name}. They answered "{ask}" with "{line}"
+acts | line | Interpretive dance | Interpretive dance. It's called "{line}", and {name} wrote it
+acts | card | Acting | Act out the scene this came from. {name} won with "{line}"
+acts | card | Improv | Start a speech with {name}'s winning line and keep going: "{line}"
+acts | caught | Acting | Play both parts. {name} slips "{line}" into small talk and {foe} catches it
+acts | caught | Improv | Show {name} how it's done. Work "{line}" into a story so nobody notices
+acts | liar | Speech | Hand {name} the trophy for best liar here. Bring up a few other times
+acts | liar | Acting | You're the detective who believed {name}. Explain it to your boss
+asks | proud | {name} has the {x}. What do you brag about that nobody asked about?
+asks | waste | {name} spent too much on {x}. What did you buy and hide from somebody?
+asks | waste | You get every dollar {name} ever spent on {x}. What do you blow it on?
+asks | food | {name} won't eat {x}. What do you refuse to eat, and who keeps making it?
+asks | incident | {name} has the {x} incident. What's yours called?
+asks | incident | What do you think really happened in the {x} incident?
+asks | place | What gets {name} kicked out of {x} in the first week?
+asks | fear | {name} is scared of {x}. What's the last thing that made you scream?
+asks | topic | Thanks to {name}, what's one thing you now know about {x}?
+asks | topic | {name} just said "{x}". What's your excuse to leave the room?
+asks | skill | {name} says nobody here beats them at {x}. What are you secretly the best in this room at?
+asks | quit | {name} keeps quitting {x}. What have you quit the most times?
+asks | quit | {name} quits {x} tomorrow. What are you starting on Monday, for real this time?
+asks | junk | {name}'s car has "{x}" in it. What's in yours that you'd have to explain?
+asks | bid | {name} would "{job}" for {bid}. What have you done for less?
+asks | high | {name} wanted {bid} to "{job}". What wouldn't you do for {bid}?
+asks | high | {name} held out for {bid}. What's the most you've been paid for doing almost nothing?
+asks | line | {name} wrote "{line}". What question should that have been the answer to?
+asks | line | Tonight {name} wrote "{line}". What did you almost write and chicken out on?
+asks | cut | {name} got {secs} seconds on stage. What would you get booed off for?
+asks | cut | {name}'s act ran {secs} seconds. What can you do in {secs} seconds flat?
+asks | pic | {name} showed us "{sight}". What picture would you delete before handing over your phone?
+asks | pic | What's the caption on {name}'s photo of "{sight}"?
+sights | proud | what you'd put up against {name}'s {x}
+sights | waste | something dumber to buy than {x}, to make {name} feel better
+sights | food | a meal that makes {x} look good to {name}
+sights | incident | the closest you've come to {name}'s {x} incident
+sights | place | a better place to live than {x}, no matter what {name} says
+sights | fear | something {name} should be scared of instead of {x}
+sights | topic | the face people make when {name} brings up {x}
+sights | skill | somebody who could beat {name} at {x}
+sights | quit | the thing you'll quit the day {name} quits {x}
+sights | junk | a mess worse than "{x}" in {name}'s car
+sights | driver | a parking job {name} would be proud of
+sights | late | a table full of people waiting on {name}
+sights | cook | a dinner that went as wrong as one of {name}'s
+sights | phone | somebody on their phone at a bad time, like {name}
+sights | cry | something that would make {name} cry in five seconds
+sights | cheap | something {name} would say costs too much
+sights | lost | a place {name} could not find the way out of
+sights | loud | somebody even louder than {name}
+sights | boss | a group photo {name} would have arranged differently
+sights | secret | a screenshot you'd never send to {name}
+sights | sleep | somebody asleep where they shouldn't be, other than {name}
+sights | sore | somebody taking a loss as well as {name} does
+sights | horror | a place {name} should not go alone
+sights | story | a photo you show as often as {name} tells that story
+*sights | tab | a round of drinks {name} would call a good start
+*sights | arrest | a sign {name} would not have obeyed
+*sights | text | a text as bad as the ones {name} sends

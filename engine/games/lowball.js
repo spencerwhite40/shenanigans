@@ -1,6 +1,6 @@
 import { Game, money } from '../game.js';
 import { JOBS } from '../content/lowball.js';
-import { upTo } from '../content/util.js';
+import { upTo } from '../content/util.js'; import { thanks } from '../night.js';
 
 const MAX = 999_999_999;
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length % 2 ? s[s.length >> 1] : Math.sqrt(s[s.length / 2 - 1] * s[s.length / 2]); };
@@ -18,10 +18,12 @@ export class Lowball extends Game {
     this.check('round');
     if (++this.r >= this.rounds) return this.recap();
     this.letIn(); const pool = upTo(JOBS, this.heat);
-    this.job = this.draw('lowball', this.lean('lowball', pool));
+    const mine = this.room.night.maybe('lowball', .28, { max: 96 }); this.job = mine ? { text: mine.text, own: mine.own, about: mine.id, raw: mine.raw, note: thanks(mine) } : this.draw('lowball', this.lean('lowball', pool));
     this.bids = {};
     this.go('bid', 40, 'tease', this.here);
   }
+  onScreen() { return ['bid', 'tease', 'debate'].includes(this.phase) && this.job ? { deck: this.job.raw ? 'lowball, about the room' : 'lowball', text: this.job.raw ?? this.job.text } : null; }
+  jobFor(id) { return this.job.about === id && this.job.own ? this.job.own : this.job.text; }
   tease() {
     const ids = this.here, bids = ids.map(id => ({ id, bid: this.bids[id] ?? null }));
     const real = bids.filter(b => b.bid != null);
@@ -37,7 +39,7 @@ export class Lowball extends Game {
   debate() {
     const L = this.log.at(-1), ok = this.shuffle(L.bids.filter(b => !this.shy(b.id))), named = ok.filter(b => b.bid != null).sort((a, b) => a.bid - b.bid);
     const lo = named.find(b => b.id === L.winner) ?? named[0], top = named.at(-1), hi = top && top.bid > lo.bid ? top : ok.find(b => b.bid == null); if (!lo || !hi) return this.round();
-    this.sides = [lo, hi]; this.go('debate', 45, 'round', [lo.id, hi.id]);
+    this.sides = [lo, hi]; const N = this.room.night, plain = !this.job.raw; if (plain) { if (lo.bid != null) N.note('bid', lo.id, { bid: money(lo.bid), job: L.job, n: lo.bid }); if (hi.bid != null) N.note('high', hi.id, { bid: money(hi.bid), job: L.job, n: hi.bid }); } this.go('debate', 45, 'round', [lo.id, hi.id]);
   }
 
   // The ending plays as a slideshow about the room, then the winner.
@@ -99,7 +101,7 @@ export class Lowball extends Game {
   }
   nextSlide() {
     const s = this.slides[++this.s];
-    if (s.kind === 'winner') { this.room.award(this.board()); return this.go('final', 0, null); }
+    if (s.kind === 'winner') { this.room.award(this.board()); this.room.night.over(); return this.go('final', 0, null); }
     this.go('recap', s.secs, 'nextSlide');
   }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); }
@@ -114,7 +116,7 @@ export class Lowball extends Game {
   }
   tv() {
     const b = super.tv();
-    if (this.phase === 'bid') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds };
+    if (this.phase === 'bid') return { ...b, job: this.job.text, note: this.job.note, r: this.r + 1, rounds: this.rounds };
     if (this.phase === 'tease') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds, ...this.result };
     if (this.phase === 'debate') return { ...b, job: this.job.text, r: this.r + 1, rounds: this.rounds, sides: this.sides.map(s => ({ ...this.who(s.id), bid: s.bid })) };
     if (this.phase === 'recap') return { ...b, slide: this.slides[this.s], i: this.s, count: this.slides.length };
@@ -123,12 +125,12 @@ export class Lowball extends Game {
   }
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n;
-    if (this.phase === 'bid') return { ui: 'bid', k, job: this.job.text, r: this.r + 1, rounds: this.rounds, sent: this.done.has(id), bid: this.bids[id] ?? null, max: MAX };
+    if (this.phase === 'bid') return { ui: 'bid', k, job: this.jobFor(id), note: this.job.note, r: this.r + 1, rounds: this.rounds, sent: this.done.has(id), bid: this.bids[id] ?? null, max: MAX };
     if (this.phase === 'tease') { const mine = this.bids[id] ?? null, won = this.log.at(-1).winner === id, clash = mine != null && this.log.at(-1).bids.filter(x => x.bid === mine).length > 1;
       return { ui: 'wait', k, title: won ? 'The job is yours' : clash ? 'Somebody matched you' : mine == null ? 'You kept your dignity' : 'Too rich for this room', sub: won ? 'Don\'t react yet.' : clash ? 'Same number, so you\'re both out.' : mine == null ? 'It won\'t last.' : 'Somebody went lower.', mood: '' }; } // same quiet look on every phone, so the one next to you can't tell
     if (this.phase === 'debate') { const [lo, hi] = this.sides, at = this.sides.findIndex(s => s.id === id), foe = this.name(this.sides[1 - at]?.id);
       if (at < 0) return this.listen(`${this.name(hi.id)} against ${this.name(lo.id)}`, 'Pick a side. Be loud about it.');
-      return { ui: 'mic', k, title: `Stand up. It's you against ${foe}`, text: at ? hi.bid == null ? 'You said not for any money. Tell the room why.' : `You wanted ${money(hi.bid)}. Tell the room why.` : `You'd do it for ${money(lo.bid)}. Tell the room why ${foe} is wrong.`, note: this.job.text, done: 'I\'ve made my point', said: this.done.has(id) }; }
+      return { ui: 'mic', k, title: `Stand up. It's you against ${foe}`, text: at ? hi.bid == null ? 'You said not for any money. Tell the room why.' : `You wanted ${money(hi.bid)}. Tell the room why.` : `You'd do it for ${money(lo.bid)}. Tell the room why ${foe} is wrong.`, note: this.jobFor(id), done: 'I\'ve made my point', said: this.done.has(id) }; }
     if (this.phase === 'recap') { const c = this.cards[id]; return { ui: 'recap', k, i: this.s, card: c ? c[this.s % c.length] : null }; }
     if (this.phase === 'final') { const won = this.top.includes(id), place = won ? 1 : this.order.indexOf(id) + 1; return { ...b, place, of: this.order.length, won, score: null, line: !this.top.length ? 'Nobody here can be bought' : won ? 'You\'re the cheapest person here' : `You finished ${place} of ${this.order.length}` }; }
     return b;

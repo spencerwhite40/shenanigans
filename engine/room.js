@@ -2,13 +2,17 @@
 // so the same code runs on the server, in the tests and inside the clickable preview.
 import { clean } from './game.js';
 import { GAMES } from './games/index.js';
+import { Board, LENGTH, stepsFor } from './games/board.js'; import { Finale } from './games/finale.js';
+import { Night, NIGHT } from './night.js'; import { mark } from './flops.js';
 import { PHRASES } from './content/phrases.js';
 import { upTo } from './content/util.js';
 
 const COLORS = ['#ff3ea5', '#28dcff', '#b6ff3c', '#ffd23c', '#c77dff', '#ff8a2a', '#3cffc5', '#ff5252', '#7aa2ff', '#f6f1ff', '#27b862', '#c98a5a', '#ffb7a1', '#4d6bff', '#9aa7ba'];
 export const MAX_PLAYERS = COLORS.length;
-// The city board. Places in a game turn into steps, and a few spaces have opinions.
-export const BOARD = { length: 32, steps: [6, 4, 3, 2, 1], specials: { 5: 3, 11: -4, 14: 4, 19: -3, 22: 3, 27: -5 } };
+// The city board. Places in a game turn into steps. Land on somebody and you duel. Win two in a row and you swap with whoever is right ahead.
+export const BOARD = { length: LENGTH };
+const EXTRA = [Board, Finale];
+export const SUITS = ['hotdog', 'unicorn', 'shark', 'turd', 'taco', 'dino', 'banana', 'toilet', 'cow', 'bear', 'lobster', 'cone', 'pickle', 'bee', 'gnome', 'chicken', 'cactus', 'pizza', 'avocado', 'corndog', 'frog', 'sloth', 'flamingo', 'trashcan', 'disco', 'duck']; // costumes with your own face in them
 export const TOKENS = ['raccoon', 'pigeon', 'cat', 'possum', 'goose', 'rat', 'toad', 'bat', 'gator', 'roach', 'dragon', 'shroom', 'fox', 'troll', 'yeti', 'axolotl', 'owl', 'robot', 'ghost', 'cactus', 'slime', 'octopus', 'unicorn', 'golem'];
 export const EMOTES = ['haha', 'love', 'wow', 'tomato', 'star']; // thrown at the TV from any phone, any time
 const GRACE = 8000;          // a locked phone still counts as here for this long
@@ -23,22 +27,23 @@ export class Room {
     this.settings = { heat: 0, length: 'full', ready: false }; this.selected = GAMES[0].id; this.game = null;
     this.seen = {}; this.timer = null; this.paused = null; this.toast = null; this.toastN = 0; this.seq = 0;
     this.born = this.touched = now(); this.report = false; this.moves = null; this.champ = null; this.mic = {}; this.last = new Map();
+    this.night = new Night(this); this.pend = null; this.streak = {}; this.faces = {}; this.finished = 0; this.shown = false;
   }
 
   // ---- save and restore, so a restarted server doesn't end the party ----
   snapshot() {
-    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, moves: this.moves, mic: this.mic, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.save() } : null,
-      players: this.players.map(({ id, token, name, color, critter, crowns, pos, phrase, quiet }) => ({ id, token, name, color, critter, crowns, pos, phrase, quiet })) };
+    return { v: 1, code: this.code, seq: this.seq, tvToken: this.tvToken, hostId: this.hostId, settings: this.settings, selected: this.selected, seen: this.seen, born: this.born, banned: this.banned, champ: this.champ, moves: this.moves, mic: this.mic, night: this.night.s, pend: this.pend, streak: this.streak, finished: this.finished, shown: this.shown, lapDone: this.lapDone, dead: this.dead, game: this.game?.cp ? { id: this.game.constructor.id, ids: this.game.ids, cp: this.game.save() } : null,
+      players: this.players.map(({ id, token, name, color, critter, animal, suit, crowns, pos, phrase, quiet }) => ({ id, token, name, color, critter: animal ?? critter, animal, suit, crowns, pos, phrase, quiet })) };
   }
   static restore(snap, opts) {
     const r = new Room({ ...opts, code: snap.code });
-    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ', 'moves', 'mic']) r[k] = snap[k] ?? r[k];
+    for (const k of ['seq', 'tvToken', 'hostId', 'settings', 'selected', 'seen', 'born', 'banned', 'champ', 'moves', 'mic', 'pend', 'streak', 'finished', 'shown', 'lapDone', 'dead']) r[k] = snap[k] ?? r[k]; if (snap.night) { r.night = new Night(r, snap.night); for (const e of r.night.s.log) delete e.src; }
     r.players = snap.players.map(p => ({ ...p, conn: null, leftAt: r.now() }));
     r.nap(snap); r.restoredAt = snap.seq; r.restored = snap.players.map(p => p.id); return r;
   }
   // Mid-game when the server went down: rebuild the round and wait for the TV before starting it again.
   nap(snap) {
-    const G = snap.game && GAMES.find(g => g.id === snap.game.id); this.game = null; this.paused = null;
+    const G = snap.game && [...GAMES, ...EXTRA].find(g => g.id === snap.game.id); this.game = null; this.paused = null;
     if (G) { this.game = new G(this, snap.game.ids); this.game.load(snap.game.cp); this.paused = 'nap'; }
   }
   wake() {
@@ -49,10 +54,10 @@ export class Room {
   absorb(snap) {
     if (snap.born !== this.born || (this.game && this.paused !== 'nap') || this.restoredAt == null || snap.seq <= this.restoredAt) return;
     this.restoredAt = snap.seq; this.seq = Math.max(this.seq, snap.seq);
-    for (const k of ['hostId', 'settings', 'selected', 'seen', 'banned', 'champ', 'mic']) this[k] = snap[k] ?? this[k];
+    for (const k of ['hostId', 'settings', 'selected', 'seen', 'banned', 'champ', 'mic', 'pend', 'streak', 'finished', 'shown', 'lapDone']) this[k] = snap[k] ?? this[k]; if (snap.night) { this.night = new Night(this, snap.night); for (const e of this.night.s.log) delete e.src; }
     for (const id of this.restored) if (!snap.players.some(s => s.id === id)) this.drop(this.player(id));
     this.restored = snap.players.map(p => p.id);
-    for (const s of snap.players) { const p = this.players.find(x => x.id === s.id); if (p) Object.assign(p, { phrase: s.phrase, crowns: s.crowns, pos: s.pos, critter: s.critter, token: s.token, quiet: s.quiet }); else if (this.players.length < MAX_PLAYERS) this.players.push({ ...s, conn: null, leftAt: 0 }); }
+    for (const s of snap.players) { const p = this.players.find(x => x.id === s.id); if (p) Object.assign(p, { phrase: s.phrase, crowns: s.crowns, pos: s.pos, token: s.token, quiet: s.quiet, suit: s.suit, animal: this.faces[s.id] ? s.critter : null, critter: this.faces[s.id] ? p.critter : s.critter }); else if (this.players.length < MAX_PLAYERS) this.players.push({ ...s, conn: null, leftAt: 0 }); }
     if (!this.player(this.hostId)) this.hostId = this.players[0]?.id ?? null;
     this.nap(snap); if (this.game && this.tvs.length) this.wake(); this.push();
   }
@@ -86,7 +91,7 @@ export class Room {
       else {
         if (this.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return { err: `Somebody here is already called ${name}. Add a letter. If that was you a moment ago, wait half a minute and try again.`, needName: true };
         if (this.players.length >= MAX_PLAYERS && !this.freeSeat()) return { err: `This room is full. It holds ${MAX_PLAYERS}.` };
-        p = { id: token().slice(0, 8), token: token(), name, color: COLORS.find(c => !this.players.some(x => x.color === c)), critter: this.spare(), crowns: 0, pos: 0, conn: null, leftAt: 0 };
+        p = { id: token().slice(0, 8), token: token(), name, color: COLORS.find(c => !this.players.some(x => x.color === c)), critter: this.spare(), animal: null, suit: null, crowns: 0, pos: 0, conn: null, leftAt: 0 };
         this.players.push(p); this.dealPhrase(p);
       }
     }
@@ -129,7 +134,7 @@ export class Room {
   }
   // Somebody leaves on purpose. Same as being removed, except they can come back.
   // Somebody new gets a character nobody has, picked at random so the room looks different every night.
-  spare() { const free = TOKENS.filter(t => !this.players.some(x => x.critter === t)); return free[Math.floor(this.rng() * free.length)]; }
+  spare() { const free = TOKENS.filter(t => !this.players.some(x => x.critter === t || x.animal === t)); return free[Math.floor(this.rng() * free.length)]; }
   leave(id) { const p = this.player(id); if (!p) return; this.kick(id); this.banned = this.banned.filter(t => t !== p.token); this.push(); }
   // Room full: give away the seat of whoever has been gone longest, if they aren't in the game that's on.
   freeSeat(after = 600000) {
@@ -143,21 +148,23 @@ export class Room {
   }
   drop(p) {
     if (!p) return; if (p.conn) { this.send(p.conn, { t: 'bye', why: 'The host removed you from this room.', gone: true }); this.conns.delete(p.conn); }
-    this.players = this.players.filter(x => x !== p);
+    this.players = this.players.filter(x => x !== p); this.night.forget(p.id); this.dropFace(p.id);
   }
 
   // ---- the city board ----
+  // A game has a winner: crowns now, and the walk on the board as soon as the winner has been cheered.
   award(board) {
-    const steps = {}; board.forEach((x, i) => { const place = board.findIndex(y => y.score === x.score); steps[x.id] = x.score > 0 ? BOARD.steps[Math.min(place, BOARD.steps.length - 1)] : 1; });
-    for (const x of board) if (x.score > 0 && x.score === board[0].score && this.player(x.id)) this.player(x.id).crowns++;
-    this.moves = board.filter(x => this.player(x.id)).map(x => this.step(x.id, steps[x.id]));
-    if (!this.champ) { const done = this.moves.filter(m => m.to >= BOARD.length).map(m => m.id); if (done.length) this.champ = done[0]; }
-    this.changed();
+    const top = board.filter(x => x.score > 0 && x.score === board[0].score && this.player(x.id)).map(x => x.id), won = new Set(top);
+    for (const id of top) { this.player(id).crowns++; this.night.stat(id, 'games'); } this.finished++;
+    for (const p of this.players) this.streak[p.id] = won.has(p.id) ? (this.streak[p.id] ?? 0) + 1 : board.some(x => x.id === p.id) ? 0 : this.streak[p.id] ?? 0;
+    this.pend = board.filter(x => this.player(x.id)).map(x => ({ id: x.id, n: stepsFor(board, x) })); this.changed();
   }
-  step(id, n) {
-    const p = this.player(id), from = p.pos, mid = Math.min(BOARD.length, from + n), to = Math.max(0, Math.min(BOARD.length, mid + (BOARD.specials[mid] ?? 0)));
-    p.pos = to; return { id, from, mid, to };
+  // Two or more people in a game that got to its winner: they walk before anything else starts. Then on to what the host asked for.
+  walk(then) {
+    if (!this.pend || this.players.length < 2) { this.pend = null; return false; }
+    this.end(); this.moves = null; this.game = new Board(this, this.players.map(p => p.id)); this.game.then = then; this.game.start(); if (!this.tvs.length) this.pause('tv'); this.changed(); this.push(); return true;
   }
+  walked(then) { this.end(); if (then?.a === 'awards') return this.show(); if (then?.a === 'menu') { this.changed(); return this.push(); } if (then?.v) this.selected = then.v; this.start(); if (!this.game) { this.changed(); this.push(); } }
 
   // ---- the all-day secret phrase ----
   dealPhrase(p) {
@@ -185,7 +192,7 @@ export class Room {
       const t = this.player(v?.id); if (!t || t === me || t.phrase.missedBy.includes(me.id) || !v?.text) return;
       if (!t.phrase.lineup.includes(v.text)) return this.send(conn, { t: 'called', who: t.name, late: true }); // somebody else caught them a second ago
       if (v.text === t.phrase.text) {
-        const used = t.phrase.used; f.catches++; if (me.pos < BOARD.length - 1) me.pos++;
+        const used = t.phrase.used; f.catches++; if (me.pos < BOARD.length - 1) me.pos++; this.night.note('caught', t.id, { foe: me.id, line: t.phrase.text }); this.night.stat(me.id, 'nose');
         t.phrase.old.push({ text: t.phrase.text, used, by: me.name });
         this.shout(`${me.name} caught ${t.name}`, `The phrase was "${t.phrase.text}". ${used ? `It got past you ${used === 1 ? 'once' : used + ' times'}.` : 'Caught on the first try.'}`);
         this.dealPhrase(t);
@@ -226,29 +233,55 @@ export class Room {
     const me = this.player(c.id); if (!me) return;
     if (m.t === 'host') { if (me.id === this.hostId) this.host(m.a, m.v); }
     else if (m.t === 'phrase') this.phraseAct(conn, me, m.a, m.v);
-    else if (m.t === 'emote') { if (EMOTES.includes(m.v) && this.now() - (me.emoted ?? 0) >= 450 * this.speed) { me.emoted = this.now(); for (const id of this.tvs) this.send(id, { t: 'emote', id: me.id, v: m.v }); } }
+    else if (m.t === 'emote') { if (EMOTES.includes(m.v) && this.now() - (me.emoted ?? 0) >= 450 * this.speed) { me.emoted = this.now(); if (m.v === 'tomato') this.night.stat(me.id, 'tomato'); for (const id of this.tvs) this.send(id, { t: 'emote', id: me.id, v: m.v }); } }
     else if (m.t === 'rename') this.rename(conn, me, m.v);
     else if (m.t === 'quiet') { me.quiet = !!m.v; this.changed(); this.push(); }
+    else if (m.t === 'quiz') { const ok = this.night.answer(me.id, m.a, m.k, m.v); if (ok === 'again') this.send(conn, { t: 'quiz', err: 'Try that one another way' }); if (ok) { this.changed(m.a !== 'stop'); this.push(); } }
+    else if (m.t === 'facts') { if (m.a === 'get') this.send(conn, { t: 'facts', list: this.night.mine(me.id) }); else { const ok = this.night.change(me.id, m.k, m.v); this.send(conn, { t: 'facts', list: this.night.mine(me.id), k: m.k, err: ok === 'again' ? 'Try that one another way' : null }); if (ok === true) { this.changed(true); this.push(); } } }
+    else if (m.t === 'flop') this.flop(me);
+    else if (m.t === 'flops') this.bury(m.v);
+    else if (m.t === 'face') { if (m.a === 'off') this.asAnimal(me); else if (m.a === 'suit') this.asMe(me, m.v); }
     else if (m.t === 'leave') this.leave(me.id);
-    else if (m.t === 'critter') { if (TOKENS.includes(m.v) && !this.players.some(x => x.critter === m.v && x !== me)) { me.critter = m.v; this.changed(); this.push(); } }
+    else if (m.t === 'critter') { if (TOKENS.includes(m.v) && !this.players.some(x => (x.critter === m.v || x.animal === m.v) && x !== me)) { me.critter = m.v; me.animal = me.suit = null; this.dropFace(me.id); this.changed(); this.push(); } }
     else if (m.t === 'act' && this.game && !this.paused && this.game.ids.includes(me.id)) this.game.act(me.id, m.a, m.v);
   }
+  // ---- playing as yourself: a costume with your own face in it. The picture is held by whoever runs the room, never saved with it ----
+  setFace(id, src, suit) { const p = this.player(id); if (!p) return null; const old = this.faces[id]; this.faces[id] = src; this.asMe(p, suit); return { old }; }
+  asMe(p, suit) { const src = this.faces[p.id]; if (!SUITS.includes(suit)) suit = p.suit ?? 'bear'; p.suit = suit; if (!src) return; if (!p.critter.startsWith('me:')) p.animal = p.critter; p.critter = `me:${suit}:${src}`; this.changed(); this.push(); }
+  asAnimal(p) { if (p.animal) p.critter = p.animal; p.animal = p.suit = null; this.dropFace(p.id); this.changed(); this.push(); }
+  // Pictures that outlive the round they were sent in: people's own faces, and a winning photo that's waiting for the awards.
+  keeps(src) { return Object.values(this.faces).includes(src) || this.night.s.log.some(e => e.src === src); }
+  dropFace(id) { const src = this.faces[id]; if (src) { delete this.faces[id]; this.dropPhotos(src); } }
+  // ---- the flop button ----
+  // One tap and it won't come back tonight. A second person agrees and this crowd never sees it again: every phone here remembers.
+  flop(me) {
+    const o = this.live && !this.paused ? this.game.onScreen() : null; if (!o) return; const f = this.flopped?.text === o.text ? this.flopped : this.flopped = { ...o, by: [], n: this.game.n };
+    f.by = f.by.includes(me.id) ? f.by.filter(x => x !== me.id) : [...f.by, me.id]; const S = this.night.s, dead = f.by.length >= 2, key = mark(o.text); if (!f.by.length) S.flops = S.flops.filter(t => t !== o.text); else if (!S.flops.includes(o.text)) S.flops.push(o.text);
+    this.dead = (this.dead ?? []).filter(k => k !== key); if (dead) this.dead.push(key); f.line ??= this.pickFlop(); f.dead = dead;
+    this.onFlop?.({ deck: o.deck, text: o.text, taps: f.by.length, people: this.players.length, laughs: this.night.s.haha ?? 0 }); for (const [conn, c] of this.conns) if (dead || f.was) this.send(conn, { t: 'flops', add: dead ? key : null, del: dead ? null : key }); f.was = dead; this.changed(true); this.push();
+  }
+  pickFlop() { const l = NIGHT.flop; return l[Math.floor(this.rng() * l.length)].text; }
+  // What this crowd threw out on earlier nights, straight off their phones. Marks only, never words.
+  bury(list) { if (!Array.isArray(list)) return; const had = new Set(this.dead ??= []); for (const k of list.slice(0, 400)) if (typeof k === 'string' && /^[0-9a-z]{6,12}$/.test(k) && !had.has(k) && had.size < 900) { had.add(k); this.dead.push(k); } }
+  gone(text) { return this.night.s.flops.includes(text) || !!this.dead?.length && this.dead.includes(mark(text)); }
+
   // A game is on and hasn't reached its winner yet.
   get live() { return !!this.game && this.game.phase !== 'final'; }
   // What the host's skip button would do right now, in plain words.
   skipWord() {
     const g = this.game, w = g?.waiting() ?? []; if (!this.live) return '';
-    if (g.phase === 'how') return 'Skip the rules'; if (['type', 'offer', 'curtain', 'perform'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
+    if (g.phase === 'how') return 'Skip the rules'; if (g instanceof Board) return 'Skip ahead'; if (['type', 'offer', 'curtain', 'perform'].includes(g.phase) && g.star) return `Skip ${g.name(g.star)}'s act`; if (g.phase === 'question' && g.up) return `Skip ${g.name(g.up)}`;
     return w.length === 1 && w[0] !== this.player(this.hostId)?.name ? `Go on without ${w[0]}` : 'Skip ahead';
   }
   host(a, v) {
     const G = GAMES.find(g => g.id === v);
     if (a === 'select' && G && !this.game) this.selected = v;
     else if (a === 'start' && !this.game) return this.start();
-    else if (a === 'again' && this.game?.phase === 'final') { this.end(); return this.start(); }
+    else if (a === 'again' && this.game?.phase === 'final') { if (this.game instanceof Finale) return; if (this.walk({ a: 'again' })) return; this.end(); return this.start(); }
+    else if (a === 'awards' && !this.live && this.finale()) { if (this.game && this.walk({ a: 'awards' })) return; return this.show(); }
     else if (a === 'restart' && this.game) { this.end(); return this.start(); }
-    else if (a === 'switch' && G) { this.end(); this.selected = v; return this.start(); }
-    else if (a === 'menu') { if (this.game?.phase === 'final') this.selected = GAMES[(GAMES.findIndex(g => g.id === this.game.constructor.id) + 1) % GAMES.length].id; this.end(); } // after a winner, the next game along is ready to go
+    else if (a === 'switch' && G) { if (this.game?.phase === 'final' && this.walk({ a: 'switch', v })) return; this.end(); this.selected = v; return this.start(); }
+    else if (a === 'menu') { if (this.game?.phase === 'final') this.selected = GAMES[(GAMES.findIndex(g => g.id === this.game.constructor.id) + 1) % GAMES.length]?.id ?? this.selected; if (this.game?.phase === 'final' && this.walk({ a: 'menu' })) return; this.end(); } // after a winner, the next game along is ready to go
     else if (a === 'pause' && this.game && this.game.phase !== 'final') this.pause('host');
     else if (a === 'resume' && this.paused !== 'nap') this.resume();
     else if (a === 'skip' && this.game) this.skip();
@@ -258,13 +291,16 @@ export class Room {
       // Turning the heat down swaps out any secret phrase that's now too hot, and keeps the count.
       const ok = new Set(upTo(PHRASES, v).map(x => x.text)); for (const p of this.players) if (!ok.has(p.phrase.text)) this.dealPhrase(p); else for (const [i, t] of p.phrase.lineup.entries()) if (!ok.has(t)) { const free = [...ok].filter(x => !this.players.some(q => q.phrase.text === x || q.phrase.lineup.includes(x))); if (free.length) p.phrase.lineup[i] = free[Math.floor(this.rng() * free.length)]; }
     }
-    else if (a === 'newboard' && !this.game) { for (const p of this.players) { p.pos = 0; p.crowns = 0; } this.champ = null; this.moves = null; }
+    else if (a === 'newboard' && !this.game) { for (const p of this.players) { p.pos = 0; p.crowns = 0; } this.champ = null; this.moves = null; this.pend = null; this.streak = {}; }
     else if (a === 'length' && !this.live && ['short', 'full'].includes(v)) this.settings.length = v;
     else if (a === 'host' && this.player(v)) this.hostId = v;
     else if (a === 'report' && !this.game) this.report = !!v;
     else return;
     this.changed(); this.push();
   }
+  // Enough has happened for an awards show?
+  finale() { return this.finished >= 1 && this.players.filter(p => this.isHere(p.id)).length >= 2; }
+  show() { this.end(); this.report = false; this.moves = null; this.game = new Finale(this, this.players.map(p => p.id)); this.game.start(); if (!this.tvs.length) this.pause('tv'); this.changed(); this.push(); }
   start() {
     const G = GAMES.find(g => g.id === this.selected);
     const awake = this.players.filter(p => this.isHere(p.id)).length, ids = this.players.filter(p => this.dozing(p)).map(p => p.id);
@@ -273,7 +309,7 @@ export class Room {
     this.game = new G(this, ids); this.game.start(); if (!this.tvs.length) this.pause('tv'); this.changed(); this.push();
   }
   photo(id, src) { return !!this.player(id) && !this.paused && !!this.game?.photo?.(id, src); }
-  end() { this.setTimer(0); this.dropPhotos(); this.game = null; this.paused = null; }
+  end() { this.setTimer(0); if (this.game instanceof Finale) for (const e of this.night.s.log) delete e.src; this.dropPhotos(); this.game = null; this.paused = null; }
 
   // ---- views ----
   clock() {
@@ -284,23 +320,26 @@ export class Room {
   tvView() {
     const people = this.players.map(p => ({ id: p.id, name: p.name, color: p.color, here: !!p.conn, host: p.id === this.hostId, crowns: p.crowns, critter: p.critter, pos: p.pos, playing: !this.game || this.game.ids.includes(p.id) }));
     const slipped = this.players.reduce((n, p) => n + p.phrase.total, 0);
-    const v = { code: this.code, joinHost: this.joinHost, people, settings: this.settings, paused: this.paused, toast: this.toast, slipped, waiting: this.game?.waiting() ?? null };
-    if (this.game) return { ...v, screen: 'game', body: this.paused === 'nap' ? { game: this.game.constructor.id, phase: 'nap', k: 'nap', done: [], people: [] } : this.game.tv() };
+    const fl = this.live && this.flopped && this.game.onScreen()?.text === this.flopped.text && this.flopped.by.length ? { line: this.flopped.line, dead: !!this.flopped.dead, n: this.flopped.by.length } : null;
+    const v = { code: this.code, joinHost: this.joinHost, flop: fl, people, settings: this.settings, paused: this.paused, toast: this.toast, slipped, waiting: this.game?.waiting() ?? null };
+    if (this.game) return { ...v, screen: 'game', finale: this.game.phase === 'final' && this.finale(), body: this.paused === 'nap' ? { game: this.game.constructor.id, phase: 'nap', k: 'nap', done: [], people: [] } : this.game.tv() };
     if (this.report) return { ...v, screen: 'report', rows: this.players.map(p => ({ id: p.id, name: p.name, color: p.color, text: p.phrase.text, total: p.phrase.total, catches: p.phrase.catches, caught: p.phrase.old.length, critter: p.critter, score: this.phraseScore(p) })).sort((a, b) => b.score - a.score) };
-    return { ...v, screen: 'menu', games: this.menu(), selected: this.selected, moves: this.moves, champ: this.champ, board: BOARD };
+    return { ...v, screen: 'menu', recall: this.recalls && this.recalls.n === this.finished ? this.recalls : null, games: this.menu(), selected: this.selected, champ: this.champ, board: BOARD, finale: this.finale(), shown: this.shown };
   }
   phoneView(p) {
     const f = p.phrase, host = p.id === this.hostId;
-    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, pos: p.pos, host, quiet: !!p.quiet }, taken: this.players.filter(x => x !== p).map(x => x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, heat: this.settings.heat, code: this.code, paused: this.paused, hostName: this.player(this.hostId)?.name ?? '', rules: this.live ? this.game.howto ?? null : null, waiting: this.game?.waiting() ?? null,
+    const v = { me: { id: p.id, name: p.name, color: p.color, critter: p.critter, animal: p.animal, suit: p.suit, needFace: !!p.suit && !this.faces[p.id], pos: p.pos, host, quiet: !!p.quiet }, taken: this.players.filter(x => x !== p).map(x => x.animal ?? x.critter), inGame: !!this.game, game: this.game?.constructor.id ?? null, heat: this.settings.heat, code: this.code, paused: this.paused, hostName: this.player(this.hostId)?.name ?? '', rules: this.live ? this.game.howto ?? null : null, waiting: this.game?.waiting() ?? null,
       phrase: { text: f.text, used: f.used, total: f.total, catches: f.catches, wait: Math.max(0, f.last + SAID_COOLDOWN * this.speed - this.now()) > 0, last: f.last },
       others: this.players.filter(x => x !== p).map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter, here: this.isHere(x.id) })) };
-    if (host) v.host = { games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final', skip: this.skipWord() };
-    if (!this.game) v.body = { ui: 'lobby', k: 'lobby' };
+    const on = this.live ? this.game.onScreen() : null; if (on) v.flop = this.flopped?.text === on.text && this.flopped.by.includes(p.id) ? 2 : 1;
+    if (host) v.host = { finale: this.finale(), shown: this.shown, games: this.menu(), selected: this.selected, settings: this.settings, count: this.players.filter(x => this.isHere(x.id)).length, inGame: !!this.game, report: this.report, over: this.game?.phase === 'final', skip: this.skipWord() };
+    if (!this.game) v.body = { ui: 'lobby', k: 'lobby', quiz: this.quizFor(p) };
     else if (this.paused === 'nap') v.body = { ui: 'wait', k: 'nap', title: 'Picking up where you left off', sub: 'Waiting for the TV.' };
-    else if (!this.game.ids.includes(p.id)) { const next = this.game.phase === 'final' ? '' : this.game.opens; v.body = { ui: 'wait', k: 'late' + next, title: next ? `You're in from the next ${next}` : 'You\'re in for the next one', sub: `${next ? 'You came in halfway through this one' : 'This one started without you'}. Throw things at the TV, or work your secret phrase into the conversation.` }; }
+    else if (!this.game.ids.includes(p.id)) { const next = this.game.phase === 'final' ? '' : this.game.opens; v.body = { ui: 'wait', k: 'late' + next, title: next ? `You're in from the next ${next}` : 'You\'re in for the next one', sub: `${next ? 'You came in halfway through this one' : 'This one started without you'}. Throw things at the TV, or work your secret phrase into the conversation.`, quiz: this.quizFor(p) }; }
     else v.body = this.game.phone(p.id);
     return v;
   }
+  quizFor(p) { const q = this.night.quiz(p.id); return q?.kind === 'who' ? { ...q, faces: this.players.map(x => ({ id: x.id, name: x.name, color: x.color, critter: x.critter })) } : q; }
   push() {
     const timer = this.clock();
     for (const [conn, c] of this.conns) {
@@ -313,7 +352,9 @@ export class Room {
     }
   }
   // Cooldown over: let that phone's button come back without waiting for the next event.
-  tick() { this.unstick(); if (!this.paused && this.players.some(p => p.conn)) this.game?.settle(); this.push(); }
+  tick() { this.unstick(); this.remind(); if (!this.paused && this.players.some(p => p.conn)) this.game?.settle(); this.push(); }
+  // On the menu with nobody doing anything: one thing from earlier tonight, once a visit, and never while the room is reading something.
+  remind() { if (this.game || this.report || this.paused) { this.menuAt = null; return; } this.menuAt ??= this.now(); if (this.reminded === this.finished || !this.finished || this.now() - this.menuAt < 12000 * this.speed || !this.tvs.length) return; this.reminded = this.finished; const text = this.night.recall(); if (text) { this.recalls = { n: this.finished, text }; this.changed(true); } }
   // A clock that died, for whatever reason, must not leave a room staring at the TV. Two looks in a row and the game moves on.
   unstick() {
     const t = this.timer, late = t && t.ends < this.now() - 4000; if (!this.live || this.paused || (t && !late)) { this.stuck = null; return; }

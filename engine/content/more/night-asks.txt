@@ -1,0 +1,31 @@
+ask | proud | I'm way too proud of my ____ | lawn
+ask | waste | I've spent way too much on ____ | golf clubs
+ask | food | You couldn't pay me to eat ____ | cottage cheese
+ask | incident | Ask me about the ____ incident | canoe
+ask | place | If they'd let me, I'd move into ____ | Costco
+ask | fear | For no good reason, I'm scared of ____ | elevators
+ask | topic | Get me started on ____ and I won't stop | parking
+ask | skill | I could beat anybody here at ____ | cornhole
+ask | quit | I keep saying I'll quit ____ | Diet Coke
+ask | junk | Look in my car right now and you'll find ____ | jumper cables
+who | driver | Who here is the worst driver?
+who | late | Who here is always late?
+who | cook | Who here is the worst cook?
+who | phone | Who here is always on their phone?
+who | cry | Who here cries at commercials?
+who | cheap | Who here is the cheapest?
+who | lost | Who here gets lost everywhere?
+who | loud | Who here is the loudest?
+who | boss | Who here thinks they're in charge?
+who | secret | Who here can't keep a secret?
+who | sleep | Who here falls asleep first?
+who | sore | Who here is the worst loser?
+who | horror | Who here dies first in a horror movie?
+who | story | Who here tells the same story every time?
+*who | tab | Who here runs up the bar tab?
+*who | arrest | Who here is most likely to get arrested?
+*who | text | Who here sends the text they shouldn't?
+face | normal | Give us your school picture smile
+face | laugh | Laugh like somebody just tripped. They're fine.
+face | shock | You just hit reply all
+face | mad | Somebody ate your leftovers. They were labeled.

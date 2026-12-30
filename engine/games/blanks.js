@@ -1,9 +1,9 @@
 import { Game, clean } from '../game.js';
 import { TOPICS } from '../content/blanks.js';
 import { CARDS } from '../content/cards.js';
-import { upTo, grown } from '../content/util.js';
+import { upTo, grown } from '../content/util.js'; import { thanks } from '../night.js';
 
-const HAND = 7;
+const HAND = 7, OURS = 99; // the topic that's about the people here
 export const blanksIn = t => Math.max(1, (t.match(/_{3,}/g) ?? []).length);
 // The sentence with the cards in it, the way somebody would say it.
 export const fillIn = (p, cards) => { let i = 0; const s = /_{3,}/.test(p) ? p.replace(/_{3,}/g, () => cards[i++] ?? '') : `${p} ${cards.join(', ')}`; return s.replace(/^./, x => x.toUpperCase()).replace(/([.!?]) ([a-z])/g, (m, a, b, at) => /\b[ap]\.m$/.test(s.slice(0, at)) ? m : `${a} ${b.toUpperCase()}`).replace(/\.\.(?!\.)/g, '.').replace(/([?!])\./g, '$1'); };
@@ -19,6 +19,7 @@ export class NeonBlanks extends Game {
     this.rounds = this.short ? 4 : this.here.length > 8 ? 6 : Math.max(6, this.here.length); this.r = 0;
     const old = new Set(this.room.seen.cards ?? []); this.deck = this.stack(t => !old.has(t));
     this.hands = {}; for (const id of this.here) { this.hands[id] = []; while (this.hands[id].length < HAND) this.hands[id].push(this.deal()); }
+    for (const id of this.shuffle(this.here)) { const c = this.room.night.prompt('cards', { max: 60 }); if (!c) break; if (!Object.values(this.hands).flat().includes(c.text)) this.hands[id].splice(Math.floor(this.rng() * HAND), 1, c.text); } // one card each about somebody here
     this.wild = Object.fromEntries(this.here.map(id => [id, 1]));
     this.sat = {}; this.judge = null;
     this.how('Fill Me In', NeonBlanks.blurb, 'topicPhase');
@@ -46,10 +47,13 @@ export class NeonBlanks extends Game {
       const kept = new Set(Object.values(this.hands).flat()); this.room.seen.cards = [...kept, ...(this.room.seen.cards ?? []).filter(c => !kept.has(c))]; return this.finish();
     }
     this.letIn(); this.r++; this.nextJudge(); this.topic = null; this.votes = null; this.won = null; this.wins = null;
-    this.go('topic', 15, 'playPhase', [this.judge]);
+    const N = this.room.night; this.ours = !this.rooms || this.rooms < 3 ? !!N.prompt('blanks', { peek: true, max: 120 }) : false; this.go('topic', 15, 'playPhase', [this.judge]);
   }
+  onScreen() { return ['play', 'read', 'pick', 'vote', 'result'].includes(this.phase) && this.prompt ? { deck: this.prompt.raw ? 'fill me in, about the room' : 'fill me in, ' + this.prompt.topic, text: this.prompt.raw ?? this.prompt.text } : null; }
   playPhase() {
-    const t = TOPICS[this.topic ?? Math.floor(this.rng() * TOPICS.length)];
+    const N = this.room.night, us = this.topic === OURS ? N.prompt('blanks', { max: 120 }) : N.maybe('blanks', .16, { max: 120 });
+    if (us) { this.rooms = (this.rooms ?? 0) + 1; this.prompt = { topic: 'This Room', color: '#ffffff', heat: us.heat, text: us.text, raw: us.raw, note: thanks(us) }; this.plays = {}; return this.go('play', 60, 'gather', this.players); }
+    const t = TOPICS[TOPICS[this.topic] ? this.topic : Math.floor(this.rng() * TOPICS.length)];
     const lvl = Math.max(0, this.heat - (this.rng() < .6 ? 0 : this.rng() < .7 ? 1 : 2));
     this.prompt = { topic: label(t.name, this.heat), color: t.color, heat: lvl, text: this.draw('blanks' + t.name + lvl, grown(t.levels[lvl], this.heat, x => x)) };
     this.plays = {};
@@ -80,6 +84,7 @@ export class NeonBlanks extends Game {
     this.wins = ids.filter(id => this.person(id)); for (const id of this.wins) { this.score[id] += 100; this.bump('best', id); } for (const e of this.entries) this.bump('tries', e.id);
     this.entries.sort((a, b) => this.wins.includes(b.id) - this.wins.includes(a.id));
     const top = this.entries.find(e => this.wins.includes(e.id)); if (top && (!this.star || this.best[top.id] >= (this.best[this.star.id] ?? 0))) this.star = { id: top.id, text: fillIn(this.prompt.text, top.cards) };
+    if (top && this.entries.length > 1 && !this.prompt.raw) { const line = fillIn(this.prompt.text, top.cards); if (line.length < 130) this.room.night.note('card', top.id, { line, wild: this.plays[top.id]?.wild ? 1 : 0 }); }
     this.go('result', this.entries.length ? 9 : 5, 'topicPhase');
   }
   awards() { const r = Object.entries(this.tries ?? {}).filter(([id, n]) => n > 2 && this.person(id) && !this.best?.[id]).sort((a, b) => b[1] - a[1])[0]; return [this.star && { id: this.star.id, title: 'Card of the game', text: this.star.text }, r && { id: r[0], title: 'Robbed', text: `Played ${r[1]} cards. Won with none of them` }]; }
@@ -87,7 +92,7 @@ export class NeonBlanks extends Game {
 
   act(id, a, v) {
     super.act(id, a, v);
-    if (this.phase === 'topic' && a === 'topic' && id === this.judge && Number.isInteger(v) && TOPICS[v]) { this.topic = v; this.mark(id); }
+    if (this.phase === 'topic' && a === 'topic' && id === this.judge && Number.isInteger(v) && (TOPICS[v] || (v === OURS && this.ours))) { this.topic = v; this.mark(id); }
     if (this.phase === 'play' && a === 'play' && id !== this.judge) {
       const need = blanksIn(this.prompt.text);
       if (v?.wild != null) {
@@ -106,7 +111,7 @@ export class NeonBlanks extends Game {
   }
   tv() {
     const b = super.tv(), common = { r: this.r, rounds: this.rounds, prompt: this.prompt, judge: this.judge && this.person(this.judge) ? this.who(this.judge) : null };
-    if (this.phase === 'topic') return { ...b, r: this.r, rounds: this.rounds, topics: TOPICS.map(t => ({ name: label(t.name, this.heat), color: t.color })), boss: this.who(this.judge), chosen: this.topic };
+    if (this.phase === 'topic') return { ...b, r: this.r, rounds: this.rounds, topics: [...TOPICS.map(t => ({ name: label(t.name, this.heat), color: t.color })), ...(this.ours ? [{ name: 'This Room', color: '#ffffff' }] : [])], boss: this.who(this.judge), chosen: this.topic === OURS ? TOPICS.length : this.topic };
     if (this.phase === 'play') return { ...b, ...common, people: this.players.map(id => this.who(id)) };
     if (this.phase === 'read') return { ...b, ...common, at: this.at, entries: this.entries.map((e, i) => i < this.at || (i === this.at && this.spoken) ? { cards: e.cards } : null) };
     if (this.phase === 'pick' || this.phase === 'vote') return { ...b, ...common, entries: this.entries.map(e => ({ cards: e.cards })) };
@@ -116,7 +121,7 @@ export class NeonBlanks extends Game {
   phone(id) {
     const b = super.phone(id), k = this.phase + this.n, boss = id === this.judge, J = this.name(this.judge);
     if (this.phase === 'topic') return boss
-      ? { ui: 'pick', k, a: 'topic', title: 'You\'re the judge. Pick the topic', options: TOPICS.map((t, i) => ({ v: i, label: label(t.name, this.heat), color: t.color })), chosen: this.topic }
+      ? { ui: 'pick', k, a: 'topic', title: 'You\'re the judge. Pick the topic', options: [...(this.ours ? [{ v: OURS, label: 'This Room', sub: 'About the people here', color: '#ffffff' }] : []), ...TOPICS.map((t, i) => ({ v: i, label: label(t.name, this.heat), color: t.color }))], chosen: this.topic }
       : { ui: 'hand', k, idle: `${J} is the judge, and is picking the topic`, cards: this.hands[id] };
     if (this.phase === 'play') return boss ? { ui: 'mic', k, title: 'Read this out while they pick', text: this.prompt.text.replace(/_{3,}/g, 'blank'), note: 'Their answers land here next. You read them out, one at a time.' } : { ui: 'hand', k, prompt: this.prompt.text, need: blanksIn(this.prompt.text), cards: this.hands[id], wild: this.wild[id], played: this.plays[id]?.cards ?? null };
     if (this.phase === 'read') { const e = this.entries[this.at]; return boss ? this.micView(id, { title: `Answer ${this.at + 1} of ${this.entries.length}. Read it out loud`, text: fillIn(this.prompt.text, e.cards), note: 'Nobody can see it yet. Tap once you\'ve read it.', done: 'Show it on the TV' }) : this.listen(`${J} is reading them out`, 'Keep a straight face when it\'s yours.'); }

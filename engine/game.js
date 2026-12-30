@@ -16,9 +16,11 @@ export class Game {
 
   shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   pick(a) { return a[Math.floor(this.rng() * a.length)]; }
+  // What's on the TV right now that somebody could call a flop: { deck, text }.
+  onScreen() { return null; }
   // Draw from a deck that remembers, all night, what this room has already seen.
   draw(deckName, list, key = x => x.text ?? x) {
-    const seen = this.room.seen[deckName] ??= [];
+    const seen = this.room.seen[deckName] ??= [], keep = list.filter(x => !this.room.gone?.(key(x))); if (keep.length > Math.max(3, list.length * .4)) list = keep; // thrown out by the room, unless that would empty the deck
     let fresh = list.filter(x => !seen.includes(key(x)));
     if (!fresh.length) { const back = new Set(this.reuse(deckName, list.map(key))); fresh = list.filter(x => back.has(key(x))); }
     const got = this.pick(fresh);
@@ -92,7 +94,7 @@ export class Game {
   // What a latecomer is waiting for, in a word. Empty when this game has no room for them any more.
   get opens() { return this.r < this.rounds ? 'round' : ''; }
   mark(id) {
-    this.done.add(id); this.room.changed(true); this.settle(); this.room.push();
+    const slow = this.need?.length > 2 && !this.done.has(id) && this.need.includes(id) && this.room.spent() > 6000 * this.room.speed && this.need.every(x => x === id || this.done.has(x) || !this.person(x) || !this.room.isHere(x)); this.done.add(id); if (slow) this.room.night.stat(id, 'slow'); this.room.changed(true); this.settle(); this.room.push();
   }
   // Nobody left to wait for? Cut the clock short. Also runs when somebody leaves or drops off.
   settle() { if (this.need && !this.need.some(x => this.person(x) && this.room.isHere(x) && !this.done.has(x))) this.room.hurry(this.grace()); }
@@ -125,7 +127,7 @@ export class Game {
   board() { return this.here.map(id => ({ ...this.who(id), score: this.score[id] })).sort((a, b) => b.score - a.score); }
   finish() {
     const b = this.board();
-    this.cp = null; this.room.award(b);
+    this.cp = null; this.room.award(b); this.room.night.over();
     this.go('final', 0, null);
   }
   act(id, a, v) {

@@ -16,6 +16,10 @@ A game already going can move to another screen: close the first one, then type 
 
 Three to fifteen players. Past eight, No Talent Required goes on in pairs; past ten, Bad Alibi has eight suspects and a jury. The host sets the heat first: Family, Spicy, Raunchy or Unhinged. It applies to every game and every secret phrase.
 
+Between games everybody walks the board. Land on somebody and you duel, and the loser goes back two. Win two games in a row and you swap places with whoever is right ahead. When the night's over, the awards show hands out prizes for what really happened, and each phone gets a picture to keep. Phones ask a few quick questions along the way, all skippable, and the answers turn up in the games. A prompt that bombs gets the flop button.
+
+Play as an animal, or take a selfie and wear one of 26 costumes.
+
 ## Run it
 
 ```
@@ -31,7 +35,9 @@ Then open http://localhost:3000/tv. Phones on the same Wi-Fi use the address it 
 - `server.js` serves the pages, holds rooms in memory and talks to phones over WebSocket.
 - `public/app/` is the TV and the phone.
 - Rooms live in memory. Every phone and the TV also keep a sealed copy of the room, so a restarted server picks the round up again. `SECRET` seals those copies: keep it the same between deploys.
-- Photos stay in memory, lose their location data, and are deleted when the game ends.
+- Photos stay in memory, lose their location data, and are deleted when the game ends. A photo that wins a round can be shown once more at the awards, unless its owner said no, and is deleted right after.
+- Faces: people can play as themselves. The face is found, cut out and evened out on their own phone and never reshaped. The server keeps the finished picture in memory only, never in a save or a log, and drops it when they leave or the room closes. The face finder is Google's MediaPipe (Apache 2.0), served from here with its usage reports switched off.
+- Flops: `flop` lines in the log hold a prompt's own words and how many people tapped. No names.
 
 ## Running the night
 

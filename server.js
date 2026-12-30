@@ -22,12 +22,12 @@ function hostFor(req) {
   return `${proto}://${/^(localhost|127\.)/.test(host) && lan() ? host.replace(/^[^:]+/, lan()) : host}`;
 }
 function build(code, origin, snap) {
-  const photos = new Map(); let timer = null, all = false;
+  const photos = new Map(), flops = new Map(); let timer = null, all = false;
   const opts = { code, speed: SPEED, joinHost: origin.replace(/^https?:\/\//, ''), send: (id, m) => { const s = socks.get(id); if (s?.readyState === 1) s.send(JSON.stringify(m)); },
-    dropPhotos: () => photos.clear(),
+    dropPhotos: src => { if (src) return photos.delete(src.split('/').pop()); for (const [id, b] of photos) if (!e.room.keeps(b.src)) photos.delete(id); },
+    onFlop: f => { clearTimeout(flops.get(f.text)); flops.set(f.text, setTimeout(() => { flops.delete(f.text); if (f.taps) console.log('flop', JSON.stringify(f)); }, 20000)); }, // the prompt's own words and how many taps, nobody's name
     onChange: (r, light) => { all ||= !light; timer ??= setTimeout(() => { timer = null; const blob = seal(r.snapshot()), every = all; all = false; for (const [id, c] of r.conns) if (every || c.role === 'tv' || c.id === r.hostId) opts.send(id, { t: 'save', blob }); }, 700); } };
-  const room = snap ? Room.restore(snap, opts) : new Room(opts);
-  const e = { room, origin, photos }; rooms.set(code, e); return e;
+  const e = { room: null, origin, photos }, room = e.room = snap ? Room.restore(snap, opts) : new Room(opts); room.onFlop = opts.onFlop; rooms.set(code, e); return e;
 }
 function newCode() { for (;;) { const c = Array.from({ length: 4 }, () => CODE[crypto.randomInt(CODE.length)]).join(''); if (!rooms.has(c)) return c; } }
 // Find the room, or bring it back from the save a phone or TV is carrying.
@@ -38,35 +38,37 @@ function find(code, save, origin) {
   return rooms.get(code) ?? null;
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
-const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'none'";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.task': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8' };
+const CSP = "default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'none'";
 const server = http.createServer(async (req, res) => {
   const p = decodeURIComponentSafe((req.url ?? '/').split('?')[0]);
   const end = (n, body = '', h = {}) => { res.writeHead(n, { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...h }); res.end(body); };
   try {
     if (p === '/healthz') { const L = [...rooms.values()].filter(e => e.room.conns.size); return end(200, `ok rooms=${rooms.size} open=${L.length} playing=${L.filter(e => e.room.game).length} phones=${L.reduce((n, e) => n + e.room.players.filter(p => p.conn).length, 0)} mb=${Math.round(process.memoryUsage().rss / 1048576)}`); }
     let m;
-    if ((m = p.match(/^\/photo\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[1], end);
+    if ((m = p.match(/^\/(photo|face)\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[2], end, m[1] === 'face');
     if (p === '/line' || p.startsWith('/line/')) return void poll(req, res, p, end);
     if (req.method !== 'GET' && req.method !== 'HEAD') return end(405);
-    if ((m = p.match(/^\/photo\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2]); return b ? end(200, b, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
+    if ((m = p.match(/^\/(?:photo|face)\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2])?.jpg; return b ? end(200, b, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
     if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 1, width: 520, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
     const file = p === '/' || p === '/tv' ? 'index.html' : p.slice(1), full = path.join(PUB, file);
-    if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)] || !fs.existsSync(full)) return end(404, 'Not here');
-    end(200, fs.readFileSync(full), { 'content-type': TYPES[path.extname(full)], 'content-security-policy': CSP, 'cache-control': file.startsWith('fonts/') || file.endsWith('.webp') ? 'public, max-age=604800' : 'no-cache' });
+    if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)]) return end(404, 'Not here');
+    const zip = !fs.existsSync(full) && file.endsWith('.wasm') && fs.existsSync(full + '.gz'); if (!zip && !fs.existsSync(full)) return end(404, 'Not here'); // the face finder is kept packed
+    end(200, fs.readFileSync(zip ? full + '.gz' : full), { 'content-type': TYPES[path.extname(full)], ...(zip ? { 'content-encoding': 'gzip' } : {}), 'content-security-policy': CSP, 'cache-control': /^fonts\/|\.webp$|\/vision\//.test(file) ? 'public, max-age=604800' : 'no-cache' });
   } catch { end(500); }
 });
 function decodeURIComponentSafe(s) { try { return decodeURIComponent(s); } catch { return '/bad'; } }
-function takePhoto(req, code, end) {
+function takePhoto(req, code, end, face) {
   const e = rooms.get(code), who = e?.room.players.find(x => x.token === req.headers['x-token']);
   if (!who) return end(403);
   const parts = []; let n = 0, over = false;
   req.on('data', d => { n += d.length; if (n > MAX_PHOTO) { over = true; parts.length = 0; } else if (!over) parts.push(d); });
   req.on('end', () => {
     if (over) return end(413); const jpg = plainJpeg(Buffer.concat(parts)); if (!jpg) return end(415);
-    const id = crypto.randomBytes(18).toString('base64url'); e.photos.set(id, jpg);
+    const id = crypto.randomBytes(18).toString('base64url'); const src = `/${face ? 'face' : 'photo'}/${code}/${id}`; e.photos.set(id, { jpg, src });
+    if (face) { const old = e.room.setFace(who.id, src, String(req.headers['x-suit'] ?? '')); if (!old) { e.photos.delete(id); return end(409); } if (old.old) e.photos.delete(old.old.split('/').pop()); return end(204); }
     const old = e.room.game?.pics?.[who.id]?.src;
-    if (!e.room.photo(who.id, `/photo/${code}/${id}`)) { e.photos.delete(id); return end(409); }
+    if (!e.room.photo(who.id, src)) { e.photos.delete(id); return end(409); }
     if (old) e.photos.delete(old.split('/').pop()); end(204);
   });
 }
@@ -131,7 +133,7 @@ function poll(req, res, p, end) {
   res.on('close', () => { if (s.wait === w) { clearTimeout(w.t); s.wait = null; } }); s.flush();
 }
 setInterval(() => { const now = Date.now(); for (const [id, s] of polls) if (s.wait) s.seen = now; else if (now - s.seen > 9000) { polls.delete(id); s.line.close(); } }, 2000).unref();
-setInterval(() => { const now = Date.now(); for (const [c, { room }] of rooms) { room.tick(); if (now - room.born > HOURS || (!room.conns.size && now - room.touched > 2 * 3600e3)) { room.close(); room.dropPhotos(); rooms.delete(c); } } }, 5000).unref();
+setInterval(() => { const now = Date.now(); for (const [c, { room }] of rooms) { room.tick(); if (now - room.born > HOURS || (!room.conns.size && now - room.touched > 2 * 3600e3)) { room.close(); rooms.get(c).photos.clear(); rooms.delete(c); } } }, 5000).unref();
 // One bad moment in one room must never take everybody else's night down with it.
 if (process.argv[1] === fileURLToPath(import.meta.url)) for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, x => { if (x?.code === 'EADDRINUSE') process.exit(1); console.error(k, x); });
 if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => { console.log(`Shenanigans is on.\n  TV:     http://localhost:${PORT}/tv\n  Phones: http://${lan() ?? 'localhost'}:${PORT}`); });

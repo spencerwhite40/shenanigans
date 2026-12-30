@@ -1,6 +1,6 @@
 import { Game } from '../game.js';
 import { TYPES, ACTS, SONGS, IMPRESSIONS, TWISTS, INTROS } from '../content/acts.js';
-import { upTo, grown } from '../content/util.js';
+import { upTo, grown } from '../content/util.js'; import { thanks } from '../night.js';
 
 const RATE = [['Refund, please', 0], ['It was fine', 1], ['Good stuff', 2], ['Sign them now', 3]];
 export class PullThePlug extends Game {
@@ -30,6 +30,13 @@ export class PullThePlug extends Game {
     }
     const pool = grown(upTo(ACTS, this.heat).filter(a => a.type === type && a.duo === !!this.mate), this.heat); return this.dress(this.draw('acts', this.lean('acts', pool)));
   }
+  // Now and then one of the two is about somebody in the room, never the one who has to do it.
+  ours() {
+    const T = TYPES.find(t => t.id === this.type), p = this.room.night.maybe('acts', .34, { not: [this.star, this.mate], max: 110, like: l => !T || T.kinds.includes(l.kind) }); if (!p) return null;
+    return { kind: p.kind, type: TYPES.find(t => t.kinds.includes(p.kind))?.id ?? 'other', raw: { text: p.raw }, song: null, other: null, text: p.text, ours: true, note: thanks(p) };
+  }
+  onScreen() { return this.actOn && ['curtain', 'perform', 'blackout', 'rate', 'rated'].includes(this.phase) ? { deck: this.actOn.ours ? 'talent, about the room' : 'talent', text: this.actOn.raw.text } : null; }
+  keepAct(k, o) { if (this.star && !this.actOn.ours && this.actOn.text.length < 90) this.room.night.note(k, this.star, { act: this.actOn.text, ...o }); }
   nextUp() {
     this.check('nextUp'); this.letIn();
     do { if (++this.i >= this.order.length) return this.finish(); } while (!this.person(this.order[this.i]));
@@ -42,20 +49,20 @@ export class PullThePlug extends Game {
   }
   offer() {
     if (this.type === 'pass') return this.nextUp();
-    this.type ??= 'any'; const a = this.makeAct(this.type), b = this.makeAct(this.type, a.type); this.offers = [a, b];
+    this.type ??= 'any'; const a = this.makeAct(this.type), us = this.ours(), b = us ?? this.makeAct(this.type, a.type); this.offers = us && this.rng() < .5 ? [b, a] : [a, b];
     this.go('offer', 25, 'intro', [this.star]);
   }
   // Don't know the song? Same idea, another song. No song in it? Two new ideas.
   swap() {
     if (this.swaps < 1) return; this.swaps--;
-    this.offers = this.offers.some(o => o.song) ? this.offers.map(o => o.song ? this.dress(o.raw) : o) : [this.makeAct(this.type), this.makeAct(this.type)];
+    this.offers = this.offers.some(o => o.song) ? this.offers.map(o => o.song && !o.ours ? this.dress(o.raw) : o) : [this.makeAct(this.type), this.makeAct(this.type)];
     this.room.changed(true); this.room.push();
   }
   // Somebody brings them on, and for a song somebody else is the DJ.
   intro() {
     this.actOn ??= this.offers[0]; const on = this.acts;
     const who = this.call([...on, this.actOn.other]); this.dj = this.actOn.song ? this.pick(this.here.filter(id => !on.includes(id) && id !== who && this.room.isHere(id))) ?? who : null;
-    this.line = this.draw('intros', upTo(INTROS, this.heat)).text.replace(/\{name\}/g, this.names);
+    const us = this.mate ? null : this.room.night.maybe('intros', .6, { only: this.star, not: [who], max: 170 }); this.line = us?.text ?? this.draw('intros', upTo(INTROS, this.heat)).text.replace(/\{name\}/g, this.names);
     who ? this.speak('intro', 22, 'curtain', who) : this.curtain();
   }
   sits() { return this.acts; }
@@ -81,7 +88,7 @@ export class PullThePlug extends Game {
     this.time = this.lasted(); this.cut = true; for (const id of this.acts) this.score[id] += this.time * 2;
     this.log[this.star] = { time: this.time, cut: true, act: this.actOn.text };
     if (!this.room.skipped && this.time < (this.quick?.time ?? 1e9)) this.quick = { id: this.star, time: this.time, mate: this.mate };
-    this.go('blackout', 7, 'nextUp');
+    if (!this.room.skipped && this.time >= 5) this.keepAct('cut', { secs: this.time }); this.go('blackout', 7, 'nextUp');
   }
   // Skipped by the host partway: that's lights out, with points for the time they did.
   rate() {
@@ -91,7 +98,7 @@ export class PullThePlug extends Game {
     const r = Object.values(this.rates); this.avg = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
     this.gain = this.secs * 2 + 80 + Math.round(this.avg * 100); for (const id of this.acts) this.score[id] += this.gain;
     if (this.gain > (this.hit?.gain ?? 0)) this.hit = { id: this.star, gain: this.gain, act: this.actOn.text, mate: this.mate };
-    this.go('rated', 6, 'nextUp');
+    if (this.avg >= 2) this.keepAct('act', { n: Math.round(this.avg * 100) }); this.go('rated', 6, 'nextUp');
   }
   awards() { return [this.hit && { id: this.hit.id, title: 'Act of the night', text: (this.hit.mate ? `With ${this.name(this.hit.mate)}: ` : '') + this.hit.act }, this.quick && { id: this.quick.id, title: 'Shortest career', text: `${this.quick.time} seconds in show business${this.quick.mate ? `, with ${this.name(this.quick.mate)}` : ''}` }]; }
   left(id) { if (this.need) this.need = this.need.filter(x => x !== id); this.pulled?.delete(id); if (id === this.dj) this.dj = null; if (!this.on(id) || !['type', 'offer', 'intro', 'curtain', 'perform', 'rate'].includes(this.phase)) return; if (this.star === id && !this.mate) return void this.nextUp(); if (this.star === id) this.star = this.mate; this.mate = null; if (['type', 'offer'].includes(this.phase)) this.need = [this.star]; this.room.push(); }
@@ -111,7 +118,7 @@ export class PullThePlug extends Game {
   }
   tv() {
     const b = super.tv(); if (['how', 'final'].includes(this.phase)) return b;
-    const early = ['type', 'offer', 'intro'].includes(this.phase), act = this.actOn && !early ? { kind: this.actOn.kind, text: this.actOn.text, song: this.actOn.song } : null;
+    const early = ['type', 'offer', 'intro'].includes(this.phase), act = this.actOn && !early ? { kind: this.actOn.kind, text: this.actOn.text, song: this.actOn.song, note: this.actOn.note } : null;
     const c = { star: this.who(this.star), mate: this.mate ? this.who(this.mate) : null, names: this.names, r: this.turn, rounds: this.turn + Math.ceil((this.order.length - 1 - this.i) / (this.duo ? 2 : 1)), act };
     if (this.phase === 'offer') return { ...b, ...c, type: TYPES.find(t => t.id === this.type)?.name ?? 'Surprise me' };
     if (this.phase === 'curtain') return { ...b, ...c, dj: this.dj ? this.who(this.dj) : null };

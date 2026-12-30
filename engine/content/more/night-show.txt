@@ -1,0 +1,335 @@
+intros | bid | {bid}. That was {name}'s whole price for "{job}". Imagine what they'll do for applause.
+intros | bid | Our next act said yes to "{job}" for {bid}. Nobody else went that low. {name}!
+intros | bid | For {bid}, {name} will "{job}". For nothing at all, you get this. Go ahead, {name}.
+intros | high | Too good to "{job}" for less than {bid}. Not too good for this. {name}!
+intros | high | {name} wanted {bid} to "{job}". Nobody tell them what this pays.
+intros | high | We asked {name} to "{job}" and the quote was {bid}. So this is what we could afford. {name}!
+intros | cut | You pulled the plug on {name} after {secs} seconds. They've thought about nothing else since. Here they are.
+intros | cut | The time to beat is {secs} seconds. It's {name}'s own. Let them finish this one.
+intros | cut | {name} never got to finish "{act}". You all know why. Hands off the button this time. {name}!
+intros | line | The mind that gave us "{line}" has something new for you. Here's {name}!
+intros | line | The question was "{ask}" and {name} wrote "{line}". We're still letting them go on.
+intros | card | One of you picked "{line}" as the best card tonight. That only encouraged {name}.
+intros | card | {name} won a round with "{line}" and has been hard to live with since. Here they come.
+intros | card | Best known for "{line}" and not known for this. {name}!
+intros | pic | {name} had "{sight}" on their phone. Nobody asked why. Here's {name}!
+intros | pic | You've all seen {name}'s photo. "{sight}". There's no unseeing it. Now there's this.
+intros | liar | {name} looked every one of you in the eye tonight and lied. You nodded along. Here they are again.
+intros | liar | Guilty the whole time, and this room let them walk. Still free. Still smug. {name}!
+intros | liar | Believe nothing you hear in the next minute. You believed {name} once tonight and look how that went.
+intros | nabbed | {name} did it. Everybody knows {name} did it. This is the community service.
+intros | nabbed | The worst liar in the room, so at least this will be honest. {name}!
+intros | nabbed | {name} couldn't get one story past you tonight. Here comes another one.
+intros | caught | {name} said "{line}" like that was a normal thing to say. {foe} caught it. Listen close, everybody.
+intros | caught | Tonight {name} tried to slip "{line}" past {foe}. It did not slip. Here's {name}!
+intros | caught | {foe}, keep your ears open. {name} is talking again.
+intros | duel | Undefeated against {foe}. Untested at this. {name}!
+intros | duel | {name} beat {foe} in a duel and asked me to bring it up. I've brought it up. Go.
+intros | duel | Everybody clap except {foe}. {foe} knows why. Here's {name}!
+intros | swap | {name} took {foe}'s spot on the board tonight. Didn't ask. Didn't have to. {name}!
+intros | swap | {foe} was ahead of {name} once tonight. Ask {foe} how that ended. Here's {name}!
+intros | proud | If this goes badly, {name} still has the {x}. Nobody can take that away. {name}!
+intros | proud | Before they start: yes, {name}, we have all heard about the {x}. Go ahead.
+intros | waste | {name} has spent a fortune on "{x}" and not one cent on this. You'll be able to tell.
+intros | waste | {name} could have had a nice vacation. They bought "{x}" instead. And now this.
+intros | food | Brave enough for this. Not brave enough for "{x}". {name}!
+intros | food | {name} says you couldn't pay them to eat "{x}". Nobody's paying for this either. {name}!
+intros | incident | {name} survived the {x} incident. This can't be worse. {name}!
+intros | incident | No questions about the {x} incident until after. Then ask everything. {name}!
+intros | place | Straight from "{x}", where they would happily live, {name}!
+intros | place | {name} wants to move into "{x}". After this they may have to. {name}!
+intros | fear | {name} is fine with a crowd. It's {x} they can't handle. Go easy.
+intros | fear | If this runs long, somebody say "{x}". {name} will leave on their own.
+intros | topic | Nobody say "{x}". We'll be here all night. Here's {name}.
+intros | topic | {name} promised this isn't about "{x}". We've been promised that before.
+intros | skill | {name} says they can beat anybody here at {x}. This isn't {x}. {name}!
+intros | skill | After this, {name} will take on any of you at {x}. They may need the win.
+intros | quit | {name} can't even quit "{x}". They're not stopping this because you asked nicely.
+intros | quit | Day one without "{x}" starts tomorrow. Tonight, {name} has this.
+intros | junk | What's in {name}'s car right now? "{x}". And that's who we're handing the next minute to.
+intros | junk | Somewhere outside is a car with "{x}" in it. Its owner is about to perform. {name}!
+intros | driver | You voted {name} the worst driver here. Good news, this part happens on foot.
+intros | driver | {name} can't hit anything from up here. Probably. {name}!
+intros | late | {name} is on time for once. Clap before that changes.
+intros | late | We told {name} this started an hour ago. So here they are, right on time.
+intros | cook | Whatever happens up here, at least {name} didn't cook it.
+intros | cook | We know it's not cooking. Maybe it's this. {name}!
+intros | phone | {name}, look up. It's you. You're on.
+intros | phone | This is the longest {name} will go without their phone all night. Enjoy every second.
+intros | cry | {name} cries at commercials. So if you boo, that's on you.
+intros | cry | If {name} tears up halfway through, keep clapping. It passes.
+intros | cheap | This act is free, which is {name}'s favorite price. {name}!
+intros | cheap | Clap all you want. {name} is still not chipping in for the pizza.
+intros | lost | {name} found the stage without help. That's already a win. Clap.
+intros | loud | You won't need to lean in. {name}!
+intros | loud | The neighbors already know {name} is next.
+intros | boss | {name} has notes for all of you after this. First, the act.
+intros | boss | {name} already told me how to read this. I'm doing it my way. {name}!
+intros | secret | Whatever you told {name} in private, it may come up. {name}!
+intros | secret | {name} has already told four people how this ends.
+intros | sleep | Quick, before {name} falls asleep. Go.
+intros | sleep | If {name} sits down at any point, it's over. They're out till morning.
+intros | sore | Clap like you mean it. You know how {name} gets.
+intros | horror | {name} wouldn't last ten minutes in a horror movie. Let's see how long they last up here.
+intros | horror | {name} is the one who goes to check on the noise. So of course they said yes to this.
+intros | story | Something new from {name}, for the first time in years.
+intros | story | If this turns into that one story again, you all know the ending. Say it with them. {name}!
+*intros | tab | This next one's on {name}. Most things are by the end of the night.
+*intros | tab | Get {name} up here before they order another round for the table.
+*intros | arrest | You voted {name} most likely to get arrested. So keep filming. Somebody may need it later.
+*intros | arrest | Whatever {name} does up here, nobody call anyone.
+*intros | text | Somebody hold {name}'s phone until this is over. Honestly, hold it till morning.
+*intros | text | {name} has sent worse than this at 2 a.m. You'll be fine.
+recall | bid | {name} would "{job}" for {bid}. Somebody in this room has {bid}.
+recall | bid | Still nobody has handed {name} {bid}. "{job}" remains available.
+recall | high | {name} wants {bid} to "{job}". No one has called back.
+recall | high | "{job}" for {bid}. {name} is not negotiating.
+recall | high | We ran the numbers on {name}'s {bid}. We're going to pass.
+recall | act | "{act}". {name} did that, on purpose, and it worked.
+recall | act | {name} will be bringing up "{act}" for years. That's earned.
+recall | act | Somebody ask {name} for "{act}" one more time. They're waiting for it.
+recall | cut | {name}: {secs} seconds. We timed it.
+recall | cut | "{act}" is still unfinished. {name} is fine. Don't ask.
+recall | line | Asked "{ask}", {name} wrote "{line}". Moving on.
+recall | line | {name} wrote "{line}" tonight and just kept sitting there.
+recall | line | Somebody should check on {name}. The answer was "{line}".
+recall | card | The card to beat tonight: "{line}" Played by {name}.
+recall | card | {name} is still smiling about "{line}" Fair enough.
+recall | pic | {name} has "{sight}" on their phone. It's not going anywhere.
+recall | pic | From {name}'s camera roll: "{sight}". And that's the one they chose to show.
+recall | liar | {name} did it. Nobody caught it. {name} is sitting right there.
+recall | liar | Reminder: {name} lied to all of you and it worked.
+recall | liar | The case is closed. It's wrong, but it's closed. Ask {name}.
+recall | nabbed | {name}'s alibi did not hold up. It was never going to.
+recall | nabbed | Do not ask {name} to lie for you. We've seen the results.
+recall | caught | {name} tried to say "{line}" like a normal person. {foe} was listening.
+recall | caught | "{line}". {name} thought that was subtle.
+recall | caught | {foe} is still listening, {name}.
+recall | duel | {name} beat {foe} in a duel. {foe} says it was close. It wasn't.
+recall | duel | {foe} wants a rematch. {name} has not looked up.
+recall | swap | {name} and {foe} traded places on the board. One of them is happy about it.
+recall | swap | {name} traded places with {foe}. {foe} did not agree to the trade.
+recall | swap | {name} won two in a row. {foe} paid for it.
+title | bid | Bargain of the night
+title | bid | Everything must go
+title | high | Out of our price range
+title | high | Knows their worth
+title | high | Too good for us
+title | act | Actually good, somehow
+title | act | Should quit the day job
+title | cut | Gone too soon
+title | cut | We'd seen enough
+title | cut | Shortest career
+title | line | Overshare of the night
+title | line | Too honest
+title | line | Put it in writing
+title | card | Best card of the night
+title | card | Sick sense of humor
+title | pic | Worst camera roll
+title | pic | Photo we can't unsee
+title | liar | Best liar
+title | liar | Got away with it
+title | liar | Do not trust
+title | nabbed | Worst liar
+title | nabbed | Terrible poker face
+title | nabbed | Guilty and looked it
+title | caught | Least sneaky
+title | caught | Not slick
+title | duel | Duel champion
+title | duel | Don't pick this fight
+title | swap | Coldest trade
+title | swap | Took what wasn't theirs
+title | phrase | Smoothest talker
+title | phrase | Slipped it right past
+title | phrase | Nobody noticed a thing
+title | tomato | Biggest heckler
+title | tomato | Worst audience member
+title | slow | Still typing
+title | slow | Take your time
+title | slow | We're all waiting
+title | nose | Knows you too well
+title | nose | Nosiest person here
+title | nose | Can't hide from them
+title | games | Won too much
+title | games | Hard to be around
+title | champ | Champion of the living room
+title | champ | First around the board
+title | champ | The one that counts
+title | moment | Moment of the night
+title | moment | Best thing that happened
+title | moment | The one we'll retell
+lead | bid | This award goes to the person who'd do the most for the least. We have the number. It's low.
+lead | bid | Everybody has a price. One of these people really should have asked for more.
+lead | bid | Some people here have dignity. This is not their category.
+lead | bid | We asked what it would cost. Most of you thought about it. One of you did not.
+lead | high | These nominees could not be bought tonight. We tried.
+lead | high | This one goes to the highest price anybody named all night. With a straight face.
+lead | high | We don't have this kind of money. Nobody does. The envelope, please.
+lead | act | Somebody got up tonight and was actually good. We were as surprised as you.
+lead | act | The best minute anybody spent standing up tonight. That's what this one is for.
+lead | act | You clapped, and you meant it. That doesn't happen much in this room.
+lead | act | One of these people should not have been that good at that. We have questions.
+lead | cut | You were given a button to end an act early. You did not hesitate.
+lead | cut | This goes to the shortest time anybody spent on stage tonight. It wasn't their choice.
+lead | cut | Some acts leave you wanting more. This room wanted less, quickly.
+lead | line | We asked a simple question. One of these people answered it far too honestly.
+lead | line | Somebody typed something tonight and then had to sit next to it. This is for that.
+lead | line | Nobody made them write it. They wrote it anyway.
+lead | card | For the best card played all night. They didn't write it. They just knew when.
+lead | card | This goes to the sickest sense of humor in the room. It was a close race.
+lead | card | Somebody picked this card as the winner. So that's two people with something wrong with them.
+lead | pic | For the worst thing anybody had on their phone tonight. That we know about.
+lead | pic | This picture should have been deleted. It won instead.
+lead | pic | Everybody showed us their camera roll. One person should not have.
+lead | liar | Somebody lied to this whole room tonight and walked away clean.
+lead | liar | This is for the best liar here. Think about who you've been trusting.
+lead | liar | They did it. You had every chance. You let them go.
+lead | nabbed | This goes to the worst liar in the room. You knew before they finished talking.
+lead | nabbed | Somebody did it tonight and could not have looked more guilty.
+lead | nabbed | For an alibi that fell apart in front of everyone.
+lead | caught | Everybody had a secret phrase to sneak into conversation. One of these people did not sneak.
+lead | caught | They tried to say it casually. Nobody has ever said that casually.
+lead | duel | Two people on the same space. One walks away. This is for whoever kept walking away.
+lead | duel | For winning the most duels tonight. And being gracious about none of them.
+lead | duel | Do not land on this person's space. That's the lesson.
+lead | swap | Somebody earned their spot on the board. Somebody else took it.
+lead | swap | The coldest trade of the night. No apology was offered. None is coming.
+lead | swap | It's allowed in the rules. That doesn't make it right.
+lead | phrase | They said the secret phrase right in front of you. Nobody blinked.
+lead | phrase | This goes to the smoothest talker here. Go back over everything they said tonight.
+lead | phrase | One of these people has been getting away with it all night.
+lead | tomato | Some people perform. Some people sit on the couch and throw things.
+lead | tomato | For the most tomatoes thrown at this TV tonight. From a phone. Sitting down.
+lead | tomato | Nobody was safe from this person. Not even the good acts.
+lead | slow | The rest of us were done. We were all looking at one person.
+lead | slow | This award took a long time to get here. So did the winner. Every round.
+lead | slow | For the slowest thumbs in the room. Take your time coming up.
+lead | nose | For knowing exactly who wrote what. It's a little creepy how well.
+lead | nose | One of these people has been paying attention to all of you for years.
+lead | games | For winning the most games tonight. Yes, they kept count.
+lead | games | Somebody here won more than anybody else and would like that known.
+lead | games | This is the one for actually being good at this. Sorry to everyone else.
+lead | games | Winning isn't everything. This person disagrees.
+lead | champ | One person made it all the way around the board first. That's the whole game. That's who won.
+lead | champ | And now the big one. First around the board. The reason we were all here.
+lead | champ | Everybody wanted this one. Only one person got there.
+lead | champ | This is for the champion of tonight. Be happy for them. Try.
+lead | vote | This one isn't from us. You voted. Read the title and look at each other.
+lead | vote | Don't blame the game for this one. It came from the people who know you.
+lead | moment | Last award. You just voted for the best moment of the whole night. Here it is.
+lead | moment | One thing happened tonight that you'll still be telling people about. You picked it.
+lead | moment | The votes are in. This is the one that gets brought up for years.
+lead | moment | Everything else was a warm up. This is the moment of the night.
+won | bid | Would "{job}" for {bid}.
+won | bid | {bid} for "{job}". Didn't even haggle.
+won | bid | Asked for {bid} to "{job}". Nobody went lower.
+won | high | Wanted {bid} to "{job}".
+won | high | "{job}" for {bid}. Final offer.
+won | high | Turned down "{job}" for anything under {bid}.
+won | act | For "{act}". No one saw that coming.
+won | act | Did "{act}" and got real applause.
+won | act | "{act}". Nailed it. Don't let it go to your head, {name}.
+won | cut | Lasted {secs} seconds.
+won | cut | "{act}". Stopped at {secs} seconds by popular demand.
+won | cut | {secs} seconds of "{act}". That was plenty.
+won | line | Asked "{ask}" and wrote "{line}".
+won | line | "{line}". In writing.
+won | line | Typed "{line}" and hit send.
+won | card | Played "{line}"
+won | card | Feels no shame about this: "{line}"
+won | card | Picked as the best card: "{line}"
+won | pic | Had "{sight}" on their phone.
+won | pic | Showed us "{sight}" on purpose.
+won | liar | Did it. Lied about it. Walked.
+won | liar | Guilty. Never even sweated.
+won | liar | Lied to all of you and it worked.
+won | nabbed | Did it. Looked like it.
+won | nabbed | Caught before the story was over.
+won | nabbed | Guilty, and bad at hiding it.
+won | caught | Caught by {foe} saying "{line}".
+won | caught | Said "{line}" with {foe} sitting right there.
+won | caught | Tried "{line}". {foe} heard every word.
+won | duel | Duels won: {n}.
+won | duel | Won {n}. Brought it up more than that.
+won | duel | Final count: {n}. Nobody wants a rematch.
+won | swap | Traded places with {foe}. {foe} had no say.
+won | swap | Owes {foe} an apology.
+won | phrase | Times nobody noticed: {n}.
+won | phrase | Went unnoticed: {n}. You were right there.
+won | phrase | Said it to your faces {n} times.
+won | tomato | Tomatoes thrown: {n}.
+won | tomato | Threw {n}. Regrets none.
+won | tomato | Tomato count: {n}. Thumb must be tired.
+won | slow | Times we all waited: {n}.
+won | slow | Held up the room {n} times.
+won | slow | "Hang on, almost done." Count: {n}.
+won | nose | Right guesses: {n}.
+won | nose | Knew it was you. Count: {n}.
+won | nose | Called it: {n}. Smug every time.
+won | games | Games won: {n}.
+won | games | Wins: {n}. You'll hear about it.
+won | games | Won {n}. Counted out loud.
+won | champ | First all the way around the board.
+won | champ | Got there first. Will not let it go.
+won | champ | Champion. This will go to {name}'s head.
+won | vote | The room has spoken.
+won | vote | Voted by people who know {name} well.
+won | moment | For "{line}". You voted. It's official.
+won | moment | "{line}". We'll be hearing about this one.
+won | moment | {name}, for "{line}". Nothing topped it.
+voted | driver | Shouldn't have a license
+voted | late | Always on the way
+voted | cook | Banned from the kitchen
+voted | phone | Can't put the phone down
+voted | cry | First to cry at anything
+voted | cheap | Forgot their wallet again
+voted | lost | Lost with the GPS on
+voted | loud | Heard from the driveway
+voted | boss | Nobody put them in charge
+voted | secret | Do not tell them anything
+voted | sleep | Asleep before the movie starts
+voted | sore | Worst loser we know
+voted | horror | Dead in the first ten minutes
+voted | story | Stop me if you've heard this
+*voted | tab | One more round on them
+*voted | arrest | Most likely to need bail
+*voted | text | Should not have hit send
+rest | any | Showed up. That's most of it.
+rest | any | Laughed at the right parts
+rest | any | Clapped for everybody
+rest | any | Best laugh in the room
+rest | any | Robbed
+rest | any | The judges were wrong
+rest | any | Too nice to win
+rest | any | Good sport
+rest | any | Did nothing wrong
+rest | any | Still our favorite
+rest | any | Stayed till the end
+rest | any | Invited back
+rest | any | Made the room better
+rest | any | Funnier than the winners
+rest | any | Kept their dignity
+rest | any | No award. No enemies.
+rest | any | Played fair. Look where it got them.
+rest | any | Saving it for the rematch
+rest | any | Quietly the funniest
+rest | any | Wanted on every team
+rest | any | Never complained. Out loud.
+open | any | Welcome to the awards. Nobody dressed up and it shows. Let's begin.
+open | any | Good evening. The votes are counted, the snacks are gone, and somebody here is about to be embarrassed.
+open | any | It's time for the awards. Everything you did tonight was written down. Everything.
+open | any | This is the awards show. Winners get ten seconds to talk. Ten. We're counting.
+open | any | Nobody here prepared a speech. In a few minutes some of you will wish you had. Let's start.
+close | any | That's the show. Congratulations to the winners. To everybody else, we all saw what you did.
+close | any | That's every award. Hug the winners. Help clean up.
+close | any | Good night, everybody. Get home safe, and nobody bring this up at work.
+close | any | That's it. You were all terrible and I'd do it again tomorrow.
+close | any | We're done. The winners can stop talking now. Somebody get the lights.
+close | any | Thanks for playing. Same room, same people, next time. Bring better snacks.
+flop | any | That one's on us
+flop | any | Nobody liked it. Noted.
+flop | any | Thrown out. It knows what it did.
+flop | any | You'll never see that one again
+flop | any | Tough room. Fair enough.
+flop | any | We heard you
+flop | any | Deleted. Let's all move on.

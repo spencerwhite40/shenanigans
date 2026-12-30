@@ -48,7 +48,7 @@ export class BadAlibi extends Game {
       if (id === this.guilty) { if (!this.caught) this.score[id] += 300 + 50 * Math.min(8, this.here.filter(x => x !== id && this.votes[x] && this.votes[x] !== id).length); }
       else this.score[id] += (this.caught ? 200 : 0) + (this.votes[id] === this.guilty ? 100 : 0);
     }
-    if (!this.voided) { if (this.caught) this.bump('nabbed', this.guilty); else this.bump('slick', this.guilty); for (const [by, on] of Object.entries(this.votes)) if (on === this.guilty && by !== on) this.bump('nose', by); }
+    if (!this.voided) { if (this.caught) this.bump('nabbed', this.guilty); else this.bump('slick', this.guilty); this.room.night.note(this.caught ? 'nabbed' : 'liar', this.guilty); for (const [by, on] of Object.entries(this.votes)) if (on === this.guilty && by !== on) { this.bump('nose', by); this.room.night.stat(by, 'nose'); } }
     this.go('verdict', 10, 'truth');
   }
   truth() { this.go('truth', 15, 'newCase'); }

@@ -1,0 +1,134 @@
+blanks | proud | {name}'s {x} would be perfect if it weren't for ____.
+blanks | proud | {name} posted the {x} again. It got fewer likes than ____.
+blanks | proud | {name} talks about the {x} the way other people talk about ____.
+**blanks | proud | Nobody gives a shit about {name}'s {x}. We came for ____.
+blanks | waste | {name}'s bank statement is {x}, {x}, {x} and one charge for ____.
+blanks | waste | {name} has spent more on {x} than on ____.
+blanks | waste | Forget {x}. {name}'s real money pit is ____.
+blanks | waste | {name} says there's no money for ____. There's always money for {x}.
+blanks | food | {name} won't touch {x} but has no problem with ____.
+blanks | food | You couldn't pay {name} to eat {x}. But throw in ____ and we'll talk.
+blanks | incident | {name} always leaves one thing out of the {x} incident: ____.
+blanks | incident | Since the {x} incident, {name} isn't allowed near ____.
+blanks | incident | Ask {name} about the {x} incident. Do not ask about ____.
+*blanks | incident | The {x} incident was just {name}, a bottle of something and ____.
+blanks | place | {name} wants to move into {x} to get away from ____.
+blanks | place | Unlike {name}'s house, {x} has ____.
+blanks | place | {name} got thrown out of {x} over ____.
+blanks | fear | Normal people are scared of ____. {name} is scared of {x}.
+blanks | fear | {name} would rather face ____ than {x}.
+blanks | fear | {name}'s fear of {x} goes back to ____.
+blanks | fear | {name} missed ____ because of {x}.
+blanks | topic | {name} has opinions on exactly two things: {x} and ____.
+blanks | topic | {name} is talking about {x} again. I'd rather hear about ____.
+blanks | topic | Don't get {name} started on {x}. And never, ever bring up ____.
+*blanks | topic | Two beers and {name} is on about {x}. Three beers and it's ____.
+blanks | skill | Whoever beats {name} at {x} tonight gets ____.
+blanks | skill | {name} lost at {x} exactly once. Blamed ____.
+**blanks | skill | {name} talks a lot of shit for somebody whose only skills are {x} and ____.
+blanks | quit | {name} finally quit {x} and picked up ____.
+blanks | quit | This year {name} is quitting {x}. Last year it was ____.
+**blanks | quit | {name} isn't quitting {x}. {name} isn't quitting shit. Especially not ____.
+blanks | junk | Look in {name}'s car and you'll find {x}. Keep digging and you'll find ____.
+blanks | junk | {name}'s glove box: ____. The rest of the car: {x}.
+blanks | junk | What's in {name}'s car? {name} says "{x}." Passengers say ____.
+blanks | driver | The last thing {name} hit was ____.
+blanks | driver | Riding with {name} is scarier than ____.
+blanks | late | {name} is late again. This time the excuse is ____.
+blanks | late | {name} has been late to everything, even ____.
+blanks | cook | {name} cooked. It tasted like ____.
+blanks | cook | Tonight {name} cooks. Thank God for ____.
+blanks | phone | Look up from the phone, {name}. You're missing ____.
+blanks | phone | {name} hasn't looked up from that phone since ____.
+blanks | cry | {name} cried at a commercial. It was for ____.
+blanks | cry | {name} can't get through ____ without tearing up.
+blanks | cheap | {name} sent me a Venmo request for ____.
+blanks | cheap | {name} tipped the waiter with ____.
+blanks | lost | {name} took a wrong turn and found ____.
+blanks | lost | {name} doesn't need directions. {name} has ____.
+blanks | loud | {name} whispering is still louder than ____.
+blanks | loud | {name} got shushed at ____.
+blanks | boss | Nobody put {name} in charge of ____.
+blanks | boss | {name} has a few notes on ____.
+blanks | secret | {name} can keep a secret, unless it's about ____.
+blanks | secret | I told {name} one thing. Now the whole room knows about ____.
+blanks | sleep | {name} fell asleep in the middle of ____.
+blanks | sleep | {name} was out cold by nine and missed ____.
+blanks | sore | {name} doesn't lose. {name} gets robbed by ____.
+blanks | sore | The last time {name} lost a game, it ended with ____.
+blanks | horror | {name} dies first in the horror movie, going back for ____.
+blanks | horror | {name} heard a noise in the basement and went to look, armed with ____.
+blanks | story | {name} is telling the one about ____ again.
+blanks | story | Stop me if {name} already told you about ____.
+*blanks | tab | {name} put ____ on the bar tab.
+*blanks | tab | After the fourth drink, {name} wants to talk about ____.
+*blanks | arrest | {name} got arrested. The charge was ____.
+*blanks | arrest | {name} told the officer it was only ____.
+*blanks | text | At 2 a.m. {name} sent a long text about ____.
+*blanks | text | {name}'s apology text the next morning blamed ____.
+blanks | bid | {name} took {bid} for "{job}." The money is going straight to ____.
+blanks | bid | "{job}" for {bid}. {name} has done worse for ____.
+blanks | high | {name} wanted {bid} for "{job}." Same {name} who puts up with ____ for free.
+blanks | high | Under {bid}, {name} is too good for "{job}." But not too good for ____.
+blanks | act | {name} nailed "{act}." Years of ____ finally paid off.
+blanks | act | The room loved {name}'s "{act}." Best thing in this house since ____.
+blanks | cut | {name} lasted {secs} seconds doing "{act}." That's still longer than ____.
+blanks | cut | {name}'s "{act}" died at {secs} seconds. Cause of death: ____.
+blanks | line | The question: "{ask}" {name} wrote: "{line}." The truth: ____.
+blanks | line | "{ask}" Everybody else: ____. {name}: "{line}."
+blanks | card | "{line}" That's what {name} thinks is funny. That, and ____.
+blanks | pic | {name} really had a photo of "{sight}." Next in the camera roll: ____.
+blanks | pic | {name} has a picture of "{sight}" and not one picture of ____.
+blanks | liar | {name} got away with it tonight. {name} also got away with ____.
+blanks | liar | {name} looked us in the eye and lied. It's the same face {name} uses for ____.
+blanks | nabbed | {name} got caught tonight. The giveaway was ____.
+blanks | nabbed | {name} can't lie about anything. Not even ____.
+blanks | caught | {foe} caught {name} saying "{line}." {name} is about as sneaky as ____.
+blanks | caught | Nothing gets past {foe}. Not {name}'s "{line}," and not ____.
+blanks | duel | {name} won the duel. {foe} gets ____ as a consolation prize.
+blanks | duel | {foe} lost a duel to {name}. To {name}. That's like losing to ____.
+blanks | swap | {name} took {foe}'s spot on the board. The last thing {name} took from {foe} was ____.
+cards | proud | {name}'s {x}
+cards | proud | pictures of {name}'s {x}
+cards | waste | what {name} spent on {x}
+cards | food | whatever {x} did to {name}
+cards | incident | the {x} incident
+cards | incident | {name}'s side of the {x} incident
+cards | place | {name}'s plan to move into {x}
+cards | fear | {name}'s fear of {x}
+cards | fear | {name} running from {x}
+cards | topic | {name}'s thoughts on {x}
+cards | topic | another hour of {name} on {x}
+cards | skill | losing to {name} at {x}
+cards | skill | {name} bragging about {x}
+cards | quit | {name} quitting {x}, for real this time
+cards | junk | the floor of {name}'s car
+cards | driver | {name}'s driving
+cards | driver | riding shotgun with {name}
+cards | late | waiting on {name}
+cards | late | {name} being on time
+cards | cook | {name}'s cooking
+cards | cook | whatever {name} brought to the potluck
+cards | phone | {name}'s screen time
+cards | cry | whatever made {name} cry this time
+cards | cheap | {name} picking up the check
+cards | cheap | a gift from {name}
+cards | lost | {name}'s sense of direction
+cards | loud | {name}'s inside voice
+cards | boss | notes from {name}
+cards | secret | something {name} swore not to repeat
+cards | sleep | {name} asleep by nine
+cards | sore | beating {name} at anything
+cards | sore | {name} losing gracefully
+cards | horror | {name} going to check on the noise
+cards | story | the story {name} always tells
+*cards | tab | {name}'s bar tab
+*cards | tab | {name} after three drinks
+*cards | arrest | bail money for {name}
+*cards | text | {name}'s 2 a.m. texts
+*cards | text | the text {name} can't unsend
+cards | bid | what {name} will do for {bid}
+cards | cut | {name}'s {secs} seconds on stage
+cards | pic | {name}'s camera roll
+cards | duel | {foe} losing to {name}
+cards | duel | a rematch between {name} and {foe}
