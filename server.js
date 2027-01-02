@@ -6,7 +6,7 @@ import { Room } from './engine/room.js';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url)), PUB = path.join(DIR, 'public');
 const PORT = Number(process.env.PORT ?? 3000), SPEED = Number(process.env.SPEED ?? 1), HOURS = 18 * 3600e3;
-const CODE = 'BCDFGHJKLMNPQRSTVWXZ', MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 200), MAX_PHOTO = 1.5e6;
+const CODE = 'BCDFGHJKLMNPQRSTVWXZ', MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 200), MAX_PHOTO = 1.5e6, MAX_BODY = 2.1e6;
 // Seals the save that each phone keeps. Set SECRET when hosting, so a restart can still open them.
 const KEY = crypto.createHash('sha256').update(process.env.SECRET || localSecret()).digest();
 function localSecret() { const f = path.join(DIR, '.secret'); try { return fs.readFileSync(f, 'utf8'); } catch { const s = crypto.randomBytes(32).toString('hex'); try { fs.writeFileSync(f, s, { mode: 0o600 }); } catch { /* read-only disk */ } return s; } }
@@ -47,9 +47,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/healthz') { const L = [...rooms.values()].filter(e => e.room.conns.size); return end(200, `ok rooms=${rooms.size} open=${L.length} playing=${L.filter(e => e.room.game).length} phones=${L.reduce((n, e) => n + e.room.players.filter(p => p.conn).length, 0)} mb=${Math.round(process.memoryUsage().rss / 1048576)}`); }
     let m;
     if ((m = p.match(/^\/(photo|face)\/([A-Z]{4})$/)) && req.method === 'POST') return void takePhoto(req, m[2], end, m[1] === 'face');
+    if (p === '/oops' && req.method === 'POST') return void oops(req, end);
     if (p === '/line' || p.startsWith('/line/')) return void poll(req, res, p, end);
     if (req.method !== 'GET' && req.method !== 'HEAD') return end(405);
-    if ((m = p.match(/^\/(?:photo|face)\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2])?.jpg; return b ? end(200, b, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
+    if ((m = p.match(/^\/(?:photo|face)\/([A-Z]{4})\/([\w-]{16,})$/))) { const b = rooms.get(m[1])?.photos.get(m[2])?.jpg; return b ? end(200, b, { 'content-type': b[0] === 0x89 ? 'image/png' : 'image/jpeg', 'cache-control': 'no-store' }) : end(404); }
     if ((m = p.match(/^\/qr\/([A-Z]{4})\.svg$/))) { const e = rooms.get(m[1]); if (!e) return end(404); return end(200, await QRCode.toString(`${e.origin}/?r=${m[1]}`, { type: 'svg', margin: 1, width: 520, errorCorrectionLevel: 'M' }), { 'content-type': 'image/svg+xml' }); }
     const file = p === '/' || p === '/tv' ? 'index.html' : p.slice(1), full = path.join(PUB, file);
     if (!full.startsWith(PUB + path.sep) || !TYPES[path.extname(full)]) return end(404, 'Not here');
@@ -62,9 +63,11 @@ function takePhoto(req, code, end, face) {
   const e = rooms.get(code), who = e?.room.players.find(x => x.token === req.headers['x-token']);
   if (!who) return end(403);
   const parts = []; let n = 0, over = false;
-  req.on('data', d => { n += d.length; if (n > MAX_PHOTO) { over = true; parts.length = 0; } else if (!over) parts.push(d); });
+  req.on('data', d => { n += d.length; if (n > MAX_BODY) { over = true; parts.length = 0; } else if (!over) parts.push(d); });
   req.on('end', () => {
-    if (over) return end(413); const jpg = plainJpeg(Buffer.concat(parts)); if (!jpg) return end(415);
+    let raw = over ? null : Buffer.concat(parts); parts.length = 0; if (raw && /^text\/plain/.test(req.headers['content-type'] ?? '')) raw = Buffer.from(raw.toString('latin1').replace(/^data:image\/(?:jpeg|png);base64,/, ''), 'base64');
+    if (over || raw.length > MAX_PHOTO) return end(413); const jpg = plainJpeg(raw) ?? plainPng(raw) ?? (face && raw.length > 2000 && raw.readUInt32BE(0) >>> 8 === 0xffd8ff ? raw : null); // a face is drawn by our own page, so an oddly built one is still just a face
+    if (!jpg) { console.log('picture turned away', face ? 'face' : 'photo', raw.length, raw.subarray(0, 4).toString('hex')); return end(415); }
     const id = crypto.randomBytes(18).toString('base64url'); const src = `/${face ? 'face' : 'photo'}/${code}/${id}`; e.photos.set(id, { jpg, src });
     if (face) { const old = e.room.setFace(who.id, src, String(req.headers['x-suit'] ?? '')); if (!old) { e.photos.delete(id); return end(409); } if (old.old) e.photos.delete(old.old.split('/').pop()); return end(204); }
     const old = e.room.game?.pics?.[who.id]?.src;
@@ -77,13 +80,23 @@ export function plainJpeg(b) {
   if (b.length < 100 || b[0] !== 0xff || b[1] !== 0xd8) return null;
   const out = [b.subarray(0, 2)]; let i = 2;
   while (i + 4 <= b.length) {
-    if (b[i] !== 0xff) return null; const t = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (b[i] !== 0xff) return null; const t = b[i + 1]; if (t === 0xff) { i++; continue; } if (t === 1 || (t >= 0xd0 && t <= 0xd7)) { i += 2; continue; } const len = b.readUInt16BE(i + 2); // padding and bare markers are allowed
     if (t === 0xda) { out.push(b.subarray(i)); return Buffer.concat(out); }
     if (len < 2 || i + 2 + len > b.length) return null;
     if (!((t >= 0xe1 && t <= 0xef) || t === 0xfe)) out.push(b.subarray(i, i + 2 + len)); i += 2 + len;
   }
   return null;
 }
+
+// The same for a PNG, which some phones make instead: only the parts that are the picture.
+export function plainPng(b) {
+  if (b.length < 100 || b.readUInt32BE(0) !== 0x89504e47 || b.readUInt32BE(4) !== 0x0d0a1a0a) return null; const out = [b.subarray(0, 8)]; let i = 8;
+  while (i + 12 <= b.length) { const len = b.readUInt32BE(i), t = b.toString('latin1', i + 4, i + 8); if (i + 12 + len > b.length) return null; if (['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'].includes(t)) out.push(b.subarray(i, i + 12 + len)); i += 12 + len; if (t === 'IEND') return Buffer.concat(out); }
+  return null;
+}
+// A phone saying what broke, in a few plain words. No names, no pictures, and not more than a handful a minute.
+let oopses = 0; setInterval(() => { oopses = 0; }, 60000).unref();
+function oops(req, end) { let s = ''; req.on('data', d => { if (s.length < 400) s += d; }); req.on('end', () => { if (++oopses <= 40) console.log('phone trouble', (req.headers['user-agent']?.match(/(?:Version|Chrome|Firefox)\/[\d.]+/)?.[0] ?? '?'), s.replace(/[^\w .,:()/-]/g, '').slice(0, 160)); end(204); }); }
 
 // One player's or TV's line to a room, whichever way it got here.
 function line(req, io) {

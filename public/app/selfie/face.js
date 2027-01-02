@@ -21,6 +21,11 @@ function square(pts) {
   const k = Math.max(1.74 * HOLE[0] / wide, 1.88 * HOLE[1] / tall), ex = (mean(R, LEYE)[0] + mean(R, REYE)[0]) / 2 * .5 + (Math.max(...xs) + Math.min(...xs)) / 4, top = mean(R, [...LEYE, ...REYE])[1], mouth = mean(R, [13, 14])[1], room = tall * k - 2 * HOLE[1]; // a long face loses a little forehead and chin, evenly around eyes and mouth
   const cy = clamp((top * .62 + mouth * .38) * k, (Math.min(...ys) + tall / 2) * k - room / 2, (Math.min(...ys) + tall / 2) * k + room / 2); return R.map(p => [(p[0] - ex) * k, p[1] * k - cy + HOLE[2], 0]);
 }
+// The face every costume is cut for, as lines to put your own over: 68 wide, middle at nought, y going down.
+export function guide() {
+  const xs = OVAL.map(i => BASE[i][0]), ys = OVAL.map(i => -BASE[i][1]), k = 68 / (Math.max(...xs) - Math.min(...xs)), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2, pts = BASE.map(p => [(p[0] - cx) * k, (-p[1] - cy) * k]), at = l => l.map(i => pts[i]);
+  return { pts, oval: at(OVAL), eyes: [at(LEYE), at(REYE)], mouth: at([61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146]) };
+}
 // ---- drawing triangles
 function fillTri(o, w, h, A, B, C, ta, tb, tc, sample, zb) {
   const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), x1 = Math.min(w - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), y1 = Math.min(h - 1, Math.ceil(Math.max(A[1], B[1], C[1])));

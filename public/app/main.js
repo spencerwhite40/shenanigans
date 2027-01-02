@@ -3,13 +3,12 @@ import { connect, store, keepAwake, canStayAwake } from './net.js';
 import { mountTV } from './tv.js';
 import { mountPhone } from './phone.js';
 import { sound } from './sfx.js';
-import { faces } from './faces.js';
+import { faces } from './faces.js'; import { deliver, dataBytes, dataURL } from './send.js';
 import { loadArt } from './gfx/critters.js';
 
 window.playing = true; // tells old.js this browser is up to it
 const app = document.getElementById('app'), DAY = 18 * 3600e3, RECENT = 15 * 60e3;
 const FLOPS = 'na-flops'; // marks of prompts this crowd threw out, so they stay gone on other nights too. Marks only, no words
-const bytes = d => { const [h, b] = d.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: h.match(/:(.*?);/)?.[1] ?? 'image/jpeg' }); };
 const fresh = (into = app) => { const el = document.createElement('div'); into.replaceChildren(el); return el; };
 location.pathname === '/tv' ? tv() : phone();
 
@@ -80,11 +79,11 @@ function phone() {
       c.leave = () => { c.send({ t: 'leave' }); store.del(key); store.del(mug); me = null; hint = ''; setTimeout(() => c.stop(), 300); c.onmsg = c.onstate = null; if (!drop(s)) { history.replaceState(history.state, '', '/'); form(); } };
       c.again = () => start(); c.fresh = () => { store.del(key); store.del(mug); me = null; hint = ''; c.stop(); if (!drop(s)) form(); }; c.share = seats.length < KEYS.length ? () => share(me.code) : null; c.seats = () => seats.length;
       // Sends a picture and reports how far along it is.
-      const post = (path, blob, step, more = {}) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('POST', `/${path}/${me.code}`); x.timeout = 60000; x.setRequestHeader('x-token', me.token); x.setRequestHeader('content-type', 'image/jpeg'); for (const [k, v] of Object.entries(more)) x.setRequestHeader(k, v); if (x.upload) x.upload.onprogress = e => e.lengthComputable && step?.(e.loaded / e.total); x.onload = () => x.status < 300 ? ok() : no(Object.assign(new Error('refused'), { status: x.status })); x.onerror = x.ontimeout = () => no(Object.assign(new Error('lost'), { status: 0 })); x.send(blob); });
+      const post = (path, pic, step, more = {}) => deliver(pic, (body, type) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('POST', `/${path}/${me.code}`); x.timeout = 60000; x.setRequestHeader('x-token', me.token); x.setRequestHeader('content-type', type); for (const [k, v] of Object.entries(more)) x.setRequestHeader(k, v); if (x.upload) x.upload.onprogress = e => e.lengthComputable && step?.(e.loaded / e.total); x.onload = () => x.status < 300 ? ok() : no(Object.assign(new Error('refused'), { status: x.status })); x.onerror = x.ontimeout = () => no(Object.assign(new Error('lost'), { status: 0 })); x.send(body); }));
       c.photo = (blob, step) => post('photo', blob, step);
       // Your own face stays on your own phone for the night, so a restarted game can ask for it again. Gone when you leave or the room is over.
-      c.face = async (blob, suit) => { await post('face', blob, null, { 'x-suit': suit }); const d = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(blob); }); if (d && me) store.set(mug, { code: me.code, at: Date.now(), suit, d }); };
-      c.faceAgain = async () => { const f = store.get(mug); if (!f || f.code !== me?.code || Date.now() - f.at > DAY) return false; await post('face', bytes(f.d), null, { 'x-suit': f.suit }); return true; }; c.noFace = () => store.del(mug);
+      c.face = async (pic, suit) => { await post('face', pic, null, { 'x-suit': suit }); if (me) store.set(mug, { code: me.code, at: Date.now(), suit, d: dataURL(pic.raw ?? pic) }); };
+      c.faceAgain = async () => { const f = store.get(mug); if (!f || f.code !== me?.code || Date.now() - f.at > DAY) return false; await post('face', dataBytes(f.d), null, { 'x-suit': f.suit }); return true; }; c.noFace = () => store.del(mug);
       c.onmsg = m => {
         if (m.t === 'joined') { const f = store.get(FLOPS); if (f?.length) c.send({ t: 'flops', v: f.slice(-400) }); me = { ...me, id: m.id, token: m.token, at: me.at }; store.set(key, me); if (first) history.replaceState(history.state, '', '/?r=' + me.code); if (!ui) { stopWait(); ui = mountPhone(fresh(box), c, { onRead: t => { store.set('na-read' + key.slice(5), t); }, wasRead: t => store.get('na-read' + key.slice(5)) === t, onTurn: x => { if (s.turn !== x) { s.turn = x; bar(); } } }); bar(); } }
         else if (m.t === 'save') { me.save = m.blob; store.set(key, me); }

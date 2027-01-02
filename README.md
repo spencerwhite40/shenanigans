@@ -36,7 +36,7 @@ Then open http://localhost:3000/tv. Phones on the same Wi-Fi use the address it 
 - `public/app/` is the TV and the phone.
 - Rooms live in memory. Every phone and the TV also keep a sealed copy of the room, so a restarted server picks the round up again. `SECRET` seals those copies: keep it the same between deploys.
 - Photos stay in memory, lose their location data, and are deleted when the game ends. A photo that wins a round can be shown once more at the awards, unless its owner said no, and is deleted right after.
-- Faces: people can play as themselves. The face is found, cut out and evened out on their own phone and never reshaped. The server keeps the finished picture in memory only, never in a save or a log, and drops it when they leave or the room closes. The face finder is Google's MediaPipe (Apache 2.0), served from here with its usage reports switched off.
+- Faces: people can play as themselves. The face is found, cut out and evened out on their own phone and never reshaped. The server keeps the finished picture in memory only, never in a save or a log, and drops it when they leave or the room closes. If the finder misses, people line their own face up by hand. The face finder is Google's MediaPipe (Apache 2.0), served from here with its usage reports switched off.
 - Flops: `flop` lines in the log hold a prompt's own words and how many people tapped. No names.
 
 ## Running the night

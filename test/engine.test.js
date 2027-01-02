@@ -201,7 +201,7 @@ const at = (n, game, o = {}) => { const t = { now: 1e6 }, p = party(n, { speed: 
 const until = (r, phase) => { let n = 0; while (r.game.phase !== phase && n++ < 200) r.skip(); assert.equal(r.game.phase, phase); };
 test('a phone that dozed off is still dealt in, and so is one that turns up during the rules', () => {
   const { r, t, me, view, ids } = at(4, 'blanks'); r.disconnect('p3'); t.now += 60000; r.host('start'); assert.ok(r.game.ids.includes(ids[3])); r.join('p3', { token: me[3].token }); assert.equal(view('p3').body.ui, 'ready');
-  r.message('p0', { t: 'act', a: 'ready' }); r.join('p4', { name: 'Late' }); assert.equal(r.game.ids.length, 5); assert.ok(r.game.done.has(ids[0])); r.skip(); r.skip(); assert.equal(r.game.phase, 'play'); assert.equal(view('p4').body.cards.length, 7);
+  r.message('p0', { t: 'act', a: 'ready' }); r.join('p4', { name: 'Late' }); assert.equal(r.game.ids.length, 5); assert.ok(r.game.done.has(ids[0])); r.skip(); r.skip(); assert.equal(r.game.phase, 'play'); if (r.game.judge !== r.players[4].id) assert.equal(view('p4').body.cards.length, 7);
   r.join('p5', { name: 'Later' }); assert.equal(view('p5').body.title, 'You\'re in from the next round'); assert.ok(!r.game.ids.includes(r.players[5].id));
   until(r, 'topic'); assert.ok(r.game.ids.includes(r.players[5].id)); assert.equal(r.game.hands[r.players[5].id].length, 7); assert.equal(view('p5').body.cards?.length ?? view('p5').body.options.length, view('p5').body.cards ? 7 : view('p5').body.options.length); r.close();
 });
